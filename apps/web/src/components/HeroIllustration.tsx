@@ -3,95 +3,126 @@
 import React from "react";
 
 /**
- * Hero illustration: the portal menu has changed ("Note di credito" moved),
- * the robot's first attempt hits the old spot, the path bends to the new one
- * and the documents still reach the verified folder.
- * Flat, thin-line style in the product palette.
+ * Hero illustration: a real-looking supplier portal whose menu just changed
+ * ("Note di credito" moved to "Documenti contabili"). The robot's first try hits
+ * the old spot, bends to the new one, and the file still lands in the right
+ * folder, verified. Uses real labels and file names, not placeholder bars.
  */
-export function HeroIllustration() {
+export function HeroIllustration({ isIt }: { isIt: boolean }) {
   const ink = "#191918";
+  const muted = "#615D59";
   const line = "#CFCDC8";
   const soft = "#EAE9E6";
   const blue = "#0066C4";
 
+  const t = isIt
+    ? {
+        orders: "Ordini",
+        old: "Note di credito",
+        neu: "Documenti contabili",
+        master: "Anagrafica",
+        title: "Documenti contabili",
+        path1: "Amministrazione /",
+        path2: "Note di credito / Dicembre",
+        verified: "3/3 verificati",
+        moved: "spostato",
+      }
+    : {
+        orders: "Orders",
+        old: "Credit notes",
+        neu: "Accounting documents",
+        master: "Master data",
+        title: "Accounting documents",
+        path1: "Accounting /",
+        path2: "Credit notes / December",
+        verified: "3/3 verified",
+        moved: "moved",
+      };
+
+  const rows = [
+    ["NC-2025/0418", "2.410,00 €"],
+    ["NC-2025/0419", "890,50 €"],
+    ["NC-2025/0420", "1.145,00 €"],
+  ];
+
   return (
-    <div className="w-full max-w-[320px] lg:max-w-[500px] select-none" aria-hidden="true">
-      <svg viewBox="0 0 500 320" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-auto overflow-visible">
-        <ellipse cx="250" cy="300" rx="232" ry="8" fill={ink} opacity="0.05" />
+    <div className="w-full max-w-[340px] lg:max-w-[540px] select-none" aria-hidden="true">
+      <svg viewBox="0 0 560 330" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-auto overflow-visible">
+        <ellipse cx="280" cy="316" rx="262" ry="7" fill={ink} opacity="0.05" />
 
         {/* === PORTAL WINDOW === */}
-        <rect x="8" y="40" width="240" height="250" rx="10" fill="#FFFFFF" stroke={line} strokeWidth="1.5" />
-        <path d="M8 50a10 10 0 0 1 10-10h220a10 10 0 0 1 10 10v22H8z" fill="#F6F5F4" />
-        <line x1="8" y1="72" x2="248" y2="72" stroke={soft} strokeWidth="1.5" />
-        <circle cx="24" cy="56" r="3.5" fill={line} />
-        <circle cx="37" cy="56" r="3.5" fill={line} />
-        <circle cx="50" cy="56" r="3.5" fill={line} />
-        <rect x="68" y="50" width="164" height="12" rx="6" fill="#FFFFFF" stroke={soft} />
+        <rect x="8" y="24" width="296" height="280" rx="10" fill="#FFFFFF" stroke={line} strokeWidth="1.5" />
+        <path d="M8 34a10 10 0 0 1 10-10h276a10 10 0 0 1 10 10v26H8z" fill="#F6F5F4" />
+        <line x1="8" y1="60" x2="304" y2="60" stroke={soft} strokeWidth="1.5" />
+        <circle cx="24" cy="42" r="3.5" fill={line} />
+        <circle cx="37" cy="42" r="3.5" fill={line} />
+        <circle cx="50" cy="42" r="3.5" fill={line} />
+        <rect x="66" y="35" width="226" height="15" rx="7.5" fill="#FFFFFF" stroke={soft} />
+        <text x="78" y="46" fontSize="9" fill={muted} className="font-mono">fornitori.esselunga-demo.it</text>
 
         {/* Sidebar */}
-        <line x1="96" y1="72" x2="96" y2="290" stroke={soft} strokeWidth="1.5" />
-        <rect x="20" y="90" width="44" height="6" rx="3" fill={line} />
-        {/* Old spot: the item is gone */}
-        <rect x="14" y="106" width="74" height="22" rx="4" stroke={line} strokeWidth="1.2" strokeDasharray="3 3" />
-        <rect x="22" y="114" width="40" height="6" rx="3" fill={soft} />
-        <rect x="20" y="142" width="38" height="6" rx="3" fill={line} />
-        {/* New spot */}
-        <rect x="14" y="166" width="74" height="22" rx="4" fill="#EBF5FE" stroke={blue} strokeWidth="1.2" />
-        <rect x="22" y="174" width="50" height="6" rx="3" fill={blue} />
-        <rect x="20" y="206" width="46" height="6" rx="3" fill={line} />
-        <rect x="20" y="226" width="34" height="6" rx="3" fill={line} />
+        <line x1="116" y1="60" x2="116" y2="304" stroke={soft} strokeWidth="1.5" />
+        <text x="20" y="90" fontSize="11" fill={muted}>{t.orders}</text>
 
-        {/* Main: documents table */}
-        <rect x="140" y="88" width="56" height="8" rx="4" fill={ink} />
-        <line x1="140" y1="108" x2="236" y2="108" stroke={soft} strokeWidth="1.5" />
-        {[0, 1, 2, 3].map((i) => (
-          <g key={i}>
-            <rect x="140" y={120 + i * 30} width="10" height="13" rx="2" fill={i < 3 ? "#EBF5FE" : "#F6F5F4"} stroke={i < 3 ? blue : line} strokeWidth="1" />
-            <rect x="158" y={124 + i * 30} width={i === 0 ? 44 : 38} height="5" rx="2.5" fill={i < 3 ? ink : line} opacity={i < 3 ? 0.75 : 1} />
-            <rect x="212" y={124 + i * 30} width="24" height="5" rx="2.5" fill={line} />
-            <line x1="140" y1={142 + i * 30} x2="236" y2={142 + i * 30} stroke="#F0EFEC" strokeWidth="1.5" />
+        {/* Old spot: gone */}
+        <rect x="14" y="102" width="94" height="24" rx="4" stroke={line} strokeWidth="1.2" strokeDasharray="3 3" />
+        <text x="22" y="118" fontSize="11" fill="#A09D98" textDecoration="line-through">{t.old}</text>
+
+        {/* New spot */}
+        <rect x="14" y="148" width="94" height="38" rx="5" fill="#EBF5FE" stroke={blue} strokeWidth="1.3" />
+        <text x="22" y="164" fontSize="11" fontWeight="600" fill={blue}>{t.neu.split(" ")[0]}</text>
+        <text x="22" y="177" fontSize="11" fontWeight="600" fill={blue}>{t.neu.split(" ").slice(1).join(" ")}</text>
+
+        <text x="20" y="212" fontSize="11" fill={muted}>{t.master}</text>
+
+        {/* Main panel */}
+        <text x="140" y="88" fontSize="12" fontWeight="700" fill={ink}>{t.title}</text>
+        <line x1="140" y1="100" x2="292" y2="100" stroke={soft} strokeWidth="1.5" />
+        {rows.map(([id, amount], i) => (
+          <g key={id}>
+            {i === 0 && <rect x="134" y="106" width="162" height="26" rx="4" fill={blue} opacity="0.07" />}
+            <text x="140" y={123 + i * 30} fontSize="10" fill={ink} className="font-mono">{id}</text>
+            <text x="290" y={123 + i * 30} fontSize="10" fill={muted} textAnchor="end">{amount}</text>
+            <line x1="140" y1={138 + i * 30} x2="292" y2={138 + i * 30} stroke="#F0EFEC" strokeWidth="1.5" />
           </g>
         ))}
 
         {/* === ROBOT PATH === */}
-        {/* First attempt: old spot, fails */}
-        <path d="M118 146C110 136 104 124 92 118" stroke={line} strokeWidth="1.6" strokeDasharray="4 4" strokeLinecap="round" />
-        <path d="M74 112l8 8M82 112l-8 8" stroke="#A09D98" strokeWidth="1.8" strokeLinecap="round" />
-        {/* Bends to the new spot */}
-        <path d="M118 146C110 158 104 170 93 176" stroke={blue} strokeWidth="1.8" strokeDasharray="4 4" strokeLinecap="round" />
-        <path d="M98 171l-5 5 7 2" stroke={blue} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-        {/* Robot node */}
-        <circle cx="120" cy="146" r="9" fill="#FFFFFF" stroke={blue} strokeWidth="1.5" />
-        <circle cx="120" cy="146" r="4.5" fill={blue} />
+        {/* Attempt 1: old spot, fails */}
+        <path d="M118 144C114 136 111 130 108 126" stroke={line} strokeWidth="1.8" strokeDasharray="4 4" strokeLinecap="round" />
+        <circle cx="106" cy="103" r="6.5" fill="#FFFFFF" stroke="#A09D98" strokeWidth="1.2" />
+        <path d="M103.5 100.5l5 5M108.5 100.5l-5 5" stroke="#A09D98" strokeWidth="1.5" strokeLinecap="round" />
+        {/* Attempt 2: new spot */}
+        <path d="M118 144C114 152 112 158 108 162" stroke={blue} strokeWidth="2" strokeDasharray="4 4" strokeLinecap="round" />
+        <path d="M112 157l-4 5 7 1" stroke={blue} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="117" cy="144" r="8" fill="#FFFFFF" stroke={blue} strokeWidth="1.5" />
+        <circle cx="117" cy="144" r="4" fill={blue} />
 
-        {/* Out of the portal to the folder */}
-        <path d="M236 165C268 165 276 150 300 150" stroke={blue} strokeWidth="1.8" strokeDasharray="5 6" strokeLinecap="round" />
-        <path d="M300 150C318 150 326 170 340 176" stroke={blue} strokeWidth="1.8" strokeDasharray="5 6" strokeLinecap="round" />
+        {/* Out of the portal into the folder */}
+        <path d="M304 206C336 206 350 214 384 214" stroke={blue} strokeWidth="1.8" strokeDasharray="5 6" strokeLinecap="round" />
 
-        {/* === DOCUMENTS IN TRANSIT === */}
-        <g transform="translate(262 100) rotate(-8)">
-          <rect width="32" height="42" rx="4" fill="#FFFFFF" stroke={line} strokeWidth="1.5" />
-          <path d="M8 13h16M8 21h12M8 29h14" stroke={line} strokeWidth="2" strokeLinecap="round" />
-        </g>
-        <g transform="translate(284 126) rotate(5)">
-          <rect width="36" height="46" rx="4" fill="#FFFFFF" stroke={ink} strokeWidth="1.5" />
-          <path d="M9 14h18M9 23h14M9 32h16" stroke={ink} strokeWidth="2" strokeLinecap="round" />
-          <rect x="9" y="37" width="12" height="5" rx="2.5" fill={blue} />
+        {/* === FILE IN TRANSIT === */}
+        <g transform="translate(318 118) rotate(-5)">
+          <rect width="44" height="54" rx="4" fill="#FFFFFF" stroke={ink} strokeWidth="1.5" />
+          <path d="M8 13h22M8 21h28M8 29h18" stroke={line} strokeWidth="2" strokeLinecap="round" />
+          <rect x="8" y="36" width="22" height="10" rx="2" fill="#FDECEA" />
+          <text x="19" y="44" fontSize="7" fontWeight="700" fill="#B3261E" textAnchor="middle">PDF</text>
         </g>
 
         {/* === FOLDER === */}
-        <g transform="translate(44 0)">
-          <path d="M298 128a8 8 0 0 1 8-8h40l12 14h68a8 8 0 0 1 8 8v110a8 8 0 0 1-8 8H306a8 8 0 0 1-8-8z" fill="#BFDDF6" stroke={blue} strokeWidth="1.5" strokeLinejoin="round" />
-          <rect x="318" y="140" width="96" height="40" rx="4" fill="#FFFFFF" stroke={line} strokeWidth="1.5" />
-          <path d="M328 154h46M328 164h30" stroke={line} strokeWidth="2" strokeLinecap="round" />
-          <rect x="324" y="150" width="96" height="40" rx="4" fill="#FFFFFF" stroke={ink} strokeWidth="1.5" />
-          <path d="M334 164h50M334 174h34" stroke={ink} strokeWidth="2" strokeLinecap="round" />
-          <path d="M298 176a8 8 0 0 1 8-8h104a8 8 0 0 1 8 8v72a8 8 0 0 1-8 8H306a8 8 0 0 1-8-8z" fill={blue} />
-          <rect x="314" y="232" width="52" height="5" rx="2.5" fill="#FFFFFF" opacity="0.6" />
-          <rect x="314" y="242" width="32" height="4" rx="2" fill="#FFFFFF" opacity="0.35" />
-          <circle cx="388" cy="212" r="22" fill="#FFFFFF" />
-          <circle cx="388" cy="212" r="18" fill="#0F8A4F" />
-          <path d="M379 212l7 7 13-14" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+        <g>
+          <path d="M384 126a8 8 0 0 1 8-8h46l12 14h84a8 8 0 0 1 8 8v128a8 8 0 0 1-8 8H392a8 8 0 0 1-8-8z" fill="#BFDDF6" stroke={blue} strokeWidth="1.5" strokeLinejoin="round" />
+          <rect x="402" y="146" width="128" height="40" rx="4" fill="#FFFFFF" stroke={line} strokeWidth="1.5" />
+          <rect x="408" y="156" width="128" height="40" rx="4" fill="#FFFFFF" stroke={ink} strokeWidth="1.5" />
+          <text x="418" y="172" fontSize="9" fill={ink} className="font-mono">NC-2025-0418.pdf</text>
+          <text x="418" y="185" fontSize="9" fill={muted} className="font-mono">NC-2025-0419.pdf</text>
+          <path d="M384 184a8 8 0 0 1 8-8h128a8 8 0 0 1 8 8v66a8 8 0 0 1-8 8H392a8 8 0 0 1-8-8z" fill={blue} />
+          <text x="396" y="206" fontSize="10.5" fill="#FFFFFF" opacity="0.8">{t.path1}</text>
+          <text x="396" y="220" fontSize="10.5" fontWeight="600" fill="#FFFFFF">{t.path2}</text>
+          <rect x="396" y="230" width="86" height="18" rx="9" fill="#FFFFFF" />
+          <circle cx="407" cy="239" r="5" fill="#0F8A4F" />
+          <path d="M404.5 239l2 2 3.5-4" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          <text x="416" y="243" fontSize="9.5" fontWeight="600" fill="#0F6B3E">{t.verified}</text>
         </g>
       </svg>
     </div>
