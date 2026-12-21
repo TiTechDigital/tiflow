@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  role      String   @default("operator") // admin | operator | viewer
+  locale    String   @default("it")       // it | en
+  createdAt DateTime @default(now())
+}
+
+model WorkspaceSettings {
+  id                String   @id @default("default")
+  companyName       String   @default("Caseificio Piemonte Srl")
+  notificationEmail String   @default("")
+  deliveryType      String   @default("folder") // folder | email | webhook
+  deliveryConfig    Json     @default("{}")
+  updatedAt         DateTime @updatedAt
+}
+
+model PortalConnection {
+  id                    String    @id @default(cuid())
+  name                  String
+  portalUrl             String
+  status                String    @default("connected") // connected | expired | needs_2fa
+  mandateAccepted       Boolean   @default(false)
+  mandateAcceptedAt     DateTime?
+  encryptedSessionState String?
+  encryptedCredentials  String?
+  lastVerifiedAt        DateTime?
+  createdAt             DateTime  @default(now())
+  robots                Robot[]
+}
+
+model Robot {
+  id                  String         @id @default(cuid())
+  name                String
+  portalConnectionId  String
+  portalConnection    PortalConnection @relation(fields: [portalConnectionId], references: [id], onDelete: Cascade)
+  scheduleCron        String         @default("0 7 * * *")
+  enabled             Boolean        @default(false)
+  status              String         @default("paused") // healthy | repairing | paused | needs_attention
+  activeVersionNumber Int            @default(1)
+  outputCheckRule     Json           @default("{}")
+  lastRunAt           DateTime?
+  lastRepairAt        DateTime?
+  createdAt           DateTime       @default(now())
+  versions            RobotVersion[]
+  runs                RobotRun[]
+  repairNotes         RepairNote[]
+  auditLogs           AuditLog[]
+}
+
+model RobotVersion {
+  id            String   @id @default(cuid())
+  robotId       String
+  robot         Robot    @relation(fields: [robotId], references: [id], onDelete: Cascade)
+  versionNumber Int
+  steps         Json
+  createdBy     String   @default("user") // user | self_repair
+  noteIt        String   @default("")
+  noteEn        String   @default("")
+  createdAt     DateTime @default(now())
+
+  @@unique([robotId, versionNumber])
+}
+
+model RobotRun {
+  id                 String    @id @default(cuid())
+  robotId            String
+  robot              Robot     @relation(fields: [robotId], references: [id], onDelete: Cascade)
+  versionNumber      Int
+  status             String    @default("running") // running | success | repaired | needs_attention | failed
+  startedAt          DateTime  @default(now())
+  finishedAt         DateTime?
+  stepLogs           Json      @default("[]")
+  alarms             Json      @default("[]")
+  documentsCollected Int       @default(0)
+  artifactKeys       Json      @default("[]")
+  screenshotKeys     Json      @default("[]")
+}
+
+model RepairNote {
+  id              String   @id @default(cuid())
+  robotId         String
+  robot           Robot    @relation(fields: [robotId], references: [id], onDelete: Cascade)
+  runId           String
+  fromVersion     Int
+  toVersion       Int?
+  confidence      Float
+  applied         Boolean  @default(false)
+  oldSelector     String
+  newSelector     String
+  summaryIt       String
+  summaryEn       String
+  verifiedOnCount Int      @default(0)
+  createdAt       DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actor     String   // system | robot | user
+  robotId   String?
+  robot     Robot?   @relation(fields: [robotId], references: [id], onDelete: SetNull)
+  action    String
+  details   Json     @default("{}")
+  createdAt DateTime @default(now())
+}
