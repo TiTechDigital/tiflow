@@ -3,10 +3,11 @@
 import React from "react";
 
 /**
- * Hero illustration: a real-looking supplier portal whose menu just changed
- * ("Note di credito" moved to "Documenti contabili"). The robot's first try hits
- * the old spot, bends to the new one, and the file still lands in the right
- * folder, verified. Uses real labels and file names, not placeholder bars.
+ * Hero illustration. Story, left to right: the portal menu changed
+ * ("Note di credito" -> "Documenti contabili"), the robot follows the new item,
+ * the first row's PDF travels straight into the right folder, three of three verified.
+ * Built on a shared grid: window and folder share a baseline, one stroke weight,
+ * ink only for the focal file, grey for everything secondary.
  */
 export function HeroIllustration({ isIt }: { isIt: boolean }) {
   const ink = "#191918";
@@ -19,24 +20,28 @@ export function HeroIllustration({ isIt }: { isIt: boolean }) {
     ? {
         orders: "Ordini",
         old: "Note di credito",
-        neu: "Documenti contabili",
+        neu1: "Documenti",
+        neu2: "contabili",
         master: "Anagrafica",
         title: "Documenti contabili",
+        count: "3 di 3 documenti",
+        moved: "spostato",
         path1: "Amministrazione /",
         path2: "Note di credito / Dicembre",
         verified: "3/3 verificati",
-        moved: "spostato",
       }
     : {
         orders: "Orders",
         old: "Credit notes",
-        neu: "Accounting documents",
+        neu1: "Accounting",
+        neu2: "documents",
         master: "Master data",
         title: "Accounting documents",
+        count: "3 of 3 documents",
+        moved: "moved",
         path1: "Accounting /",
         path2: "Credit notes / December",
         verified: "3/3 verified",
-        moved: "moved",
       };
 
   const rows = [
@@ -44,14 +49,13 @@ export function HeroIllustration({ isIt }: { isIt: boolean }) {
     ["NC-2025/0419", "890,50 €"],
     ["NC-2025/0420", "1.145,00 €"],
   ];
+  const files = ["NC-2025-0418.pdf", "NC-2025-0419.pdf", "NC-2025-0420.pdf"];
 
   return (
     <div className="w-full max-w-[340px] lg:max-w-[540px] select-none" aria-hidden="true">
-      <svg viewBox="0 0 560 330" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-auto overflow-visible">
-        <ellipse cx="280" cy="316" rx="262" ry="7" fill={ink} opacity="0.05" />
-
-        {/* === PORTAL WINDOW === */}
-        <rect x="8" y="24" width="296" height="280" rx="10" fill="#FFFFFF" stroke={line} strokeWidth="1.5" />
+      <svg viewBox="0 12 560 232" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-auto overflow-visible">
+        {/* === PORTAL WINDOW (y 24 to 232) === */}
+        <rect x="8" y="24" width="296" height="208" rx="10" fill="#FFFFFF" stroke={line} strokeWidth="1.5" />
         <path d="M8 34a10 10 0 0 1 10-10h276a10 10 0 0 1 10 10v26H8z" fill="#F6F5F4" />
         <line x1="8" y1="60" x2="304" y2="60" stroke={soft} strokeWidth="1.5" />
         <circle cx="24" cy="42" r="3.5" fill={line} />
@@ -61,69 +65,64 @@ export function HeroIllustration({ isIt }: { isIt: boolean }) {
         <text x="78" y="46" fontSize="9" fill={muted} className="font-mono">fornitori.esselunga-demo.it</text>
 
         {/* Sidebar */}
-        <line x1="116" y1="60" x2="116" y2="304" stroke={soft} strokeWidth="1.5" />
-        <text x="20" y="90" fontSize="11" fill={muted}>{t.orders}</text>
+        <line x1="116" y1="60" x2="116" y2="232" stroke={soft} strokeWidth="1.5" />
+        <text x="22" y="86" fontSize="11" fill={muted}>{t.orders}</text>
 
-        {/* Old spot: gone */}
-        <rect x="14" y="102" width="94" height="24" rx="4" stroke={line} strokeWidth="1.2" strokeDasharray="3 3" />
-        <text x="22" y="118" fontSize="11" fill="#A09D98" textDecoration="line-through">{t.old}</text>
+        {/* Old menu spot (gone) */}
+        <rect x="14" y="104" width="94" height="24" rx="4" stroke={line} strokeWidth="1.2" strokeDasharray="3 3" />
+        <text x="22" y="120" fontSize="10.5" fill="#A09D98" textDecoration="line-through">{t.old}</text>
+        <circle cx="108" cy="104" r="6" fill="#FFFFFF" stroke="#A09D98" strokeWidth="1.2" />
+        <path d="M105.7 101.7l4.6 4.6M110.3 101.7l-4.6 4.6" stroke="#A09D98" strokeWidth="1.4" strokeLinecap="round" />
 
-        {/* New spot */}
-        <rect x="14" y="148" width="94" height="38" rx="5" fill="#EBF5FE" stroke={blue} strokeWidth="1.3" />
-        <text x="22" y="164" fontSize="11" fontWeight="600" fill={blue}>{t.neu.split(" ")[0]}</text>
-        <text x="22" y="177" fontSize="11" fontWeight="600" fill={blue}>{t.neu.split(" ").slice(1).join(" ")}</text>
+        {/* Robot follows the change */}
+        <path d="M60 131V145" stroke={blue} strokeWidth="1.6" strokeDasharray="3 3" strokeLinecap="round" />
+        <path d="M56 142l4 5 4-5" stroke={blue} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        <text x="70" y="143" fontSize="9" fontStyle="italic" fill={blue}>{t.moved}</text>
 
-        <text x="20" y="212" fontSize="11" fill={muted}>{t.master}</text>
+        {/* New menu spot */}
+        <rect x="14" y="150" width="94" height="38" rx="5" fill="#EBF5FE" stroke={blue} strokeWidth="1.3" />
+        <text x="22" y="166" fontSize="11" fontWeight="600" fill={blue}>{t.neu1}</text>
+        <text x="22" y="179" fontSize="11" fontWeight="600" fill={blue}>{t.neu2}</text>
+        <text x="22" y="212" fontSize="11" fill={muted}>{t.master}</text>
 
-        {/* Main panel */}
-        <text x="140" y="88" fontSize="12" fontWeight="700" fill={ink}>{t.title}</text>
-        <line x1="140" y1="100" x2="292" y2="100" stroke={soft} strokeWidth="1.5" />
+        {/* Table */}
+        <text x="134" y="86" fontSize="12" fontWeight="700" fill={ink}>{t.title}</text>
+        <line x1="126" y1="98" x2="296" y2="98" stroke={soft} strokeWidth="1.5" />
+        <rect x="126" y="102" width="170" height="26" rx="4" fill={blue} opacity="0.08" />
         {rows.map(([id, amount], i) => (
           <g key={id}>
-            {i === 0 && <rect x="134" y="106" width="162" height="26" rx="4" fill={blue} opacity="0.07" />}
-            <text x="140" y={123 + i * 30} fontSize="10" fill={ink} className="font-mono">{id}</text>
-            <text x="290" y={123 + i * 30} fontSize="10" fill={muted} textAnchor="end">{amount}</text>
-            <line x1="140" y1={138 + i * 30} x2="292" y2={138 + i * 30} stroke="#F0EFEC" strokeWidth="1.5" />
+            <text x="134" y={119 + i * 30} fontSize="10" fill={ink} className="font-mono">{id}</text>
+            <text x="288" y={119 + i * 30} fontSize="10" fill={muted} textAnchor="end">{amount}</text>
+            <line x1="126" y1={130 + i * 30} x2="296" y2={130 + i * 30} stroke={soft} strokeWidth="1.5" />
           </g>
         ))}
+        <text x="134" y="214" fontSize="9.5" fill={muted}>{t.count}</text>
 
-        {/* === ROBOT PATH === */}
-        {/* Attempt 1: old spot, fails */}
-        <path d="M118 144C114 136 111 130 108 126" stroke={line} strokeWidth="1.8" strokeDasharray="4 4" strokeLinecap="round" />
-        <circle cx="106" cy="103" r="6.5" fill="#FFFFFF" stroke="#A09D98" strokeWidth="1.2" />
-        <path d="M103.5 100.5l5 5M108.5 100.5l-5 5" stroke="#A09D98" strokeWidth="1.5" strokeLinecap="round" />
-        {/* Attempt 2: new spot */}
-        <path d="M118 144C114 152 112 158 108 162" stroke={blue} strokeWidth="2" strokeDasharray="4 4" strokeLinecap="round" />
-        <path d="M112 157l-4 5 7 1" stroke={blue} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="117" cy="144" r="8" fill="#FFFFFF" stroke={blue} strokeWidth="1.5" />
-        <circle cx="117" cy="144" r="4" fill={blue} />
+        {/* === FIRST ROW'S FILE TRAVELS INTO THE FOLDER (y 115) === */}
+        <path d="M304 115H330" stroke={blue} strokeWidth="1.6" strokeDasharray="4 4" strokeLinecap="round" />
+        <path d="M366 115H388" stroke={blue} strokeWidth="1.6" strokeDasharray="4 4" strokeLinecap="round" />
+        <path d="M384 110l6 5-6 5" stroke={blue} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
 
-        {/* Out of the portal into the folder */}
-        <path d="M304 206C336 206 350 214 384 214" stroke={blue} strokeWidth="1.8" strokeDasharray="5 6" strokeLinecap="round" />
-
-        {/* === FILE IN TRANSIT === */}
-        <g transform="translate(318 118) rotate(-5)">
-          <rect width="44" height="54" rx="4" fill="#FFFFFF" stroke={ink} strokeWidth="1.5" />
-          <path d="M8 13h22M8 21h28M8 29h18" stroke={line} strokeWidth="2" strokeLinecap="round" />
-          <rect x="8" y="36" width="22" height="10" rx="2" fill="#FDECEA" />
-          <text x="19" y="44" fontSize="7" fontWeight="700" fill="#B3261E" textAnchor="middle">PDF</text>
-        </g>
-
-        {/* === FOLDER === */}
         <g>
-          <path d="M384 126a8 8 0 0 1 8-8h46l12 14h84a8 8 0 0 1 8 8v128a8 8 0 0 1-8 8H392a8 8 0 0 1-8-8z" fill="#BFDDF6" stroke={blue} strokeWidth="1.5" strokeLinejoin="round" />
-          <rect x="402" y="146" width="128" height="40" rx="4" fill="#FFFFFF" stroke={line} strokeWidth="1.5" />
-          <rect x="408" y="156" width="128" height="40" rx="4" fill="#FFFFFF" stroke={ink} strokeWidth="1.5" />
-          <text x="418" y="172" fontSize="9" fill={ink} className="font-mono">NC-2025-0418.pdf</text>
-          <text x="418" y="185" fontSize="9" fill={muted} className="font-mono">NC-2025-0419.pdf</text>
-          <path d="M384 184a8 8 0 0 1 8-8h128a8 8 0 0 1 8 8v66a8 8 0 0 1-8 8H392a8 8 0 0 1-8-8z" fill={blue} />
-          <text x="396" y="206" fontSize="10.5" fill="#FFFFFF" opacity="0.8">{t.path1}</text>
-          <text x="396" y="220" fontSize="10.5" fontWeight="600" fill="#FFFFFF">{t.path2}</text>
-          <rect x="396" y="230" width="86" height="18" rx="9" fill="#FFFFFF" />
-          <circle cx="407" cy="239" r="5" fill="#0F8A4F" />
-          <path d="M404.5 239l2 2 3.5-4" stroke="#FFFFFF" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-          <text x="416" y="243" fontSize="9.5" fontWeight="600" fill="#0F6B3E">{t.verified}</text>
+          <path d="M338 92h20l8 8v32a4 4 0 0 1-4 4h-24a4 4 0 0 1-4-4V96a4 4 0 0 1 4-4z" fill="#FFFFFF" stroke={ink} strokeWidth="1.5" strokeLinejoin="round" />
+          <path d="M358 92v8h8" stroke={ink} strokeWidth="1.5" strokeLinejoin="round" />
+          <rect x="336" y="116" width="26" height="12" rx="2" fill="#FDECEA" />
+          <text x="349" y="125" fontSize="8" fontWeight="700" fill="#B3261E" textAnchor="middle">PDF</text>
         </g>
+
+        {/* === FOLDER (y 78 to 232, same baseline as the window) === */}
+        <path d="M392 86a8 8 0 0 1 8-8h40l12 14h92a8 8 0 0 1 8 8v124a8 8 0 0 1-8 8H400a8 8 0 0 1-8-8z" fill="#BFDDF6" stroke={blue} strokeWidth="1.5" strokeLinejoin="round" />
+        <rect x="406" y="100" width="140" height="70" rx="4" fill="#FFFFFF" stroke={line} strokeWidth="1.5" />
+        {files.map((f, i) => (
+          <text key={f} x="416" y={118 + i * 13} fontSize="9" fill={ink} className="font-mono">{f}</text>
+        ))}
+        <path d="M392 162a8 8 0 0 1 8-8h144a8 8 0 0 1 8 8v62a8 8 0 0 1-8 8H400a8 8 0 0 1-8-8z" fill={blue} />
+        <text x="406" y="175" fontSize="10.5" fill="#FFFFFF" opacity="0.8">{t.path1}</text>
+        <text x="406" y="190" fontSize="10.5" fontWeight="600" fill="#FFFFFF">{t.path2}</text>
+        <rect x="406" y="200" width="96" height="20" rx="10" fill="#FFFFFF" />
+        <circle cx="418" cy="210" r="5" fill="#0F8A4F" />
+        <path d="M415.6 210l1.8 1.8 3.2-3.6" stroke="#FFFFFF" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+        <text x="428" y="213.5" fontSize="9.5" fontWeight="600" fill="#0F6B3E">{t.verified}</text>
       </svg>
     </div>
   );
