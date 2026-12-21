@@ -6,7 +6,7 @@ type Tab = "dashboard" | "repair" | "connections";
 
 /**
  * The real app with sample data, switchable by tab. Every screen size shows the
- * desktop screenshot; tapping it opens the full-size image for zooming.
+ * desktop screenshot.
  */
 export function ProductShowcase({ isIt }: { isIt: boolean }) {
   const [tab, setTab] = useState<Tab>("dashboard");
@@ -56,13 +56,7 @@ export function ProductShowcase({ isIt }: { isIt: boolean }) {
         </div>
 
         <figure className="mt-8">
-          <a
-            href={`/product/${tab}-${loc}.webp`}
-            target="_blank"
-            rel="noopener"
-            aria-label={isIt ? "Apri la schermata a grandezza piena" : "Open the screenshot at full size"}
-            className="block overflow-hidden rounded-lg bg-white notion-frame sm:rounded-xl"
-          >
+          <div className="overflow-hidden rounded-lg bg-white notion-frame sm:rounded-xl">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={`/product/${tab}-${loc}.webp`}
@@ -72,10 +66,7 @@ export function ProductShowcase({ isIt }: { isIt: boolean }) {
               loading="lazy"
               className="block h-auto w-full"
             />
-          </a>
-          <p className="mt-2 text-center text-caption text-[#615D59] sm:hidden">
-            {isIt ? "Tocca l’immagine per ingrandirla" : "Tap the image to enlarge it"}
-          </p>
+          </div>
           <figcaption className="mx-auto mt-4 max-w-md text-center text-sm leading-[1.55] text-[#615D59] sm:max-w-none">
             {active.caption}
           </figcaption>
