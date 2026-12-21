@@ -18,6 +18,15 @@ import {
 } from "lucide-react";
 import { useApp } from "@/lib/app-store";
 import { copy } from "@/lib/landing-copy";
+import {
+  ALL_PLANS_INCLUDED,
+  CORE_PLANS,
+  ONBOARDING_ADDON,
+  PLAN_COMPARISON_ROWS,
+  PRICING_META,
+  STUDIO_PLAN,
+  formatEuro,
+} from "@/lib/plans";
 import { TiflowLogo } from "./TiflowLogo";
 import { HeroIllustration } from "./HeroIllustration";
 import { HeroSimulator } from "./HeroSimulator";
@@ -26,7 +35,6 @@ import { DemoModal } from "./DemoModal";
 
 export function LandingPage() {
   const { state: { locale }, setLocale } = useApp();
-  const [billing, setBilling] = useState<"monthly" | "annual">("annual");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [demoOpen, setDemoOpen] = useState(false);
 
@@ -469,103 +477,222 @@ export function LandingPage() {
 
         {/* Pricing */}
         <section id="prezzi" className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-16">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-            <div>
-              <h2 className="text-3xl sm:text-4xl font-semibold leading-tight tracking-[-0.02em] text-[#191918]">
-                {t.pricing.title}
-              </h2>
-              <p className="mt-2 text-base text-[#615D59]">
-                {t.pricing.subtitle}
-              </p>
+          <div>
+            <h2 className="text-3xl sm:text-4xl font-semibold leading-tight tracking-[-0.02em] text-[#191918]">
+              {PRICING_META.title[locale]}
+            </h2>
+            <p className="mt-2 text-base text-[#615D59]">
+              {PRICING_META.subtitle[locale]}
+            </p>
+            <p className="mt-1.5 text-sm text-[var(--ink-subtle)]">
+              {PRICING_META.note[locale]}
+            </p>
+          </div>
+
+          <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-3">
+            {CORE_PLANS.map((plan) => (
+              <div
+                key={plan.id}
+                className={`flex flex-col justify-between rounded-xl p-6 sm:p-7 ${
+                  plan.highlight
+                    ? "bg-[#F6F5F4] ring-2 ring-[#0066C4]"
+                    : "bg-white border border-[#EAE9E6]"
+                }`}
+              >
+                <div>
+                  <h3 className="text-[19px] font-bold text-[#191918]">
+                    {plan.name}
+                  </h3>
+                  <p className="mt-1.5 text-ui text-[#615D59]">
+                    {plan.desc[locale]}
+                  </p>
+
+                  <div className="mt-6 flex items-baseline gap-1 tabular-nums">
+                    <span className="text-[38px] font-bold tracking-[-0.02em] text-[#191918]">
+                      {formatEuro(plan.priceMonthly, locale)}
+                    </span>
+                    <span className="text-ui text-[#615D59]">
+                      {PRICING_META.perMonth[locale]}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-sm text-[#615D59]">
+                    {isIt ? "IVA esclusa" : "VAT excluded"}
+                  </p>
+
+                  <ul className="mt-6 space-y-2.5 text-ui text-[#191918]">
+                    {plan.features.map((feat) => (
+                      <li key={feat.it} className="flex items-start gap-2.5">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0066C4]" />
+                        <span>{feat[locale]}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setDemoOpen(true)}
+                  className={`mt-8 w-full rounded-[6px] py-2.5 px-4 text-ui font-semibold transition cursor-pointer ${
+                    plan.highlight
+                      ? "bg-[#0066C4] text-white hover:bg-[#0061B8]"
+                      : "bg-[#F6F5F4] text-[#191918] hover:bg-[#EAE9E6]"
+                  }`}
+                >
+                  {plan.cta[locale]}
+                </button>
+              </div>
+            ))}
+          </div>
+
+          {/* STUDI & AVVIO */}
+          <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <div className="flex flex-col justify-between rounded-xl border border-[#EAE9E6] bg-white p-6 sm:p-7">
+              <div>
+                <h3 className="text-[19px] font-bold text-[#191918]">
+                  {STUDIO_PLAN.name}
+                </h3>
+                <p className="mt-1.5 text-ui text-[#615D59]">
+                  {STUDIO_PLAN.desc[locale]}
+                </p>
+                <div className="mt-5 flex flex-wrap items-baseline gap-x-1.5 gap-y-1 tabular-nums">
+                  <span className="text-[32px] font-bold tracking-[-0.02em] text-[#191918]">
+                    {formatEuro(STUDIO_PLAN.pricePerClientMonthly, locale)}
+                  </span>
+                  <span className="text-ui text-[#615D59]">
+                    {STUDIO_PLAN.priceUnit[locale]}
+                  </span>
+                </div>
+                <ul className="mt-5 space-y-2.5 text-ui text-[#191918]">
+                  {STUDIO_PLAN.features.map((feat) => (
+                    <li key={feat.it} className="flex items-start gap-2.5">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0066C4]" />
+                      <span>{feat[locale]}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDemoOpen(true)}
+                className="mt-7 w-full sm:w-auto self-start rounded-[6px] bg-[#F6F5F4] py-2.5 px-5 text-ui font-semibold text-[#191918] hover:bg-[#EAE9E6] transition cursor-pointer"
+              >
+                {STUDIO_PLAN.cta[locale]}
+              </button>
             </div>
 
-            <div className="inline-flex self-start rounded-[6px] bg-[#F6F5F4] p-1 text-xs font-semibold">
+            <div className="flex flex-col justify-between rounded-xl border border-[#EAE9E6] bg-white p-6 sm:p-7">
+              <div>
+                <h3 className="text-[19px] font-bold text-[#191918]">
+                  {ONBOARDING_ADDON.name}
+                </h3>
+                <p className="mt-1.5 text-ui text-[#615D59]">
+                  {ONBOARDING_ADDON.desc[locale]}
+                </p>
+                <div className="mt-5 flex flex-wrap items-baseline gap-x-1.5 gap-y-1 tabular-nums">
+                  <span className="text-[28px] font-bold tracking-[-0.02em] text-[#191918]">
+                    {ONBOARDING_ADDON.priceLabel[locale]}
+                  </span>
+                </div>
+                <ul className="mt-5 space-y-2.5 text-ui text-[#191918]">
+                  {ONBOARDING_ADDON.features.map((feat) => (
+                    <li key={feat.it} className="flex items-start gap-2.5">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0066C4]" />
+                      <span>{feat[locale]}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
               <button
                 type="button"
-                aria-pressed={billing === "monthly"}
-                onClick={() => setBilling("monthly")}
-                className={`rounded-[4px] px-3.5 py-1.5 cursor-pointer transition ${
-                  billing === "monthly"
-                    ? "bg-white text-[#191918] shadow-xs"
-                    : "text-[#615D59] hover:text-[#191918]"
-                }`}
+                onClick={() => setDemoOpen(true)}
+                className="mt-7 w-full sm:w-auto self-start rounded-[6px] bg-[#F6F5F4] py-2.5 px-5 text-ui font-semibold text-[#191918] hover:bg-[#EAE9E6] transition cursor-pointer"
               >
-                {t.pricing.monthly}
-              </button>
-              <button
-                type="button"
-                aria-pressed={billing === "annual"}
-                onClick={() => setBilling("annual")}
-                className={`rounded-[4px] px-3.5 py-1.5 cursor-pointer transition ${
-                  billing === "annual"
-                    ? "bg-white text-[#191918] shadow-xs"
-                    : "text-[#615D59] hover:text-[#191918]"
-                }`}
-              >
-                {t.pricing.annual}
+                {ONBOARDING_ADDON.cta[locale]}
               </button>
             </div>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-3">
-            {t.pricing.plans.map((plan) => {
-              const price =
-                billing === "annual" ? plan.priceAnnual : plan.priceMonthly;
-              return (
+          {/* Included in all plans */}
+          <div className="mt-8 rounded-xl bg-[#F6F5F4] p-6 sm:p-7">
+            <h3 className="text-base font-bold text-[#191918]">
+              {PRICING_META.allIncludedTitle[locale]}
+            </h3>
+            <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 text-ui text-[#191918]">
+              {ALL_PLANS_INCLUDED.map((item) => (
+                <li key={item.it} className="flex items-start gap-2.5">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0066C4]" />
+                  <span>{item[locale]}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Plan comparison */}
+          <div className="mt-10">
+            <h3 className="text-xl font-semibold tracking-[-0.02em] text-[#191918]">
+              {PRICING_META.compareTitle[locale]}
+            </h3>
+
+            {/* Mobile stacked cards */}
+            <div className="mt-4 space-y-3 md:hidden">
+              {PLAN_COMPARISON_ROWS.map((row) => (
                 <div
-                  key={plan.name}
-                  className={`flex flex-col justify-between rounded-xl p-6 sm:p-7 ${
-                    plan.highlight
-                      ? "bg-[#F6F5F4] ring-2 ring-[#0066C4]"
-                      : "bg-white border border-[#EAE9E6]"
-                  }`}
+                  key={row.key}
+                  className="rounded-xl border border-[#EAE9E6] bg-white p-4 space-y-2 text-sm"
                 >
-                  <div>
-                    <h3 className="text-[19px] font-bold text-[#191918]">
-                      {plan.name}
-                    </h3>
-                    <p className="mt-1.5 text-ui text-[#615D59]">
-                      {plan.desc}
-                    </p>
-
-                    <div className="mt-6 flex items-baseline gap-1 tabular-nums">
-                      <span className="text-[38px] font-bold tracking-[-0.02em] text-[#191918]">
-                        {price.toLocaleString(isIt ? "it-IT" : "en-GB", { style: "currency", currency: "EUR", maximumFractionDigits: 0 })}
-                      </span>
-                      <span className="text-ui text-[#615D59]">
-                        {t.pricing.perMonth}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-sm text-[#615D59] tabular-nums">
-                      {billing === "annual"
-                        ? (price * 12).toLocaleString(isIt ? "it-IT" : "en-GB", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }) + (isIt ? " all’anno" : " per year")
-                        : isIt ? "Fatturazione mensile" : "Billed monthly"}
-                    </p>
-
-                    <ul className="mt-6 space-y-2.5 text-ui text-[#191918]">
-                      {plan.features.map((feat) => (
-                        <li key={feat} className="flex items-start gap-2.5">
-                          <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0066C4]" />
-                          <span>{feat}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setDemoOpen(true)}
-                    className={`mt-8 w-full rounded-[6px] py-2.5 px-4 text-ui font-semibold transition cursor-pointer ${
-                      plan.highlight
-                        ? "bg-[#0066C4] text-white hover:bg-[#0061B8]"
-                        : "bg-[#F6F5F4] text-[#191918] hover:bg-[#EAE9E6]"
-                    }`}
-                  >
-                    {plan.cta}
-                  </button>
+                  <p className="font-semibold text-[#191918]">{row.label[locale]}</p>
+                  <dl className="grid grid-cols-3 gap-2 text-xs">
+                    {CORE_PLANS.map((plan) => (
+                      <div key={plan.id}>
+                        <dt className="font-semibold text-[#615D59]">{plan.name}</dt>
+                        <dd className="mt-0.5 text-[#191918]">{plan.limits[row.key][locale]}</dd>
+                      </div>
+                    ))}
+                  </dl>
                 </div>
-              );
-            })}
+              ))}
+            </div>
+
+            {/* Desktop table */}
+            <div className="mt-4 hidden md:block rounded-xl border border-[#EAE9E6] bg-white overflow-hidden">
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-[#EAE9E6] bg-[#FAF9F7] text-xs font-semibold text-[#615D59]">
+                    <th className="px-5 py-3.5">{isIt ? "Caratteristica" : "Feature"}</th>
+                    {CORE_PLANS.map((plan) => (
+                      <th
+                        key={plan.id}
+                        className={`px-5 py-3.5 whitespace-nowrap ${
+                          plan.highlight ? "bg-[#EBF5FE]/60 text-[#0066C4]" : "text-[#191918]"
+                        }`}
+                      >
+                        {plan.name} · {formatEuro(plan.priceMonthly, locale)}
+                        {PRICING_META.perMonth[locale]}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F1F0EE]">
+                  {PLAN_COMPARISON_ROWS.map((row) => (
+                    <tr key={row.key}>
+                      <td className="px-5 py-3 font-medium text-[#191918] whitespace-nowrap">
+                        {row.label[locale]}
+                      </td>
+                      {CORE_PLANS.map((plan) => (
+                        <td
+                          key={plan.id}
+                          className={`px-5 py-3 text-[#615D59] ${
+                            plan.highlight ? "bg-[#EBF5FE]/30 font-medium text-[#191918]" : ""
+                          }`}
+                        >
+                          {plan.limits[row.key][locale]}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </section>
 

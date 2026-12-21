@@ -1,11 +1,19 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { Check, FolderSync, Mail, Plus, RotateCcw, Send, Trash2, Webhook, X } from "lucide-react";
 import { AppShell } from "@/components/app/AppShell";
 import { Dialog } from "@/components/app/Dialog";
 import { DEFAULT_NOTIFY_RULES, DEFAULT_WEBHOOK_LOGS, useApp } from "@/lib/app-store";
 import { DeliveryType, WorkspaceUser } from "@/lib/app-types";
+import {
+  CORE_PLANS,
+  ONBOARDING_ADDON,
+  PRICING_META,
+  STUDIO_PLAN,
+  formatEuro,
+} from "@/lib/plans";
 
 export default function SettingsPage() {
   const { state } = useApp();
@@ -377,6 +385,67 @@ function SettingsForm() {
           </div>
         </Dialog>
       )}
+
+      {/* Plans & pricing summary (single source: lib/plans.ts) */}
+      <div className="mt-6 rounded-xl border border-[#EAE9E6] bg-white p-6 space-y-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <h2 className="text-base font-bold text-[#191918]">
+              {PRICING_META.title[state.locale]}
+            </h2>
+            <p className="text-caption text-[#615D59] mt-0.5">
+              {PRICING_META.note[state.locale]}
+            </p>
+          </div>
+          <Link
+            href="/#prezzi"
+            className="text-caption font-semibold text-[#0066C4] hover:underline"
+          >
+            {isIt ? "Confronta tutti i piani →" : "Compare all plans →"}
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-sm">
+          {CORE_PLANS.map((plan) => (
+            <div
+              key={plan.id}
+              className={`rounded-lg p-4 space-y-1.5 ${
+                plan.highlight
+                  ? "bg-[#F6F5F4] ring-1 ring-[#0066C4]"
+                  : "bg-[#FAF9F7] border border-[#EAE9E6]"
+              }`}
+            >
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="font-bold text-[#191918]">{plan.name}</span>
+                <span className="font-semibold text-[#191918] tabular-nums">
+                  {formatEuro(plan.priceMonthly, state.locale)}
+                  <span className="text-xs font-normal text-[#615D59]">
+                    {PRICING_META.perMonth[state.locale]}
+                  </span>
+                </span>
+              </div>
+              <p className="text-xs text-[#615D59]">{plan.desc[state.locale]}</p>
+              <p className="text-xs text-[#191918] pt-1">
+                {plan.limits.robots[state.locale]} {isIt ? "robot" : "robots"} ·{" "}
+                {plan.limits.portals[state.locale]} {isIt ? "portali" : "portals"} ·{" "}
+                {plan.limits.repairs[state.locale]}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs text-[#615D59] pt-1">
+          <p className="rounded-lg bg-[#FAF9F7] border border-[#EAE9E6] px-3.5 py-2.5">
+            <span className="font-bold text-[#191918]">{STUDIO_PLAN.name}:</span>{" "}
+            {formatEuro(STUDIO_PLAN.pricePerClientMonthly, state.locale)}
+            {STUDIO_PLAN.priceUnit[state.locale]}
+          </p>
+          <p className="rounded-lg bg-[#FAF9F7] border border-[#EAE9E6] px-3.5 py-2.5">
+            <span className="font-bold text-[#191918]">{ONBOARDING_ADDON.name}:</span>{" "}
+            {ONBOARDING_ADDON.priceLabel[state.locale]} — {ONBOARDING_ADDON.desc[state.locale]}
+          </p>
+        </div>
+      </div>
 
       {/* Reset local preview data */}
       <div className="mt-6 flex flex-wrap gap-3 items-center justify-between rounded-xl bg-[#F6F5F4] px-5 py-4 text-sm">
