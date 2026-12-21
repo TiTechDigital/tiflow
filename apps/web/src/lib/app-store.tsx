@@ -72,32 +72,52 @@ function makeId(prefix: string) {
   return `${prefix}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
+function workspaceKey(id: AppState["activeAccountId"]) {
+  return `${STORAGE_KEY}:${id}`;
+}
+
+// Older versions kept a single workspace at STORAGE_KEY.
+function readWorkspace(key: string): AppState | undefined {
+  try {
+    let raw = localStorage.getItem(key);
+    if (raw === "pmi" || raw === "studio") raw = localStorage.getItem(workspaceKey(raw));
+    if (!raw) return;
+    const saved: AppState = JSON.parse(raw);
+    if (!Array.isArray(saved?.robots) || !Array.isArray(saved.connections) || !saved.settings) return;
+    if (saved.activeAccountId !== "pmi" && saved.activeAccountId !== "studio") return;
+    for (const connection of saved.connections) {
+      if (saved.activeAccountId === "studio") {
+        connection.clientName ??= STUDIO_APP_STATE.connections.find(c => c.id === connection.id)?.clientName;
+      }
+    }
+    // A simulated run cannot resume after leaving the workspace.
+    for (const robot of saved.robots) {
+      if (robot.status === "repairing") robot.status = robot.enabled ? "healthy" : "paused";
+    }
+    return saved;
+  } catch {
+    return;
+  }
+}
+
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<AppState>(INITIAL_APP_STATE);
   const [hydrated, setHydrated] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as AppState;
-        if (parsed && Array.isArray(parsed.robots)) {
-          setState(parsed);
-        }
-      }
-    } catch {
-      // ignore corrupted storage
-    }
+    const saved = readWorkspace(STORAGE_KEY);
+    if (saved) setState(saved);
     setHydrated(true);
   }, []);
 
   useEffect(() => {
     if (!hydrated) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(workspaceKey(state.activeAccountId), JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY, state.activeAccountId);
     } catch {
-      // ignore storage quota errors
+      // Storage is optional in private browsing.
     }
   }, [state, hydrated]);
 
@@ -911,7 +931,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const switchAccount = useCallback(
     (accountId: "pmi" | "studio") => {
-      const next = accountId === "studio" ? STUDIO_APP_STATE : INITIAL_APP_STATE;
+      const saved = readWorkspace(workspaceKey(accountId));
+      const next = saved?.activeAccountId === accountId
+        ? saved
+        : accountId === "studio" ? STUDIO_APP_STATE : INITIAL_APP_STATE;
       setState((prev) => ({
         ...next,
         locale: prev.locale,
@@ -925,14 +948,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const resetDemoData = useCallback(() => {
-    setState(INITIAL_APP_STATE);
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // ignore
-    }
-    pushToast("Dati demo ripristinati", "info");
-  }, [pushToast]);
+    const seed = state.activeAccountId === "studio" ? STUDIO_APP_STATE : INITIAL_APP_STATE;
+    setState({ ...seed, locale: state.locale });
+    pushToast(state.locale === "it" ? "Dati demo ripristinati" : "Demo data reset", "info");
+  }, [pushToast, state.activeAccountId, state.locale]);
 
   return (
     <AppContext.Provider

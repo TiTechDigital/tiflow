@@ -93,6 +93,7 @@ export interface Robot {
 export type ConnectionStatus = "connected" | "expired" | "needs_2fa";
 
 export interface PortalConnection {
+  clientName?: string;
   id: string;
   name: string;
   portalUrl: string;

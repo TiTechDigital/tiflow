@@ -18,13 +18,14 @@ export default function LoginPage() {
       <header className="flex h-16 items-center justify-between px-5 sm:px-8 border-b border-[#F1F0EE]">
         <Link href="/" className="flex items-center gap-2">
           <TiflowLogo className="h-6 w-6" />
-          <span className="text-[16px] font-bold tracking-[-0.02em]">Tiflow</span>
+          <span className="text-base font-bold tracking-[-0.02em]">Tiflow</span>
         </Link>
 
         <div className="flex items-center gap-3">
-          <div className="inline-flex rounded-[6px] bg-[#F6F5F4] p-0.5 text-[11px] font-semibold">
+          <div className="inline-flex rounded-[6px] bg-[#F6F5F4] p-0.5 text-caption font-semibold">
             <button
               type="button"
+              aria-pressed={state.locale === "it"}
               onClick={() => setLocale("it")}
               className={`rounded-[4px] px-2 py-1 cursor-pointer transition ${
                 state.locale === "it"
@@ -36,6 +37,7 @@ export default function LoginPage() {
             </button>
             <button
               type="button"
+              aria-pressed={state.locale === "en"}
               onClick={() => setLocale("en")}
               className={`rounded-[4px] px-2 py-1 cursor-pointer transition ${
                 state.locale === "en"
@@ -48,7 +50,7 @@ export default function LoginPage() {
           </div>
           <Link
             href="/"
-            className="inline-flex items-center gap-1 text-[13px] font-medium text-[#615D59] hover:text-[#191918]"
+            className="inline-flex items-center gap-1 text-sm font-medium text-[#615D59] hover:text-[#191918]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             {isIt ? "Torna al sito" : "Back to site"}
@@ -61,7 +63,7 @@ export default function LoginPage() {
           <h1 className="text-3xl font-bold tracking-tight">
             {isIt ? "Esplora Tiflow" : "Explore Tiflow"}
           </h1>
-          <p className="mt-2 text-[15px] text-[#615D59]">
+          <p className="mt-2 text-base text-[#615D59]">
             {isIt ? "Scegli un ambiente per la demo." : "Choose a demo workspace."}
           </p>
           <div className="my-8 divide-y divide-[#EAE9E6] border-y border-[#EAE9E6]">
@@ -91,7 +93,7 @@ export default function LoginPage() {
             ))}
           </div>
           <p className="text-sm text-[#615D59]">
-            {isIt ? "La demo usa dati di esempio. Cambiando ambiente, ripristini i dati iniziali." : "The demo uses sample data. Switching workspaces resets the sample data."}
+            {isIt ? "La demo usa dati di esempio. Le modifiche restano in questo browser, separate per ambiente." : "The demo uses sample data. Each workspace saves its changes separately in this browser."}
           </p>
         </div>
       </main>

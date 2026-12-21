@@ -157,6 +157,7 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
           <div className="inline-flex rounded-md bg-[#EFEEEC] p-0.5 text-xs font-medium">
             <button
               type="button"
+              aria-pressed={portal === "v1"}
               onClick={() => setPortal("v1")}
               className={`rounded-[5px] px-2.5 py-1 transition cursor-pointer ${
                 portal === "v1"
@@ -168,6 +169,7 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
             </button>
             <button
               type="button"
+              aria-pressed={portal === "v2"}
               onClick={() => setPortal("v2")}
               className={`rounded-[5px] px-2.5 py-1 transition cursor-pointer ${
                 portal === "v2"
@@ -184,7 +186,7 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
           type="button"
           onClick={start}
           disabled={phase !== "idle" && phase !== "done"}
-          className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#0075DE] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#0061B8] disabled:opacity-60 cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#0066C4] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#0061B8] disabled:opacity-60 cursor-pointer"
         >
           {phase === "done" ? (
             <>
@@ -217,7 +219,7 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
               <div
                 className={`shrink-0 rounded-[5px] px-2.5 py-1.5 text-xs font-medium transition-all whitespace-nowrap ${
                   highlightMenu
-                    ? "bg-[#E8F3FC] text-[#0075DE] ring-2 ring-[#0075DE]"
+                    ? "bg-[#E8F3FC] text-[#0066C4] ring-2 ring-[#0066C4]"
                     : "bg-white text-[#191918] shadow-xs"
                 }`}
               >
@@ -230,17 +232,17 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
 
             <div className="flex-1 p-4 sm:p-5 overflow-x-auto">
               <div className="flex items-baseline justify-between mb-3.5">
-                <h4 className="text-[15px] font-bold tracking-tight text-[#191918]">
+                <h4 className="text-base font-bold tracking-tight text-[#191918]">
                   {portal === "v1" ? creditNotes : documents}
                 </h4>
-                <span className="text-[11px] text-[#918C86] tabular-nums">
+                <span className="text-caption text-[var(--ink-subtle)] tabular-nums">
                   {isIt ? "3 di 14" : "3 of 14"}
                 </span>
               </div>
 
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-[#EAE9E6] text-[#918C86]">
+                  <tr className="border-b border-[#EAE9E6] text-[var(--ink-subtle)]">
                     <th className="py-2 pr-2 font-medium">ID</th>
                     <th className="py-2 pr-2 font-medium">{isIt ? "Data" : "Date"}</th>
                     <th className="py-2 pr-2 text-right font-medium">
@@ -252,7 +254,7 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
                 <tbody className="divide-y divide-[#F1F0EE] tabular-nums">
                   {ROWS.map((row, idx) => (
                     <tr key={row.id}>
-                      <td className="py-2.5 pr-2 font-mono text-[11px] text-[#191918]">
+                      <td className="py-2.5 pr-2 font-mono text-caption text-[#191918]">
                         {row.id}
                       </td>
                       <td className="py-2.5 pr-2 text-[#615D59]">{row.day} {isIt ? "dic" : "Dec"}</td>
@@ -261,7 +263,7 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
                       </td>
                       <td className="py-2.5 pl-2 text-right">
                         {portal === "v1" ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#0075DE]">
+                          <span className="inline-flex items-center gap-1 text-caption font-medium text-[#0066C4]">
                             <Download className="h-3 w-3" />
                             PDF
                           </span>
@@ -269,8 +271,8 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
                           <span
                             className={`inline-flex rounded-[4px] p-0.5 ${
                               highlightRowAction && idx === 0
-                                ? "bg-[#E8F3FC] text-[#0075DE] ring-2 ring-[#0075DE]"
-                                : "text-[#918C86]"
+                                ? "bg-[#E8F3FC] text-[#0066C4] ring-2 ring-[#0066C4]"
+                                : "text-[var(--ink-subtle)]"
                             }`}
                           >
                             <MoreVertical className="h-3.5 w-3.5" />
@@ -285,7 +287,7 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
           </div>
 
           {showCookieBanner && (
-            <div className="flex items-center justify-between gap-3 border-t border-[#EAE9E6] bg-[#FBFBF9] px-4 py-2 text-[11px] text-[#615D59]">
+            <div className="flex items-center justify-between gap-3 border-t border-[#EAE9E6] bg-[#FBFBF9] px-4 py-2 text-caption text-[#615D59]">
               <span>
                 {isIt
                   ? "Questo portale aggiornato utilizza cookie tecnici."
@@ -306,12 +308,12 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
                 {isIt ? "Registro esecuzione" : "Run log"}
               </span>
               <span
-                className={`text-[11px] font-semibold ${
+                className={`text-caption font-semibold ${
                   phase === "alarm"
-                    ? "text-[#C4554D]"
+                    ? "text-[#A83930]"
                     : phase === "done"
-                      ? "text-[#0F7B6C]"
-                      : "text-[#918C86]"
+                      ? "text-[#086759]"
+                      : "text-[var(--ink-subtle)]"
                 }`}
               >
                 {phase === "idle"
@@ -342,18 +344,18 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
               <ol className="space-y-2.5">
                 {entries.map((entry, idx) => (
                   <li key={idx} className="flex items-start gap-2.5 text-xs">
-                    <span className="font-mono text-[10px] text-[#918C86] pt-0.5 tabular-nums shrink-0">
+                    <span className="font-mono text-xs text-[var(--ink-subtle)] pt-0.5 tabular-nums shrink-0">
                       {entry.time}
                     </span>
                     <div className="min-w-0">
                       <p
                         className={`font-semibold leading-snug ${
                           entry.kind === "warn"
-                            ? "text-[#C4554D]"
+                            ? "text-[#A83930]"
                             : entry.kind === "ok"
-                              ? "text-[#0F7B6C]"
+                              ? "text-[#086759]"
                               : entry.kind === "fix"
-                                ? "text-[#0075DE]"
+                                ? "text-[#0066C4]"
                                 : "text-[#191918]"
                         }`}
                       >
@@ -371,7 +373,7 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
 
           <div className="mt-4 pt-3 border-t border-[#E6E4DF] flex items-center justify-between text-xs text-[#615D59] tabular-nums">
             <span className="inline-flex items-center gap-1.5 font-medium">
-              <FileText className="h-3.5 w-3.5 text-[#918C86]" />
+              <FileText className="h-3.5 w-3.5 text-[var(--ink-subtle)]" />
               {phase === "done"
                 ? isIt
                   ? "14 PDF consegnati"
@@ -381,7 +383,7 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
                   : "0 delivered"}
             </span>
             {portal === "v2" && phase === "done" && (
-              <span className="font-mono text-[11px] text-[#0F7B6C]">
+              <span className="font-mono text-caption text-[#086759]">
                 conf. 0,94
               </span>
             )}

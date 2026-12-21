@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { AppProvider } from "@/lib/app-store";
+import "@fontsource-variable/source-sans-3";
+import "@fontsource/ibm-plex-mono/latin-400.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -15,19 +17,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="it">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-          rel="stylesheet"
-        />
-      </head>
-      <body className="font-sans antialiased bg-white text-[#191918] selection:bg-[#0075DE]/15 selection:text-[#0075DE]">
+      <body className="font-sans antialiased bg-white text-[#191918] selection:bg-[#0066C4]/15 selection:text-[#0066C4]">
         <AppProvider>{children}</AppProvider>
       </body>
     </html>

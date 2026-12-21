@@ -715,6 +715,7 @@ export const STUDIO_APP_STATE: AppState = {
     {
       id: "s-conn-1",
       name: "Esselunga · Salumificio Valsesia",
+      clientName: "Salumificio Valsesia",
       portalUrl: "https://fornitori.esselunga-demo.it/valsesia",
       status: "connected",
       mandateAccepted: true,
@@ -726,6 +727,7 @@ export const STUDIO_APP_STATE: AppState = {
     {
       id: "s-conn-2",
       name: "Coop · Riso del Vercellese",
+      clientName: "Riso del Vercellese",
       portalUrl: "https://extranet.coop-demo.it/vercellese",
       status: "connected",
       mandateAccepted: true,
@@ -737,6 +739,7 @@ export const STUDIO_APP_STATE: AppState = {
     {
       id: "s-conn-3",
       name: "Conad · Pastificio Novarese",
+      clientName: "Pastificio Novarese",
       portalUrl: "https://fornitori.conad-demo.it/novarese",
       status: "connected",
       mandateAccepted: true,
@@ -748,6 +751,7 @@ export const STUDIO_APP_STATE: AppState = {
     {
       id: "s-conn-4",
       name: "Carrefour · Salumificio Valsesia",
+      clientName: "Salumificio Valsesia",
       portalUrl: "https://hub.carrefour-demo.it/valsesia",
       status: "needs_2fa",
       mandateAccepted: true,
