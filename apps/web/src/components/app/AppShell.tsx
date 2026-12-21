@@ -6,8 +6,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Activity,
+  AlertCircle,
   Bot,
   ExternalLink,
+  FileText,
   Link2,
   LogOut,
   Settings,
@@ -25,37 +27,61 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const isIt = state.locale === "it";
   const activeAccount =
     DEMO_ACCOUNTS.find((a) => a.id === state.activeAccountId) ?? DEMO_ACCOUNTS[0];
-  const attentionCount = state.robots.filter(
-    (r) => r.status === "needs_attention"
+  const pendingRepairs = state.robots.reduce(
+    (sum, r) => sum + r.repairNotes.filter((n) => !n.applied).length,
+    0
+  );
+  const pendingConns = state.connections.filter(
+    (c) => c.status !== "connected" || !c.mandateAccepted
   ).length;
+  const attentionCount = pendingRepairs + pendingConns;
 
   const navItems = [
     {
       href: "/dashboard",
       label: isIt ? "Robot" : "Robots",
       icon: Bot,
-      badge: attentionCount > 0 ? attentionCount : undefined,
       active: pathname === "/dashboard" || pathname.startsWith("/robots/"),
+      mobile: true,
+    },
+    {
+      href: "/documents",
+      label: isIt ? "Documenti" : "Documents",
+      icon: FileText,
+      active: pathname === "/documents",
+      mobile: true,
+    },
+    {
+      href: "/attention",
+      label: isIt ? "Attenzione" : "Attention",
+      icon: AlertCircle,
+      badge: attentionCount > 0 ? attentionCount : undefined,
+      active: pathname === "/attention",
+      mobile: true,
     },
     {
       href: "/activity",
       label: isIt ? "Attività" : "Activity",
       icon: Activity,
       active: pathname === "/activity",
+      mobile: false,
     },
     {
       href: "/connections",
       label: isIt ? "Connessioni" : "Connections",
       icon: Link2,
       active: pathname === "/connections",
+      mobile: true,
     },
     {
       href: "/settings",
       label: isIt ? "Impostazioni" : "Settings",
       icon: Settings,
       active: pathname === "/settings",
+      mobile: true,
     },
   ];
+  const mobileNavItems = navItems.filter((item) => item.mobile);
 
   return (
     <div className="workspace min-h-screen bg-white text-[#191918] flex">
@@ -202,8 +228,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           className="lg:hidden fixed inset-x-0 bottom-0 z-30 border-t border-[#EAE9E6] bg-white/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)]"
           aria-label={isIt ? "Navigazione" : "Navigation"}
         >
-          <div className="grid grid-cols-4 h-16">
-            {navItems.map((item) => {
+          <div className="grid grid-cols-5 h-16">
+            {mobileNavItems.map((item) => {
               const Icon = item.icon;
               return (
                 <Link
