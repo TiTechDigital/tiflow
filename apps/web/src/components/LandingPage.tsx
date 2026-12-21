@@ -4,18 +4,23 @@ import React, { useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
+  Building2,
   Check,
   FileText,
+  FolderSync,
+  Mail,
   Minus,
   Plus,
   ShieldCheck,
+  Users,
+  Webhook,
 } from "lucide-react";
 import { useApp } from "@/lib/app-store";
 import { copy } from "@/lib/landing-copy";
 import { TiflowLogo } from "./TiflowLogo";
 import { HeroIllustration } from "./HeroIllustration";
 import { HeroSimulator } from "./HeroSimulator";
-import { ProductShowcase } from "./LandingParts";
+import { ProductShowcase } from "./ProductShowcase";
 import { DemoModal } from "./DemoModal";
 
 export function LandingPage() {
@@ -135,7 +140,7 @@ export function LandingPage() {
                   href="/login"
                   className="inline-flex items-center gap-2 rounded-[6px] bg-[#EBF5FE] px-5 py-2.5 text-base font-semibold text-[#0066C4] transition hover:bg-[#DCEBFA]"
                 >
-                  {isIt ? "Esplora l’app" : "Explore the app"}
+                  {isIt ? "Prova la demo" : "Try the demo"}
                   <ArrowRight className="h-4 w-4" />
                 </a>
               </div>
@@ -148,17 +153,62 @@ export function LandingPage() {
 
           {/* Interactive product showcase directly beneath */}
           <div className="mt-10 sm:mt-14">
-            <p className="mb-3 text-sm font-semibold text-[#0061B8]">
-              {isIt
-                ? "Provalo qui: cambia versione del portale e premi «Avvia robot»."
-                : "Try it here: switch the portal version and press “Run robot”."}
-            </p>
             <HeroSimulator locale={locale} />
           </div>
 
         </section>
 
         <ProductShowcase isIt={isIt} />
+
+        <section id="funzionamento" className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-16">
+          <div className="rounded-2xl bg-[#F6F5F4] p-7 sm:p-12">
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
+              <div className="lg:col-span-6 space-y-6">
+                <h2 className="text-3xl sm:text-4xl font-semibold leading-tight tracking-[-0.02em] text-[#191918]">
+                  {isIt
+                    ? "Documenti pronti ogni mattina, senza scaricarli a mano."
+                    : "Documents ready every morning, without manual downloads."}
+                </h2>
+
+                <div className="space-y-5 pt-2">
+                  {t.how.steps.map((step, i) => (
+                    <div key={step.num} className="flex items-start gap-4">
+                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white text-caption font-bold text-[#191918] shadow-xs">
+                        {i + 1}
+                      </span>
+                      <div>
+                        <h3 className="text-base font-bold text-[#191918]">
+                          {step.title}
+                        </h3>
+                        <p className="mt-1 text-ui leading-[1.55] text-[#615D59]">
+                          {step.desc}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <figure className="lg:col-span-6 bg-white rounded-lg border border-[#EAE9E6] overflow-hidden">
+                <figcaption className="flex justify-between gap-2 bg-[#EBF5FE] p-5 text-sm font-semibold text-[#0059A9]">
+                  <span>{isIt ? "Consegna di esempio" : "Sample delivery"}</span>
+                  <time>07:02</time>
+                </figcaption>
+                <ul className="divide-y divide-[#EAE9E6] px-5">
+                  {["NC-2025-0418.pdf", "NC-2025-0419.pdf", "NC-2025-0420.pdf"].map(file => (
+                    <li key={file} className="flex items-center gap-3 py-4 font-mono text-sm">
+                      <FileText className="size-5 text-[#615D59]" />{file}
+                      <Check className="ml-auto size-4 text-emerald-700" />
+                    </li>
+                  ))}
+                </ul>
+                <p className="border-t border-[#EAE9E6] p-5 text-sm text-[#615D59]">
+                  {isIt ? "Amministrazione / Note di credito / Dicembre" : "Accounting / Credit notes / December"}
+                </p>
+              </figure>
+            </div>
+          </div>
+        </section>
 
         {/* Self-Repair Transparency */}
         <section id="riparazione" className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-16">
@@ -193,30 +243,24 @@ export function LandingPage() {
                     : "The portal renamed the section and moved the PDF download into the menu on each row."}
                 </p>
 
-                <div className="mt-5 rounded-md border border-[#E1DFDC] bg-white p-3.5 font-mono text-[12px] leading-[1.8]">
-                  <div className="break-all text-[#B3261E]">- nav a:has-text(&apos;Note di credito&apos;)</div>
-                  <div className="break-all text-[#0F6B3E]">+ nav a[data-nav=&apos;doc-contabili&apos;]</div>
-                </div>
-
-                <div className="mt-5">
-                  <div className="flex items-baseline justify-between text-caption text-[#615D59] tabular-nums">
-                    <span>{isIt ? "Affidabilità stimata · soglia 0,80" : "Estimated confidence · threshold 0.80"}</span>
-                    <span className="font-mono font-bold text-[#191918]">{isIt ? "0,94" : "0.94"}</span>
-                  </div>
-                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#E1DFDC]">
-                    <div className="h-full w-[94%] rounded-full bg-[#0F7B6C]" />
-                  </div>
-                  <p className="mt-3 text-caption text-[#615D59]">
-                    {isIt ? "Prova in ambiente separato: 3 documenti su 3 scaricati e verificati." : "Tested in a separate environment: 3 of 3 documents downloaded and verified."}
-                  </p>
-                </div>
+                <dl className="mt-5 divide-y divide-[#E1DFDC] border-t border-[#E1DFDC] text-ui">
+                  {[
+                    [isIt ? "Prima" : "Before", isIt ? "Note di credito" : "Credit notes"],
+                    [isIt ? "Adesso" : "Now", isIt ? "Documenti contabili" : "Accounting documents"],
+                    [isIt ? "Verifica" : "Check", isIt ? "3 documenti su 3" : "3 of 3 documents"],
+                  ].map(([label, value]) => (
+                    <div className="flex justify-between gap-4 py-3" key={label}>
+                      <dt className="text-[#615D59]">{label}</dt>
+                      <dd className="text-right font-semibold">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
             </div>
           </div>
         </section>
 
-        <div className="bg-[#EBF5FE]/70">
-        <section className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
+        <section className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
           <h2 className="text-3xl sm:text-4xl font-semibold leading-tight tracking-[-0.02em] text-[#191918]">
             {t.compare.title}
           </h2>
@@ -272,14 +316,16 @@ export function LandingPage() {
             </table>
           </div>
         </section>
-        </div>
 
         {/* Built for Two Buyers */}
         <section className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
           <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
             <div className="border-t-2 border-[#191918] pt-6 flex flex-col justify-between">
               <div>
-                <h3 className="text-[22px] font-bold tracking-[-0.02em] text-[#191918]">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[#191918] shadow-xs">
+                  <Building2 className="h-4 w-4" />
+                </div>
+                <h3 className="mt-5 text-[22px] font-bold tracking-[-0.02em] text-[#191918]">
                   {isIt ? "PMI e produttori agroalimentari" : "SMEs & food producers"}
                 </h3>
                 <p className="mt-2.5 text-ui leading-[1.6] text-[#615D59]">
@@ -287,34 +333,34 @@ export function LandingPage() {
                     ? "Raccogli in una sola cartella le note di credito, i premi e gli addebiti di ogni insegna."
                     : "Stop signing into multiple supplier portals every week for credit notes, rebates, deductions, and sell-out reports."}
                 </p>
-                <div className="mt-5 divide-y divide-[#EAE9E6] rounded-lg border border-[#EAE9E6] bg-white text-caption">
+                <ul className="mt-5 space-y-2 text-ui text-[#191918]">
                   {(isIt
-                    ? [["Note di credito Esselunga", "Operativo", "07:01", false], ["Premi fine anno Coop", "Operativo", "08:00", false], ["Addebiti & penali Conad", "Attenzione", "07:00", true]]
-                    : [["Esselunga credit notes", "Active", "07:01", false], ["Coop year-end rebates", "Active", "08:00", false], ["Conad deductions & penalties", "Attention", "07:00", true]]
-                  ).map(([name, status, time, warn]) => (
-                    <div key={String(name)} className="flex items-center justify-between gap-3 px-3.5 py-2.5">
-                      <span className="min-w-0 truncate font-semibold text-[#191918]">{name}</span>
-                      <span className="flex shrink-0 items-center gap-3 text-[#615D59]">
-                        <span className="inline-flex items-center gap-1.5">
-                          <span className={`h-1.5 w-1.5 rounded-full ${warn ? "bg-[#C4554D]" : "bg-[#0F7B6C]"}`} />
-                          {status}
-                        </span>
-                        <span className="tabular-nums">{time}</span>
-                      </span>
-                    </div>
+                    ? [
+                        "Esecuzioni automatiche alle 07:00 o settimanali",
+                        "Consegna ordinata in cartella condivisa o email",
+                        "Allarme immediato se mancano documenti attesi",
+                      ]
+                    : [
+                        "Daily at 07:00 or weekly automated schedules",
+                        "Organized delivery to folder or email",
+                        "Instant alert if expected documents are missing",
+                      ]
+                  ).map((item) => (
+                    <li key={item} className="flex items-start gap-2.5">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0066C4]" />
+                      <span>{item}</span>
+                    </li>
                   ))}
-                </div>
-                <p className="mt-4 text-ui leading-[1.6] text-[#615D59]">
-                  {isIt
-                    ? "Esecuzioni alle 07:00 o settimanali, consegna in cartella o email, allarme se mancano documenti attesi."
-                    : "Runs at 07:00 or weekly, delivered to a folder or email, with an alert when expected documents are missing."}
-                </p>
+                </ul>
               </div>
             </div>
 
             <div className="border-t-2 border-[#191918] pt-6 flex flex-col justify-between">
               <div>
-                <h3 className="text-[22px] font-bold tracking-[-0.02em] text-[#191918]">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[#191918] shadow-xs">
+                  <Users className="h-4 w-4" />
+                </div>
+                <h3 className="mt-5 text-[22px] font-bold tracking-[-0.02em] text-[#191918]">
                   {isIt ? "Studi commercialisti" : "Accounting firms"}
                 </h3>
                 <p className="mt-2.5 text-ui leading-[1.6] text-[#615D59]">
@@ -322,25 +368,25 @@ export function LandingPage() {
                     ? "Filtra i robot per cliente e controlla quali documenti sono già arrivati in studio."
                     : "Filter robots by client and see which documents have reached your firm."}
                 </p>
-                <div className="mt-5 divide-y divide-[#EAE9E6] rounded-lg border border-[#EAE9E6] bg-white text-caption">
+                <ul className="mt-5 space-y-2 text-ui text-[#191918]">
                   {(isIt
-                    ? [["Salumificio Valsesia", "Note di credito Esselunga", "22 PDF"], ["Riso del Vercellese", "Premi & bonus Coop", "9 PDF"], ["Pastificio Novarese", "Addebiti Conad", "7 PDF"]]
-                    : [["Salumificio Valsesia", "Esselunga credit notes", "22 PDFs"], ["Riso del Vercellese", "Coop rebates & bonuses", "9 PDFs"], ["Pastificio Novarese", "Conad deductions", "7 PDFs"]]
-                  ).map(([client, robot, n]) => (
-                    <div key={client} className="flex items-center justify-between gap-3 px-3.5 py-2.5">
-                      <span className="min-w-0">
-                        <span className="block truncate font-semibold text-[#191918]">{client}</span>
-                        <span className="block truncate text-[#615D59]">{robot}</span>
-                      </span>
-                      <span className="shrink-0 tabular-nums text-[#191918]">{n} {isIt ? "consegnati" : "delivered"}</span>
-                    </div>
+                    ? [
+                        "Dashboard centralizzata per più aziende",
+                        "Mandato scritto separato e revocabile per cliente",
+                        "Configurazione assistita dei primi portali con TiTech",
+                      ]
+                    : [
+                        "Centralized dashboard across client accounts",
+                        "Separate written mandate per client connection",
+                        "Assisted onboarding for initial portals with TiTech",
+                      ]
+                  ).map((item) => (
+                    <li key={item} className="flex items-start gap-2.5">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0066C4]" />
+                      <span>{item}</span>
+                    </li>
                   ))}
-                </div>
-                <p className="mt-4 text-ui leading-[1.6] text-[#615D59]">
-                  {isIt
-                    ? "Mandato scritto separato e revocabile per ogni cliente. Configurazione dei primi portali assistita da TiTech."
-                    : "A separate, revocable written mandate per client. First portals set up with TiTech."}
-                </p>
+                </ul>
               </div>
             </div>
           </div>
@@ -352,56 +398,37 @@ export function LandingPage() {
             {isIt ? "Destinazioni di consegna" : "Delivery options"}
           </h2>
 
-          <div className="mt-7 grid gap-x-10 gap-y-8 md:grid-cols-3">
-            {[
-              {
-                title: isIt ? "Cartella / S3" : "Folder / S3",
-                desc: isIt ? "PDF, CSV ed Excel archiviati per insegna e data su storage S3 in UE." : "PDFs, CSVs and Excel archived by retailer and date on EU S3.",
-                body: (
-                  <pre className="overflow-x-auto font-mono text-[11.5px] leading-[1.7] text-[#191918]">{`caseificio-piemonte/
-  coop/
-    premi-2026-Q4/
-      prospetto-premi-Q4.csv
-      contributi-promo-ottobre.pdf
-      contributi-promo-novembre.pdf`}</pre>
-                ),
-              },
-              {
-                title: isIt ? "Email automatica" : "Email summary",
-                desc: isIt ? "Riepilogo e allegati inviati al team o allo studio dopo ogni esecuzione." : "Summary and files sent to your team or accountant after every run.",
-                body: (
-                  <div className="text-[12.5px] leading-[1.6] text-[#191918]">
-                    <p className="font-semibold">
-                      {isIt ? "4 report consegnati · Sell-out Carrefour" : "4 reports delivered · Carrefour sell-out"}
-                    </p>
-                    <p className="text-[#615D59]">{isIt ? "Lunedì alle 06:02, verificati 4 su 4" : "Monday at 06:02, 4 of 4 verified"}</p>
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {["sellout-W51-nord.xlsx", "sellout-W51-centro.xlsx", "sellout-W51-sud.xlsx", "sellout-W51-isole.xlsx"].map((f) => (
-                        <span key={f} className="rounded border border-[#E1DFDC] bg-white px-1.5 py-0.5 font-mono text-[10.5px]">{f}</span>
-                      ))}
-                    </div>
+          <div className="mt-7 grid gap-x-10 md:grid-cols-3">
+            {(isIt
+              ? [
+                  { icon: FolderSync, title: "Cartella / S3", desc: "PDF, CSV ed Excel archiviati per insegna e data su storage S3 in UE." },
+                  { icon: Mail, title: "Email automatica", desc: "Riepilogo e allegati inviati al team o allo studio dopo ogni esecuzione." },
+                  { icon: Webhook, title: "Webhook contabile", desc: "Invia i dati in formato JSON al gestionale." },
+                ]
+              : [
+                  { icon: FolderSync, title: "Folder / S3", desc: "PDFs, CSVs, and Excel archived by retailer and date on EU S3." },
+                  { icon: Mail, title: "Email summary", desc: "Summary and files sent to your team or accountant after every run." },
+                  { icon: Webhook, title: "Accounting webhook", desc: "JSON payloads ready to feed accounting software and ERPs." },
+                ]
+            ).map((d) => {
+              const Icon = d.icon;
+              return (
+                <div
+                  key={d.title}
+                  className="grid grid-cols-[auto_1fr] gap-x-4 border-t border-[#EAE9E6] py-5"
+                >
+                  <div className="row-span-2 pt-1 text-[#0061B8]">
+                    <Icon className="h-4 w-4" />
                   </div>
-                ),
-              },
-              {
-                title: isIt ? "Webhook contabile" : "Accounting webhook",
-                desc: isIt ? "Invia i dati in formato JSON al gestionale." : "JSON payloads ready to feed accounting software and ERPs.",
-                body: (
-                  <pre className="overflow-x-auto font-mono text-[11.5px] leading-[1.7] text-[#191918]">{`{
-  "client": "Salumificio Valsesia",
-  "robot": "esselunga-credit-notes",
-  "documents": 22,
-  "verified": true
-}`}</pre>
-                ),
-              },
-            ].map((d) => (
-              <div key={d.title} className="border-t border-[#EAE9E6] pt-5">
-                <h3 className="text-base font-bold text-[#191918]">{d.title}</h3>
-                <p className="mt-1.5 text-sm leading-[1.55] text-[#615D59]">{d.desc}</p>
-                <div className="mt-4 rounded-md bg-[#F6F5F4] p-3.5">{d.body}</div>
-              </div>
-            ))}
+                  <h3 className="text-base font-bold text-[#191918]">
+                    {d.title}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-[1.55] text-[#615D59]">
+                    {d.desc}
+                  </p>
+                </div>
+              );
+            })}
           </div>
         </section>
 

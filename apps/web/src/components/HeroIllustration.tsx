@@ -58,8 +58,11 @@ export function HeroIllustration({ isIt }: { isIt: boolean }) {
         <rect x="8" y="24" width="296" height="208" rx="10" fill="#FFFFFF" stroke={line} strokeWidth="1.5" />
         <path d="M8 34a10 10 0 0 1 10-10h276a10 10 0 0 1 10 10v26H8z" fill="#F6F5F4" />
         <line x1="8" y1="60" x2="304" y2="60" stroke={soft} strokeWidth="1.5" />
-        <rect x="20" y="35" width="272" height="15" rx="7.5" fill="#FFFFFF" stroke={soft} />
-        <text x="32" y="46" fontSize="9" fill={muted} className="font-mono">fornitori.esselunga-demo.it</text>
+        <circle cx="24" cy="42" r="3.5" fill={line} />
+        <circle cx="37" cy="42" r="3.5" fill={line} />
+        <circle cx="50" cy="42" r="3.5" fill={line} />
+        <rect x="66" y="35" width="226" height="15" rx="7.5" fill="#FFFFFF" stroke={soft} />
+        <text x="78" y="46" fontSize="9" fill={muted} className="font-mono">fornitori.esselunga-demo.it</text>
 
         {/* Sidebar */}
         <line x1="116" y1="60" x2="116" y2="232" stroke={soft} strokeWidth="1.5" />
