@@ -3,25 +3,39 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Lock } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Lock } from "lucide-react";
 import { TiflowLogo } from "@/components/TiflowLogo";
+import { DEMO_ACCOUNTS } from "@/lib/app-seed";
 import { useApp } from "@/lib/app-store";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { state, setLocale } = useApp();
+  const { state, setLocale, switchAccount } = useApp();
   const isIt = state.locale === "it";
 
-  const [email, setEmail] = useState("marco.conti@caseificiopiemonte.it");
-  const [password, setPassword] = useState("••••••••••••");
+  const [selectedId, setSelectedId] = useState<"pmi" | "studio">(
+    state.activeAccountId
+  );
+  const selected =
+    DEMO_ACCOUNTS.find((a) => a.id === selectedId) ?? DEMO_ACCOUNTS[0];
+
+  const [email, setEmail] = useState(selected.email);
+  const [password, setPassword] = useState("demo-tiflow-2026");
   const [submitting, setSubmitting] = useState(false);
+
+  const chooseAccount = (id: "pmi" | "studio") => {
+    setSelectedId(id);
+    const acc = DEMO_ACCOUNTS.find((a) => a.id === id);
+    if (acc) setEmail(acc.email);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
+    switchAccount(selectedId);
     setTimeout(() => {
       router.push("/dashboard");
-    }, 350);
+    }, 250);
   };
 
   return (
@@ -38,7 +52,9 @@ export default function LoginPage() {
               type="button"
               onClick={() => setLocale("it")}
               className={`rounded-[4px] px-2 py-1 cursor-pointer transition ${
-                state.locale === "it" ? "bg-white text-[#191918] shadow-xs" : "text-[#615D59]"
+                state.locale === "it"
+                  ? "bg-white text-[#191918] shadow-xs"
+                  : "text-[#615D59]"
               }`}
             >
               IT
@@ -47,7 +63,9 @@ export default function LoginPage() {
               type="button"
               onClick={() => setLocale("en")}
               className={`rounded-[4px] px-2 py-1 cursor-pointer transition ${
-                state.locale === "en" ? "bg-white text-[#191918] shadow-xs" : "text-[#615D59]"
+                state.locale === "en"
+                  ? "bg-white text-[#191918] shadow-xs"
+                  : "text-[#615D59]"
               }`}
             >
               EN
@@ -64,24 +82,65 @@ export default function LoginPage() {
       </header>
 
       <main className="flex-1 flex items-center justify-center px-5 py-12">
-        <div className="w-full max-w-sm">
+        <div className="w-full max-w-md">
           <div className="text-center">
             <h1 className="text-[28px] font-bold tracking-[-0.03em] text-[#191918]">
               {isIt ? "Accedi a Tiflow" : "Sign in to Tiflow"}
             </h1>
             <p className="mt-2 text-[14px] text-[#615D59]">
               {isIt
-                ? "Gestisci i tuoi robot GDO, le connessioni e le note di riparazione."
-                : "Manage your GDO robots, portal connections, and repair notes."}
+                ? "Scegli un account demo realistico con dati GDO pronti all'uso."
+                : "Pick a realistic demo account pre-loaded with GDO supplier data."}
             </p>
+          </div>
+
+          {/* One-click realistic demo account selector */}
+          <div className="mt-6 space-y-2.5">
+            {DEMO_ACCOUNTS.map((acc) => {
+              const active = selectedId === acc.id;
+              return (
+                <button
+                  key={acc.id}
+                  type="button"
+                  onClick={() => chooseAccount(acc.id)}
+                  className={`w-full flex items-start justify-between gap-3 rounded-xl border p-4 text-left transition cursor-pointer ${
+                    active
+                      ? "border-[#0075DE] bg-[#EBF5FE]/40 ring-1 ring-[#0075DE]"
+                      : "border-[#EAE9E6] bg-white hover:bg-[#FAF9F7]"
+                  }`}
+                >
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#191918] text-[12px] font-bold text-white">
+                      {acc.initials}
+                    </span>
+                    <div>
+                      <p className="text-[14px] font-bold text-[#191918]">
+                        {acc.companyName}
+                      </p>
+                      <p className="text-[12px] text-[#615D59]">
+                        {acc.name} · <span className="font-mono text-[11px]">{acc.email}</span>
+                      </p>
+                      <p className="mt-1 text-[11px] text-[#918C86]">
+                        {isIt ? acc.subtitleIt : acc.subtitleEn}
+                      </p>
+                    </div>
+                  </div>
+                  {active && (
+                    <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0075DE] text-white">
+                      <Check className="h-3 w-3" />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
 
           <form
             onSubmit={handleSubmit}
-            className="mt-8 rounded-2xl bg-[#F6F5F4] p-6 space-y-4"
+            className="mt-5 rounded-2xl bg-[#F6F5F4] p-5 space-y-3.5"
           >
             <div>
-              <label className="block text-[12px] font-semibold text-[#191918] mb-1.5">
+              <label className="block text-[12px] font-semibold text-[#191918] mb-1">
                 {isIt ? "Email aziendale" : "Work email"}
               </label>
               <input
@@ -89,12 +148,12 @@ export default function LoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-[6px] border border-[#E5E4E0] bg-white px-3 py-2 text-[14px] text-[#191918] outline-none focus:border-[#0075DE]"
+                className="w-full rounded-[6px] border border-[#E5E4E0] bg-white px-3 py-2 text-[13px] text-[#191918] outline-none focus:border-[#0075DE]"
               />
             </div>
 
             <div>
-              <label className="block text-[12px] font-semibold text-[#191918] mb-1.5">
+              <label className="block text-[12px] font-semibold text-[#191918] mb-1">
                 Password
               </label>
               <input
@@ -102,7 +161,7 @@ export default function LoginPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-[6px] border border-[#E5E4E0] bg-white px-3 py-2 text-[14px] text-[#191918] outline-none focus:border-[#0075DE]"
+                className="w-full rounded-[6px] border border-[#E5E4E0] bg-white px-3 py-2 text-[13px] text-[#191918] outline-none focus:border-[#0075DE]"
               />
             </div>
 
@@ -116,24 +175,20 @@ export default function LoginPage() {
                   ? "Accesso in corso…"
                   : "Signing in…"
                 : isIt
-                  ? "Accedi alla dashboard"
-                  : "Sign in to dashboard"}
+                  ? `Entra come ${selected.name}`
+                  : `Sign in as ${selected.name}`}
               <ArrowRight className="h-4 w-4" />
             </button>
 
-            <div className="flex items-center justify-center gap-1.5 pt-2 text-[11px] text-[#615D59]">
+            <div className="flex items-center justify-center gap-1.5 pt-1 text-[11px] text-[#615D59]">
               <Lock className="h-3 w-3" />
               <span>
                 {isIt
-                  ? "Preview locale: nessun backend richiesto"
-                  : "Local preview: no backend required"}
+                  ? "Account mockup precompilato · dati salvati nel browser"
+                  : "Pre-filled mockup account · state saved in browser"}
               </span>
             </div>
           </form>
-
-          <p className="mt-6 text-center text-[12px] text-[#918C86]">
-            TiTech Digital · Corso Risorgimento, 8 · Novara
-          </p>
         </div>
       </main>
     </div>

@@ -136,8 +136,20 @@ export interface WorkspaceSettings {
   users: WorkspaceUser[];
 }
 
+export interface DemoAccountProfile {
+  id: "pmi" | "studio";
+  name: string;
+  email: string;
+  role: "admin" | "operator" | "viewer";
+  companyName: string;
+  subtitleIt: string;
+  subtitleEn: string;
+  initials: string;
+}
+
 export interface AppState {
   locale: Locale;
+  activeAccountId: "pmi" | "studio";
   robots: Robot[];
   connections: PortalConnection[];
   activity: ActivityEvent[];

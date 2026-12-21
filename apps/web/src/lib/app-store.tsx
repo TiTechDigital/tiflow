@@ -11,7 +11,7 @@ import {
   RobotStep,
   WorkspaceUser,
 } from "./app-types";
-import { INITIAL_APP_STATE } from "./app-seed";
+import { INITIAL_APP_STATE, STUDIO_APP_STATE } from "./app-seed";
 
 const STORAGE_KEY = "tiflow-app-state-v1";
 
@@ -62,6 +62,7 @@ interface AppContextValue {
   }) => void;
   addUser: (user: Omit<WorkspaceUser, "id">) => void;
   removeUser: (userId: string) => void;
+  switchAccount: (accountId: "pmi" | "studio") => void;
   resetDemoData: () => void;
 }
 
@@ -904,6 +905,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [pushToast]
   );
 
+  const switchAccount = useCallback(
+    (accountId: "pmi" | "studio") => {
+      const next = accountId === "studio" ? STUDIO_APP_STATE : INITIAL_APP_STATE;
+      setState((prev) => ({
+        ...next,
+        locale: prev.locale,
+      }));
+      pushToast(
+        accountId === "studio"
+          ? "Account attivo: Studio Bianchi & Associati"
+          : "Account attivo: Caseificio Piemonte Srl",
+        "info"
+      );
+    },
+    [pushToast]
+  );
+
   const resetDemoData = useCallback(() => {
     setState(INITIAL_APP_STATE);
     try {
@@ -937,6 +955,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         updateSettings,
         addUser,
         removeUser,
+        switchAccount,
         resetDemoData,
       }}
     >

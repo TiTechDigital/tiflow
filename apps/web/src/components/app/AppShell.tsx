@@ -8,12 +8,14 @@ import {
   Bot,
   ExternalLink,
   Link2,
+  LogOut,
   Menu,
   Plus,
   Settings,
   X,
 } from "lucide-react";
 import { TiflowLogo } from "@/components/TiflowLogo";
+import { DEMO_ACCOUNTS } from "@/lib/app-seed";
 import { useApp } from "@/lib/app-store";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -22,6 +24,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const isIt = state.locale === "it";
+  const activeAccount =
+    DEMO_ACCOUNTS.find((a) => a.id === state.activeAccountId) ?? DEMO_ACCOUNTS[0];
   const attentionCount = state.robots.filter(
     (r) => r.status === "needs_attention"
   ).length;
@@ -162,6 +166,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         >
           <span>{isIt ? "Sito pubblico" : "Public landing"}</span>
           <ExternalLink className="h-3.5 w-3.5 text-[#918C86]" />
+        </Link>
+
+        {/* Signed-in demo account card */}
+        <Link
+          href="/login"
+          className="flex items-center justify-between gap-2 rounded-lg border border-[#E6E4DF] bg-white p-2.5 hover:border-[#CFCBC4] transition"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#191918] text-[10px] font-bold text-white">
+              {activeAccount.initials}
+            </span>
+            <div className="min-w-0 leading-tight">
+              <p className="text-[12px] font-semibold text-[#191918] truncate">
+                {activeAccount.name}
+              </p>
+              <p className="text-[10px] text-[#918C86] truncate">
+                {activeAccount.email}
+              </p>
+            </div>
+          </div>
+          <LogOut className="h-3.5 w-3.5 shrink-0 text-[#918C86]" />
         </Link>
       </div>
     </div>
