@@ -146,7 +146,7 @@ export function LandingPage() {
             </div>
 
             <div className="lg:col-span-5 flex justify-center lg:justify-end">
-              <HeroIllustration />
+              <HeroIllustration isIt={isIt} />
             </div>
           </div>
 

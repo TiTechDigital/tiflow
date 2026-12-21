@@ -1,205 +1,73 @@
 "use client";
 
 import React from "react";
+import { Check, MousePointerClick } from "lucide-react";
 
 /**
- * Bold, expressive thick-ink comic/editorial SVG inspired by classic Mac charm:
- * Smiling retro computer sending crisp PDF credit notes along dashed arcs
- * into a bright cobalt-blue folder stamped with a bold white checkmark.
+ * Hero visual: a portal changes, the robot finds the new button and verifies
+ * the result. Built from real UI primitives (no mascot) so it matches the app.
  */
-export function HeroIllustration() {
+export function HeroIllustration({ isIt }: { isIt: boolean }) {
   return (
-    <div className="w-full max-w-[240px] lg:max-w-[410px] select-none" aria-hidden="true">
-      <svg
-        viewBox="0 0 480 340"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className="w-full h-auto overflow-visible"
-      >
-        {/* Dashed flight arcs from monitor to folder */}
-        <path
-          d="M214 118C246 72 308 62 338 96"
-          stroke="#2563EB"
-          strokeWidth="2.5"
-          strokeDasharray="6 6"
-          strokeLinecap="round"
-        />
-        <path
-          d="M230 168C258 148 282 146 314 166"
-          stroke="#111827"
-          strokeWidth="2"
-          strokeDasharray="5 5"
-          strokeLinecap="round"
-          opacity="0.55"
-        />
+    <div className="w-full max-w-[420px] select-none notion-frame rounded-xl bg-white" aria-hidden="true">
+      {/* Window chrome */}
+      <div className="flex items-center gap-2 border-b border-[#EAE9E6] px-4 py-2.5">
+        <span className="size-2 rounded-full bg-[#EAE9E6]" />
+        <span className="size-2 rounded-full bg-[#EAE9E6]" />
+        <span className="size-2 rounded-full bg-[#EAE9E6]" />
+        <span className="ml-2 truncate rounded bg-[#F6F5F4] px-2 py-0.5 font-mono text-[11px] text-[#615D59]">
+          fornitori.esselunga-demo.it
+        </span>
+      </div>
 
-        {/* === RETRO SMILING COMPUTER === */}
-        <g>
-          {/* Chunky base pedestal shadow */}
-          <path
-            d="M84 268H222L232 292H74L84 268Z"
-            fill="#FFFFFF"
-            stroke="#111827"
-            strokeWidth="3.5"
-            strokeLinejoin="round"
-          />
-          <line x1="88" y1="278" x2="218" y2="278" stroke="#111827" strokeWidth="2.5" />
+      <div className="space-y-3 p-4">
+        {/* Before */}
+        <div className="rounded-lg border border-[#EAE9E6] p-3">
+          <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wide text-[#615D59]">
+            <span>{isIt ? "Portale v1" : "Portal v1"}</span>
+            <span className="rounded bg-[#FDECEA] px-1.5 py-0.5 normal-case text-[#B3261E]">
+              {isIt ? "Pulsante non trovato" : "Button not found"}
+            </span>
+          </div>
+          <div className="mt-2 flex items-center justify-between">
+            <span className="text-sm text-[#191918]">{isIt ? "Note di credito" : "Credit notes"}</span>
+            <span className="rounded border border-dashed border-[#B3261E] px-2 py-1 font-mono text-[11px] text-[#B3261E] line-through">
+              #btn-download
+            </span>
+          </div>
+        </div>
 
-          {/* Computer thick black offset shadow */}
-          <rect
-            x="64"
-            y="108"
-            width="176"
-            height="164"
-            rx="16"
-            fill="#111827"
-          />
-          {/* Main CRT monitor casing */}
-          <rect
-            x="56"
-            y="100"
-            width="176"
-            height="164"
-            rx="16"
-            fill="#FFFFFF"
-            stroke="#111827"
-            strokeWidth="3.8"
-          />
+        {/* Repair arrow */}
+        <div className="flex items-center gap-2 pl-3 text-[12px] font-semibold text-[#0061B8]">
+          <span className="h-5 w-px bg-[#0066C4]" />
+          <MousePointerClick className="size-4" />
+          {isIt ? "Il robot cerca il nuovo percorso" : "Robot finds the new path"}
+        </div>
 
-          {/* Inner screen bezel */}
-          <rect
-            x="78"
-            y="122"
-            width="132"
-            height="100"
-            rx="10"
-            fill="#EEF2FF"
-            stroke="#111827"
-            strokeWidth="3.4"
-          />
+        {/* After */}
+        <div className="rounded-lg border border-[#0066C4] bg-[#EBF5FE] p-3">
+          <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wide text-[#0061B8]">
+            <span>{isIt ? "Portale v2" : "Portal v2"}</span>
+            <span className="rounded bg-white px-1.5 py-0.5 normal-case">
+              {isIt ? "Riparato" : "Repaired"}
+            </span>
+          </div>
+          <div className="mt-2 flex items-center justify-between">
+            <span className="text-sm text-[#191918]">{isIt ? "Documenti contabili" : "Accounting documents"}</span>
+            <span className="rounded bg-[#0066C4] px-2 py-1 font-mono text-[11px] text-white">
+              [data-action=pdf]
+            </span>
+          </div>
+        </div>
 
-          {/* Smiling retro face on screen */}
-          <g>
-            <rect x="114" y="148" width="9" height="18" rx="4.5" fill="#111827" />
-            <rect x="164" y="148" width="9" height="18" rx="4.5" fill="#111827" />
-          </g>
-          {/* Cute nose curve */}
-          <path
-            d="M144 150V172C144 176 141 178 137 177"
-            stroke="#111827"
-            strokeWidth="3.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          {/* Big happy smile */}
-          <path
-            d="M118 188C130 206 160 206 172 188"
-            stroke="#111827"
-            strokeWidth="3.8"
-            strokeLinecap="round"
-          />
-
-          {/* Classic floppy slot & indicator LED */}
-          <rect x="150" y="238" width="56" height="9" rx="4.5" fill="#111827" />
-          <rect x="82" y="238" width="16" height="9" rx="4.5" fill="#2563EB" stroke="#111827" strokeWidth="2" />
-          <circle cx="110" cy="242.5" r="4" fill="#10B981" stroke="#111827" strokeWidth="2" />
-        </g>
-
-        {/* === FLYING PDF CREDIT NOTES === */}
-        {/* Document 1 (top left flying) */}
-        <g>
-          <g transform="translate(271 52) rotate(-14)">
-            <rect
-              x="4"
-              y="4"
-              width="48"
-              height="60"
-              rx="5"
-              fill="#111827"
-            />
-            <rect
-              x="0"
-              y="0"
-              width="48"
-              height="60"
-              rx="5"
-              fill="#FFFFFF"
-              stroke="#111827"
-              strokeWidth="3"
-            />
-            <path
-              d="M10 16H38M10 26H34M10 36H30M10 46H26"
-              stroke="#111827"
-              strokeWidth="2.8"
-              strokeLinecap="round"
-            />
-          </g>
-        </g>
-
-        {/* Document 3 (tucked right into folder!) */}
-        <g transform="translate(310 156) rotate(-16)">
-          <rect
-            x="0"
-            y="0"
-            width="52"
-            height="62"
-            rx="5"
-            fill="#FFFFFF"
-            stroke="#111827"
-            strokeWidth="3.2"
-          />
-          <path
-            d="M10 16H40M10 26H34M10 36H28"
-            stroke="#111827"
-            strokeWidth="2.8"
-            strokeLinecap="round"
-          />
-        </g>
-
-        {/* === BRIGHT COBALT BLUE CHECKMARK FOLDER === */}
-        <g>
-          {/* Offset thick shadow */}
-          <path
-            d="M278 192H334L348 208H422C428.6 208 434 213.4 434 220V288C434 294.6 428.6 300 422 300H278C271.4 300 266 294.6 266 288V204C266 197.4 271.4 192 278 192Z"
-            fill="#111827"
-          />
-          {/* Back tab */}
-          <path
-            d="M270 184H326L340 200H414C420.6 200 426 205.4 426 212V280C426 286.6 420.6 292 414 292H270C263.4 292 258 286.6 258 280V196C258 189.4 263.4 184 270 184Z"
-            fill="#1D4ED8"
-            stroke="#111827"
-            strokeWidth="3.6"
-            strokeLinejoin="round"
-          />
-          {/* Crisp white papers peeking inside */}
-          <rect
-            x="278"
-            y="194"
-            width="124"
-            height="34"
-            rx="4"
-            fill="#FFFFFF"
-            stroke="#111827"
-            strokeWidth="3"
-          />
-          {/* Front bright blue flap */}
-          <path
-            d="M270 212H414C420.6 212 426 217.4 426 224V280C426 286.6 420.6 292 414 292H270C263.4 292 258 286.6 258 280V224C258 217.4 263.4 212 270 212Z"
-            fill="#2563EB"
-            stroke="#111827"
-            strokeWidth="3.6"
-            strokeLinejoin="round"
-          />
-          {/* Bold white checkmark */}
-          <path
-            d="M316 254L334 272L368 236"
-            stroke="#FFFFFF"
-            strokeWidth="7.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </g>
-      </svg>
+        {/* Verification */}
+        <div className="flex items-center gap-2 border-t border-[#EAE9E6] pt-3 text-sm font-semibold text-[#191918]">
+          <span className="grid size-5 place-items-center rounded-full bg-[#0066C4] text-white">
+            <Check className="size-3.5" strokeWidth={3} />
+          </span>
+          {isIt ? "3 documenti su 3 verificati" : "3 of 3 documents verified"}
+        </div>
+      </div>
     </div>
   );
 }
