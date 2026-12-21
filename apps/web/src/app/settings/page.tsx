@@ -7,7 +7,7 @@ import { useApp } from "@/lib/app-store";
 import { DeliveryType, WorkspaceUser } from "@/lib/app-types";
 
 export default function SettingsPage() {
-  const { state, updateSettings, addUser, removeUser, resetDemoData } = useApp();
+  const { state, updateSettings, addUser, removeUser, resetDemoData, testDelivery } = useApp();
   const isIt = state.locale === "it";
 
   const [companyName, setCompanyName] = useState(state.settings.companyName);
@@ -151,7 +151,23 @@ export default function SettingsPage() {
           )}
         </div>
 
-        <div className="flex justify-end pt-2 border-t border-[#F1F0EE]">
+        <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-[#F1F0EE]">
+          <button
+            type="button"
+            onClick={() =>
+              testDelivery(
+                deliveryType,
+                deliveryType === "folder"
+                  ? folderPath
+                  : deliveryType === "email"
+                    ? deliveryEmail
+                    : webhookUrl
+              )
+            }
+            className="rounded-[6px] border border-[#E5E4E0] bg-white px-4 py-2 text-[13px] font-semibold text-[#191918] hover:bg-[#F6F5F4] cursor-pointer"
+          >
+            {isIt ? "Testa consegna" : "Test delivery"}
+          </button>
           <button
             type="submit"
             className="rounded-[6px] bg-[#0075DE] px-5 py-2 text-[13px] font-semibold text-white hover:bg-[#0061B8] cursor-pointer"

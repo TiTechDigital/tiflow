@@ -5,16 +5,20 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
   AlertTriangle,
+  ArrowDown,
   ArrowLeft,
+  ArrowUp,
   CheckCircle2,
   Clock,
   History,
   Image as ImageIcon,
   Pause,
+  Pencil,
   Play,
   Plus,
   RotateCcw,
   Sparkles,
+  Trash2,
 } from "lucide-react";
 import { AppShell } from "@/components/app/AppShell";
 import { RobotStatusBadge } from "@/components/app/StatusBadge";
@@ -41,6 +45,9 @@ export default function RobotDetailPage() {
     toggleRobotEnabled,
     rollbackRobotVersion,
     addRobotStep,
+    updateRobotStep,
+    deleteRobotStep,
+    moveRobotStep,
     approveRepairProposal,
   } = useApp();
 
@@ -53,6 +60,10 @@ export default function RobotDetailPage() {
   const [newSelector, setNewSelector] = useState("");
   const [newIntent, setNewIntent] = useState("");
   const [newExpected, setNewExpected] = useState("");
+  const [editingStepId, setEditingStepId] = useState<string | null>(null);
+  const [editSelector, setEditSelector] = useState("");
+  const [editIntent, setEditIntent] = useState("");
+  const [editExpected, setEditExpected] = useState("");
 
   if (!robot) {
     return (
@@ -272,43 +283,142 @@ export default function RobotDetailPage() {
             )}
 
             <div className="space-y-3">
-              {activeVersion.steps.map((step, i) => (
-                <div
-                  key={step.id}
-                  className="rounded-xl border border-[#EAE9E6] bg-white p-5 flex flex-col sm:flex-row sm:items-start gap-4"
-                >
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#F6F5F4] font-mono text-[12px] font-bold text-[#191918]">
-                    {i + 1}
-                  </span>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded bg-[#EBF5FE] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#0075DE]">
-                        {step.action}
-                      </span>
-                      <span className="text-[14px] font-semibold text-[#191918]">
-                        {step.intent}
-                      </span>
-                    </div>
-                    <p className="mt-2 font-mono text-[12px] text-[#4B5563] break-all">
-                      {step.primarySelector}
-                    </p>
-                    {step.fallbackSelectors.length > 0 && (
-                      <p className="mt-1 text-[11px] text-[#918C86]">
-                        {isIt ? "Fallback: " : "Fallbacks: "}
-                        <span className="font-mono">
-                          {step.fallbackSelectors.join(" · ")}
-                        </span>
-                      </p>
+              {activeVersion.steps.map((step, i) => {
+                const isEditing = editingStepId === step.id;
+                return (
+                  <div
+                    key={step.id}
+                    className="rounded-xl border border-[#EAE9E6] bg-white p-5 flex flex-col sm:flex-row sm:items-start gap-4"
+                  >
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#F6F5F4] font-mono text-[12px] font-bold text-[#191918]">
+                      {i + 1}
+                    </span>
+
+                    {isEditing ? (
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          updateRobotStep(robot.id, step.id, {
+                            primarySelector: editSelector.trim(),
+                            intent: editIntent.trim(),
+                            expectedState: editExpected.trim(),
+                          });
+                          setEditingStepId(null);
+                        }}
+                        className="flex-1 space-y-2.5"
+                      >
+                        <input
+                          required
+                          value={editIntent}
+                          onChange={(e) => setEditIntent(e.target.value)}
+                          placeholder={isIt ? "Obiettivo" : "Intent"}
+                          className="w-full rounded-[6px] border border-[#E5E4E0] px-3 py-1.5 text-[13px] outline-none focus:border-[#0075DE]"
+                        />
+                        <input
+                          required
+                          value={editSelector}
+                          onChange={(e) => setEditSelector(e.target.value)}
+                          placeholder={isIt ? "Selettore primario" : "Primary selector"}
+                          className="w-full rounded-[6px] border border-[#E5E4E0] px-3 py-1.5 font-mono text-[12px] outline-none focus:border-[#0075DE]"
+                        />
+                        <input
+                          value={editExpected}
+                          onChange={(e) => setEditExpected(e.target.value)}
+                          placeholder={isIt ? "Stato atteso" : "Expected state"}
+                          className="w-full rounded-[6px] border border-[#E5E4E0] px-3 py-1.5 text-[12px] outline-none focus:border-[#0075DE]"
+                        />
+                        <div className="flex justify-end gap-2 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => setEditingStepId(null)}
+                            className="rounded-[6px] px-3 py-1 text-[12px] font-semibold text-[#615D59] hover:text-[#191918] cursor-pointer"
+                          >
+                            {isIt ? "Annulla" : "Cancel"}
+                          </button>
+                          <button
+                            type="submit"
+                            className="rounded-[6px] bg-[#0075DE] px-3.5 py-1 text-[12px] font-semibold text-white hover:bg-[#0061B8] cursor-pointer"
+                          >
+                            {isIt ? "Salva passo" : "Save step"}
+                          </button>
+                        </div>
+                      </form>
+                    ) : (
+                      <>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="rounded bg-[#EBF5FE] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#0075DE]">
+                              {step.action}
+                            </span>
+                            <span className="text-[14px] font-semibold text-[#191918]">
+                              {step.intent}
+                            </span>
+                          </div>
+                          <p className="mt-2 font-mono text-[12px] text-[#4B5563] break-all">
+                            {step.primarySelector}
+                          </p>
+                          {step.fallbackSelectors.length > 0 && (
+                            <p className="mt-1 text-[11px] text-[#918C86]">
+                              {isIt ? "Fallback: " : "Fallbacks: "}
+                              <span className="font-mono">
+                                {step.fallbackSelectors.join(" · ")}
+                              </span>
+                            </p>
+                          )}
+                          <p className="mt-2 text-[12px] text-[#615D59]">
+                            {isIt ? "Controllo atteso: " : "Expected check: "}
+                            <strong className="font-medium text-[#191918]">
+                              {step.expectedState}
+                            </strong>
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            disabled={i === 0}
+                            onClick={() => moveRobotStep(robot.id, step.id, "up")}
+                            className="rounded-md p-1.5 text-[#918C86] hover:bg-[#F6F5F4] hover:text-[#191918] disabled:opacity-30 cursor-pointer"
+                            aria-label="Move up"
+                          >
+                            <ArrowUp className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={i === activeVersion.steps.length - 1}
+                            onClick={() => moveRobotStep(robot.id, step.id, "down")}
+                            className="rounded-md p-1.5 text-[#918C86] hover:bg-[#F6F5F4] hover:text-[#191918] disabled:opacity-30 cursor-pointer"
+                            aria-label="Move down"
+                          >
+                            <ArrowDown className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingStepId(step.id);
+                              setEditSelector(step.primarySelector);
+                              setEditIntent(step.intent);
+                              setEditExpected(step.expectedState);
+                            }}
+                            className="rounded-md p-1.5 text-[#918C86] hover:bg-[#F6F5F4] hover:text-[#0075DE] cursor-pointer"
+                            aria-label="Edit step"
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => deleteRobotStep(robot.id, step.id)}
+                            className="rounded-md p-1.5 text-[#918C86] hover:bg-[#FDF2F0] hover:text-[#C4554D] cursor-pointer"
+                            aria-label="Delete step"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </>
                     )}
-                    <p className="mt-2 text-[12px] text-[#615D59]">
-                      {isIt ? "Controllo atteso: " : "Expected check: "}
-                      <strong className="font-medium text-[#191918]">
-                        {step.expectedState}
-                      </strong>
-                    </p>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}

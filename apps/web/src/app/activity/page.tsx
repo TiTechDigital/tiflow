@@ -8,6 +8,7 @@ import {
   Bot,
   Link2,
   RotateCcw,
+  Search,
   Settings,
   ShieldCheck,
   Sparkles,
@@ -29,10 +30,25 @@ export default function ActivityPage() {
   const { state } = useApp();
   const isIt = state.locale === "it";
   const [filter, setFilter] = useState<ActivityEvent["type"] | "all">("all");
+  const [query, setQuery] = useState("");
 
   const items = useMemo(() => {
-    return state.activity.filter((a) => filter === "all" || a.type === filter);
-  }, [state.activity, filter]);
+    return state.activity.filter((a) => {
+      if (filter !== "all" && a.type !== filter) return false;
+      if (query.trim()) {
+        const q = query.toLowerCase();
+        return (
+          a.titleIt.toLowerCase().includes(q) ||
+          a.titleEn.toLowerCase().includes(q) ||
+          a.detailIt.toLowerCase().includes(q) ||
+          a.detailEn.toLowerCase().includes(q) ||
+          (a.robotName ?? "").toLowerCase().includes(q) ||
+          a.actor.toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+  }, [state.activity, filter, query]);
 
   const iconFor = (type: ActivityEvent["type"]) => {
     switch (type) {
@@ -77,21 +93,34 @@ export default function ActivityPage() {
         </p>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center gap-1.5">
-        {chips.map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            onClick={() => setFilter(c.id)}
-            className={`rounded-md px-3 py-1.5 text-[12px] font-semibold transition cursor-pointer ${
-              filter === c.id
-                ? "bg-[#191918] text-white"
-                : "bg-[#F6F5F4] text-[#615D59] hover:text-[#191918]"
-            }`}
-          >
-            {c.label}
-          </button>
-        ))}
+      <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {chips.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => setFilter(c.id)}
+              className={`rounded-md px-3 py-1.5 text-[12px] font-semibold transition cursor-pointer ${
+                filter === c.id
+                  ? "bg-[#191918] text-white"
+                  : "bg-[#F6F5F4] text-[#615D59] hover:text-[#191918]"
+              }`}
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="relative w-full sm:w-64">
+          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#918C86]" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={isIt ? "Cerca negli eventi…" : "Search events…"}
+            className="w-full rounded-[6px] border border-[#EAE9E6] bg-white pl-8 pr-3 py-1.5 text-[13px] text-[#191918] outline-none focus:border-[#0075DE]"
+          />
+        </div>
       </div>
 
       <div className="mt-5 divide-y divide-[#F1F0EE] rounded-xl border border-[#EAE9E6] bg-white">

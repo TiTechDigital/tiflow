@@ -30,7 +30,11 @@ interface AppContextValue {
   runRobotNow: (robotId: string) => void;
   rollbackRobotVersion: (robotId: string, versionNumber: number) => void;
   addRobotStep: (robotId: string, step: Omit<RobotStep, "id">) => void;
+  updateRobotStep: (robotId: string, stepId: string, patch: Partial<Omit<RobotStep, "id">>) => void;
+  deleteRobotStep: (robotId: string, stepId: string) => void;
+  moveRobotStep: (robotId: string, stepId: string, direction: "up" | "down") => void;
   approveRepairProposal: (robotId: string, repairNoteId: string) => void;
+  testDelivery: (deliveryType: DeliveryType, target: string) => void;
   createRobot: (payload: {
     name: string;
     portalConnectionId: string;
@@ -368,6 +372,184 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       });
     },
     [pushToast]
+  );
+
+  const updateRobotStep = useCallback(
+    (robotId: string, stepId: string, patch: Partial<Omit<RobotStep, "id">>) => {
+      setState((prev) => {
+        const robot = prev.robots.find((r) => r.id === robotId);
+        if (!robot) return prev;
+        const latestVer =
+          robot.versions.find((v) => v.versionNumber === robot.activeVersionNumber) ??
+          robot.versions[robot.versions.length - 1];
+        const nextNum = Math.max(...robot.versions.map((v) => v.versionNumber)) + 1;
+        const newSteps = latestVer.steps.map((s) =>
+          s.id === stepId ? { ...s, ...patch } : s
+        );
+        const now = new Date().toISOString();
+        pushToast(
+          prev.locale === "it"
+            ? `Passo aggiornato (v${nextNum})`
+            : `Step updated (v${nextNum})`,
+          "success"
+        );
+        return {
+          ...prev,
+          robots: prev.robots.map((r) =>
+            r.id === robotId
+              ? {
+                  ...r,
+                  activeVersionNumber: nextNum,
+                  versions: [
+                    ...r.versions,
+                    {
+                      id: makeId("ver"),
+                      versionNumber: nextNum,
+                      createdAt: now,
+                      createdBy: "user" as const,
+                      noteIt: "Modificato passo esistente dall'utente.",
+                      noteEn: "Updated existing step by user.",
+                      steps: newSteps,
+                    },
+                  ],
+                }
+              : r
+          ),
+        };
+      });
+    },
+    [pushToast]
+  );
+
+  const deleteRobotStep = useCallback(
+    (robotId: string, stepId: string) => {
+      setState((prev) => {
+        const robot = prev.robots.find((r) => r.id === robotId);
+        if (!robot) return prev;
+        const latestVer =
+          robot.versions.find((v) => v.versionNumber === robot.activeVersionNumber) ??
+          robot.versions[robot.versions.length - 1];
+        if (latestVer.steps.length <= 1) {
+          pushToast(
+            prev.locale === "it"
+              ? "Un robot deve avere almeno un passo."
+              : "A robot must keep at least one step.",
+            "warn"
+          );
+          return prev;
+        }
+        const nextNum = Math.max(...robot.versions.map((v) => v.versionNumber)) + 1;
+        const newSteps = latestVer.steps.filter((s) => s.id !== stepId);
+        pushToast(
+          prev.locale === "it"
+            ? `Passo rimosso (v${nextNum})`
+            : `Step removed (v${nextNum})`,
+          "info"
+        );
+        return {
+          ...prev,
+          robots: prev.robots.map((r) =>
+            r.id === robotId
+              ? {
+                  ...r,
+                  activeVersionNumber: nextNum,
+                  versions: [
+                    ...r.versions,
+                    {
+                      id: makeId("ver"),
+                      versionNumber: nextNum,
+                      createdAt: new Date().toISOString(),
+                      createdBy: "user" as const,
+                      noteIt: "Rimosso passo dall'utente.",
+                      noteEn: "Removed step by user.",
+                      steps: newSteps,
+                    },
+                  ],
+                }
+              : r
+          ),
+        };
+      });
+    },
+    [pushToast]
+  );
+
+  const moveRobotStep = useCallback(
+    (robotId: string, stepId: string, direction: "up" | "down") => {
+      setState((prev) => {
+        const robot = prev.robots.find((r) => r.id === robotId);
+        if (!robot) return prev;
+        const latestVer =
+          robot.versions.find((v) => v.versionNumber === robot.activeVersionNumber) ??
+          robot.versions[robot.versions.length - 1];
+        const idx = latestVer.steps.findIndex((s) => s.id === stepId);
+        if (idx === -1) return prev;
+        const targetIdx = direction === "up" ? idx - 1 : idx + 1;
+        if (targetIdx < 0 || targetIdx >= latestVer.steps.length) return prev;
+        const copySteps = [...latestVer.steps];
+        const [moved] = copySteps.splice(idx, 1);
+        copySteps.splice(targetIdx, 0, moved);
+        const nextNum = Math.max(...robot.versions.map((v) => v.versionNumber)) + 1;
+        pushToast(
+          prev.locale === "it"
+            ? `Ordine passi aggiornato (v${nextNum})`
+            : `Step order updated (v${nextNum})`,
+          "info"
+        );
+        return {
+          ...prev,
+          robots: prev.robots.map((r) =>
+            r.id === robotId
+              ? {
+                  ...r,
+                  activeVersionNumber: nextNum,
+                  versions: [
+                    ...r.versions,
+                    {
+                      id: makeId("ver"),
+                      versionNumber: nextNum,
+                      createdAt: new Date().toISOString(),
+                      createdBy: "user" as const,
+                      noteIt: "Riordinati i passi del robot.",
+                      noteEn: "Reordered robot steps.",
+                      steps: copySteps,
+                    },
+                  ],
+                }
+              : r
+          ),
+        };
+      });
+    },
+    [pushToast]
+  );
+
+  const testDelivery = useCallback(
+    (deliveryType: DeliveryType, target: string) => {
+      const trimmed = target.trim();
+      if (!trimmed) {
+        pushToast(
+          state.locale === "it"
+            ? "Inserisci una destinazione valida prima di testare."
+            : "Enter a valid destination before testing.",
+          "warn"
+        );
+        return;
+      }
+      const label =
+        deliveryType === "folder"
+          ? "S3 / Folder"
+          : deliveryType === "email"
+            ? "Email"
+            : "Webhook";
+      pushToast(
+        state.locale === "it"
+          ? `Test ${label} riuscito → ${trimmed}`
+          : `${label} test passed → ${trimmed}`,
+        "success"
+      );
+    },
+    [state.locale, pushToast]
   );
 
   const approveRepairProposal = useCallback(
@@ -743,7 +925,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         runRobotNow,
         rollbackRobotVersion,
         addRobotStep,
+        updateRobotStep,
+        deleteRobotStep,
+        moveRobotStep,
         approveRepairProposal,
+        testDelivery,
         createRobot,
         toggleMandate,
         reconnectConnection,
