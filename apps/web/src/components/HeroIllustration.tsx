@@ -5,7 +5,7 @@ import React from "react";
 /**
  * Hero illustration. Story, left to right: the portal menu changed
  * ("Note di credito" -> "Documenti contabili"), the robot follows the new item,
- * the first row's PDF travels straight into the right folder, three of three verified.
+ * all three selected rows travel as one stack of PDFs into the right folder, three of three verified.
  * Built on a shared grid: window and folder share a baseline, one stroke weight,
  * ink only for the focal file, grey for everything secondary.
  */
@@ -88,7 +88,7 @@ export function HeroIllustration({ isIt }: { isIt: boolean }) {
         {/* Table */}
         <text x="134" y="86" fontSize="12" fontWeight="700" fill={ink}>{t.title}</text>
         <line x1="126" y1="98" x2="296" y2="98" stroke={soft} strokeWidth="1.5" />
-        <rect x="126" y="102" width="170" height="26" rx="4" fill={blue} opacity="0.08" />
+        <rect x="126" y="102" width="170" height="86" rx="4" fill={blue} opacity="0.08" />
         {rows.map(([id, amount], i) => (
           <g key={id}>
             <text x="134" y={119 + i * 30} fontSize="10" fill={ink} className="font-mono">{id}</text>
@@ -98,16 +98,19 @@ export function HeroIllustration({ isIt }: { isIt: boolean }) {
         ))}
         <text x="134" y="214" fontSize="9.5" fill={muted}>{t.count}</text>
 
-        {/* === FIRST ROW'S FILE TRAVELS INTO THE FOLDER (y 115) === */}
-        <path d="M304 115H330" stroke={blue} strokeWidth="1.6" strokeDasharray="4 4" strokeLinecap="round" />
-        <path d="M366 115H388" stroke={blue} strokeWidth="1.6" strokeDasharray="4 4" strokeLinecap="round" />
-        <path d="M384 110l6 5-6 5" stroke={blue} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        {/* === FIRST ROW'S FILE TRAVELS INTO THE FOLDER (middle row, y 145) === */}
+        <path d="M304 145H328" stroke={blue} strokeWidth="1.6" strokeDasharray="4 4" strokeLinecap="round" />
+        <path d="M372 145H388" stroke={blue} strokeWidth="1.6" strokeDasharray="4 4" strokeLinecap="round" />
+        <path d="M384 140l6 5-6 5" stroke={blue} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
 
         <g>
-          <path d="M338 92h20l8 8v32a4 4 0 0 1-4 4h-24a4 4 0 0 1-4-4V96a4 4 0 0 1 4-4z" fill="#FFFFFF" stroke={ink} strokeWidth="1.5" strokeLinejoin="round" />
-          <path d="M358 92v8h8" stroke={ink} strokeWidth="1.5" strokeLinejoin="round" />
-          <rect x="336" y="116" width="26" height="12" rx="2" fill="#FDECEA" />
-          <text x="349" y="125" fontSize="8" fontWeight="700" fill="#B3261E" textAnchor="middle">PDF</text>
+          {[8, 4].map((d) => (
+            <rect key={d} x={332 + d} y={122 - d} width="36" height="46" rx="4" fill="#FFFFFF" stroke={line} strokeWidth="1.5" />
+          ))}
+          <path d="M336 122h18l8 8v34a4 4 0 0 1-4 4h-22a4 4 0 0 1-4-4v-38a4 4 0 0 1 4-4z" fill="#FFFFFF" stroke={ink} strokeWidth="1.5" strokeLinejoin="round" />
+          <path d="M354 122v8h8" stroke={ink} strokeWidth="1.5" strokeLinejoin="round" />
+          <rect x="339" y="146" width="24" height="12" rx="2" fill="#FDECEA" />
+          <text x="351" y="155" fontSize="8" fontWeight="700" fill="#B3261E" textAnchor="middle">PDF</text>
         </g>
 
         {/* === FOLDER (y 78 to 232, same baseline as the window) === */}
