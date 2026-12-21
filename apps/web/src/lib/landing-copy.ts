@@ -125,7 +125,7 @@ export const copy = {
         "La parte più delicata dell'automazione non è cliccare un pulsante: è rispettare dati, credenziali e perimetro normativo europeo.",
       cards: [
         {
-          title: "Login diretto del cliente & 2FA",
+          title: "Accesso e verifica in due passaggi",
           desc: "Accedi tu stesso al portale in una sessione remota protetta. Se serve l'autenticazione a due fattori, il robot si mette in pausa e ti chiede di completarla.",
         },
         {
@@ -134,30 +134,29 @@ export const copy = {
         },
         {
           title: "Mandato scritto obbligatorio",
-          desc: "Ogni connessione portale richiede un flag di autorizzazione esplicita del cliente. Senza mandato attivo, nessun robot può essere avviato.",
+          desc: "Il cliente autorizza ogni portale separatamente. Se revoca il mandato, i robot collegati si fermano.",
         },
         {
-          title: "Privacy-first & Hosting UE",
+          title: "Protezione dei dati e hosting in UE",
           desc: "Prima di inviare una pagina all'IA, campi input e dati personali evidenti vengono mascherati. Infrastruttura pensata per hosting in UE. Nessuna integrazione bancaria (PSD2) né fatture SdI.",
         },
       ],
     },
     compare: {
       eyebrow: "Confronto",
-      title: "Perché i team passano dall'export manuale a Tiflow.",
-      headers: ["Criterio", "Export manuale", "RPA tradizionale", "Tiflow"],
+      title: "Come cambia la raccolta dei documenti",
+      headers: ["Operazione", "Download manuale", "Procedura a passaggi fissi", "Tiflow"],
       rows: [
-        ["Tempo dedicato a settimana", "3–8 ore / operatore", "Basso finché regge", "Minuti (solo supervisione)"],
-        ["Quando il portale cambia layout", "Si fa ancora a mano", "Si blocca, serve uno sviluppatore", "Si auto-ripara e verifica"],
-        ["Rischio di dati mancanti silenziosi", "Alto (dimenticanze)", "Alto (selettori rotti)", "Protetto da output check"],
-        ["Controllo su bassa confidenza", "N/A", "Errore o dati sporchi", "Pausa sicura + notifica"],
-        ["Cronologia & rollback versioni", "Nessuna", "Raramente integrata", "Versioni JSON + 1 clic"],
+        ["Accesso al portale", "Accedi a ogni portale", "Avvio programmato", "Avvio programmato"],
+        ["Il menu cambia", "Cerchi il nuovo percorso", "Aggiorni i passaggi", "Il robot prova il nuovo percorso"],
+        ["Mancano documenti", "Confronti i file ricevuti", "Servono controlli dedicati", "Consegna sospesa e avviso"],
+        ["Ripristino", "Ripeti il download", "Dipende dalla configurazione", "Scegli una versione precedente"],
       ],
     },
     pricing: {
       eyebrow: "Prezzi trasparenti",
-      title: "Costa meno di mezza giornata di lavoro amministrativo.",
-      subtitle: "Nessun costo di licenza enterprise nascosto. Attiva e disdici quando vuoi.",
+      title: "Piani e prezzi",
+      subtitle: "Scegli il piano in base al numero di portali e alla frequenza dei download.",
       monthly: "Mensile",
       annual: "Annuale",
       annualBadge: "-20%",
@@ -173,7 +172,7 @@ export const copy = {
           features: [
             "Fino a 3 portali collegati",
             "Esecuzioni giornaliere o settimanali",
-            "Auto-riparazione AI con dry-run",
+            "Verifica delle riparazioni prima della consegna",
             "Consegna su cartella o email",
             "Storico versioni e note in italiano",
           ],
@@ -189,9 +188,9 @@ export const copy = {
           features: [
             "Fino a 8 portali collegati",
             "Esecuzioni orarie o personalizzate",
-            "Auto-riparazione + output check avanzati",
+            "Riparazioni e controlli avanzati sui documenti",
             "Consegna cartella, email e webhook",
-            "Gestione 2FA guidata e audit log completo",
+            "Accesso guidato con 2FA e registro attività",
             "Supporto prioritario da TiTech Digital",
           ],
         },
@@ -207,7 +206,7 @@ export const copy = {
             "Dashboard centralizzata multi-azienda",
             "Webhook verso software gestionali",
             "Mandati scritti separati per cliente",
-            "Setup iniziale assistito dei primi portali",
+            "Assistenza per collegare i primi portali",
           ],
         },
       ],
@@ -216,7 +215,7 @@ export const copy = {
       eyebrow: "Chi siamo",
       title: "Creato da TiTech Digital, web agency e partner tecnologico a Novara.",
       body:
-        "Attiva dal 2020 in Corso Risorgimento 8 a Novara e guidata dal CEO Enea Muja, TiTech Digital sviluppa siti web, e-commerce, app mobile, automazioni IA e software su misura per PMI italiane — tra cui prodotti proprietari come Stokka WMS per la logistica di magazzino. Tiflow nasce dall'ascolto quotidiano delle imprese del territorio stanche di scaricare PDF e CSV a mano ogni settimana.",
+        "Dal 2020 TiTech Digital sviluppa software per le PMI italiane. A Novara abbiamo creato Tiflow per automatizzare la raccolta di PDF e CSV dai portali dei fornitori.",
       facts: [
         { label: "Sede", value: "Corso Risorgimento, 8 · 28100 Novara (NO)" },
         { label: "Dal", value: "2020 · Partner tecnologico per PMI" },
@@ -232,7 +231,7 @@ export const copy = {
       items: [
         {
           q: "Tiflow gestisce conti bancari o fatture elettroniche SdI?",
-          a: "No. In UE l'accesso ai conti bancari richiede licenza PSD2, e le fatture transitano già via SdI. Tiflow si concentra esclusivamente sui documenti che esistono solo nei portali fornitori (note di credito GDO, premi, addebiti, report CSV/PDF).",
+          a: "No. Tiflow raccoglie documenti dai portali dei fornitori. Non accede ai conti bancari e non gestisce le fatture elettroniche tramite SdI.",
         },
         {
           q: "Cosa succede se il portale richiede l'autenticazione a due fattori (2FA)?",
@@ -240,7 +239,7 @@ export const copy = {
         },
         {
           q: "Cosa succede se l'IA non è sicura della riparazione?",
-          a: "Vale la regola di sicurezza: se la confidenza è inferiore a 0.8 o la prova in sandbox (dry-run) non supera il controllo output, il robot non modifica nulla, si mette in pausa e crea un avviso «Richiede attenzione».",
+          a: "Il robot si ferma se il punteggio di affidabilità è inferiore a 0,80 o se il test fallisce. Trovi la proposta e i risultati nella scheda Riparazioni.",
         },
         {
           q: "Le mie password o i dati dei clienti vengono inviati all'IA?",
@@ -248,14 +247,14 @@ export const copy = {
         },
         {
           q: "Possiamo vedere una demo dal vivo con un portale che cambia?",
-          a: "Sì. Abbiamo preparato il «Portale Fornitori SuperMercati Demo» con pulsante v1 ↔ v2: puoi vedere in tempo reale un robot tradizionale fallire e Tiflow ripararsi da solo.",
+          a: "Sì. Nella simulazione in cima alla pagina scegli il portale modificato e premi «Avvia robot» per seguire la verifica.",
         },
       ],
     },
     finalCta: {
       title: "Smetti di rincorrere portali rotti ogni lunedì mattina.",
       subtitle:
-        "Mostraci 2–3 portali fornitori da cui scarichi file a mano oggi: ti facciamo vedere Tiflow dal vivo sul caso v1 → v2 e costruiamo insieme il pilota.",
+        "Indicaci quali portali usi e quali documenti scarichi. Durante la demo definiamo insieme una prima prova.",
       primary: "Richiedi una demo dal vivo",
       secondary: "Scrivi a info@titechdigital.it",
     },
@@ -419,30 +418,29 @@ export const copy = {
         },
         {
           title: "Written mandate required",
-          desc: "Each portal connection carries an explicit client authorisation flag. No robot is allowed to run without it.",
+          desc: "Clients authorise each portal separately. Revoking a mandate stops the linked robots.",
         },
         {
-          title: "Privacy-first & EU hosting",
+          title: "Data protection and EU hosting",
           desc: "Before sending a page to AI, input fields and obvious personal data are masked. Designed for EU hosting. Zero bank integrations (PSD2) and zero SdI invoices.",
         },
       ],
     },
     compare: {
       eyebrow: "Comparison",
-      title: "Why teams move from manual downloads to Tiflow.",
-      headers: ["Criteria", "Manual export", "Traditional RPA", "Tiflow"],
+      title: "How document collection works",
+      headers: ["Task", "Manual download", "Fixed automation", "Tiflow"],
       rows: [
-        ["Time spent per week", "3–8 hrs / person", "Low until it breaks", "Minutes (oversight only)"],
-        ["When portal changes layout", "Still done by hand", "Crashes, needs developer", "Self-repairs & verifies"],
-        ["Silent missing-data risk", "High (human miss)", "High (broken selectors)", "Guarded by output check"],
-        ["Low-confidence handling", "N/A", "Errors or bad data", "Safe pause + alert"],
-        ["Version history & rollback", "None", "Rarely built in", "JSON versions + 1 click"],
+        ["Portal access", "Sign in to each portal", "Scheduled", "Scheduled"],
+        ["Menu changes", "Find the new path", "Update the steps", "The robot tests a new path"],
+        ["Missing files", "Compare files by hand", "Requires additional checks", "Delivery pauses and you get an alert"],
+        ["Recovery", "Download again", "Depends on setup", "Restore a previous version"],
       ],
     },
     pricing: {
       eyebrow: "Transparent pricing",
-      title: "Costs less than half a day of manual admin work.",
-      subtitle: "No hidden enterprise license fees. Start small and scale as you add portals.",
+      title: "Plans and pricing",
+      subtitle: "Choose a plan based on your portal count and download schedule.",
       monthly: "Monthly",
       annual: "Annual",
       annualBadge: "-20%",
@@ -458,7 +456,7 @@ export const copy = {
           features: [
             "Up to 3 connected portals",
             "Daily or weekly schedules",
-            "AI self-repair with dry-run",
+            "Test changes before delivery",
             "Folder or email delivery",
             "Version history & IT/EN repair notes",
           ],
@@ -474,15 +472,15 @@ export const copy = {
           features: [
             "Up to 8 connected portals",
             "Hourly or custom schedules",
-            "Self-repair + advanced output checks",
+            "Automatic repairs and advanced document checks",
             "Folder, email & webhook delivery",
-            "Guided 2FA flow & full audit log",
+            "Guided two-factor access and activity history",
             "Priority support from TiTech Digital",
           ],
         },
         {
           name: "Accounting Firm",
-          desc: "Multi-client setup for firms serving GDO suppliers.",
+          desc: "For firms managing multiple retail suppliers.",
           priceMonthly: 390,
           priceAnnual: 310,
           highlight: false,
@@ -501,7 +499,7 @@ export const copy = {
       eyebrow: "Who we are",
       title: "Built by TiTech Digital, a web agency and tech partner in Novara, Italy.",
       body:
-        "Founded in 2020 at Corso Risorgimento 8 in Novara and led by CEO Enea Muja, TiTech Digital builds websites, e-commerce, mobile apps, AI automations, and custom software for Italian SMEs — including proprietary products like Stokka WMS for warehouse logistics. Tiflow was born from working alongside local businesses tired of downloading portal PDFs and CSVs by hand every week.",
+        "TiTech Digital has built software for Italian businesses since 2020. Our Novara team created Tiflow to collect PDFs and CSVs from supplier portals.",
       facts: [
         { label: "HQ", value: "Corso Risorgimento, 8 · 28100 Novara (NO)" },
         { label: "Since", value: "2020 · Tech partner for SMEs" },
@@ -517,7 +515,7 @@ export const copy = {
       items: [
         {
           q: "Does Tiflow connect to bank accounts or SdI e-invoices?",
-          a: "No. In the EU, bank integrations require a PSD2 licence, and e-invoices already arrive via Italy's SdI. Tiflow focuses strictly on documents that live exclusively inside supplier portals (credit notes, rebates, deductions, CSV/PDF reports).",
+          a: "No. Tiflow collects documents from supplier portals. It does not access bank accounts or process invoices through SdI.",
         },
         {
           q: "What happens when a portal asks for 2FA?",
@@ -525,7 +523,7 @@ export const copy = {
         },
         {
           q: "What if the AI isn't confident in its proposed fix?",
-          a: "Policy is strict: if confidence is below 0.8 or the sandbox dry run fails output checks, the robot never guesses with real data. It pauses and raises a “Needs attention” alert.",
+          a: "The robot pauses if the confidence score is below 0.80 or testing fails. Review the proposed change and test results under Repairs.",
         },
         {
           q: "Are passwords or personal data sent to the AI?",
@@ -533,14 +531,14 @@ export const copy = {
         },
         {
           q: "Can we see a live demo where a portal breaks?",
-          a: "Yes. We built “Portale Fornitori SuperMercati Demo” with a v1 ↔ v2 toggle so you can watch a classic fixed-selector robot fail while Tiflow repairs itself live.",
+          a: "Yes. Select the updated portal at the top of this page and press “Run robot” to follow the checks.",
         },
       ],
     },
     finalCta: {
       title: "Stop chasing broken portals every Monday morning.",
       subtitle:
-        "Show us 2–3 supplier portals you download files from manually today. We'll walk you through the live v1 → v2 demo and scope your pilot.",
+        "Tell us which portals you use and which files you collect. We’ll use the demo to plan a first trial.",
       primary: "Request a live demo",
       secondary: "Email info@titechdigital.it",
     },

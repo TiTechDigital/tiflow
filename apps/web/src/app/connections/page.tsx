@@ -1,5 +1,6 @@
 "use client";
 
+import { Dialog } from "@/components/app/Dialog";
 import React, { useState } from "react";
 import {
   KeyRound,
@@ -22,7 +23,7 @@ export default function ConnectionsPage() {
   const [showAdd, setShowAdd] = useState(false);
   const [newName, setNewName] = useState("");
   const [newUrl, setNewUrl] = useState("");
-  const [newMandate, setNewMandate] = useState(true);
+  const [newMandate, setNewMandate] = useState(false);
   const [newStoreCreds, setNewStoreCreds] = useState(false);
 
   const reconnectingConn = state.connections.find((c) => c.id === reconnectId);
@@ -46,7 +47,7 @@ export default function ConnectionsPage() {
     });
     setNewName("");
     setNewUrl("");
-    setNewMandate(true);
+    setNewMandate(false);
     setNewStoreCreds(false);
     setShowAdd(false);
   };
@@ -55,13 +56,13 @@ export default function ConnectionsPage() {
     <AppShell>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[28px] font-bold tracking-[-0.025em] text-[#191918]">
-            {isIt ? "Connessioni portali" : "Portal connections"}
+          <h1 className="page-title">
+            {isIt ? "Connessioni" : "Portal connections"}
           </h1>
           <p className="mt-1 text-ui text-[#615D59]">
             {isIt
-              ? "Accedi tu stesso in sessione protetta. Nessun robot parte senza mandato scritto attivo."
-              : "Sign in yourself via a protected session. No robot runs without an active written mandate."}
+              ? "Controlla gli accessi e i mandati dei portali collegati."
+              : "Check access and mandates for each linked portal."}
           </p>
         </div>
 
@@ -75,7 +76,7 @@ export default function ConnectionsPage() {
         </button>
       </div>
 
-      <div className="mt-7 grid grid-cols-1 gap-4 xl:grid-cols-2">
+      <div className="mt-7 grid grid-cols-1 gap-x-10 gap-y-3 xl:grid-cols-2">
         {state.connections.map((conn) => {
           const linkedCount = state.robots.filter(
             (r) => r.portalConnectionId === conn.id
@@ -84,7 +85,7 @@ export default function ConnectionsPage() {
           return (
             <div
               key={conn.id}
-              className="rounded-xl border border-[#EAE9E6] bg-white p-5 flex flex-col justify-between gap-4"
+              className="border-t border-[#D4D3D0] bg-white py-5 flex flex-col justify-between gap-4"
             >
               <div>
                 <div className="flex items-start justify-between gap-3">
@@ -106,10 +107,12 @@ export default function ConnectionsPage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-[#615D59]">
                       <Lock className="h-3.5 w-3.5" />
-                      {isIt ? "Stato sessione (AES-256)" : "Session state (AES-256)"}
+                      {isIt ? "Ultima verifica" : "Last verified"}
                     </span>
                     <span className="font-mono text-caption text-[#191918] truncate max-w-[180px]">
-                      {conn.sessionMasked}
+                      {conn.lastVerifiedAt
+                        ? new Date(conn.lastVerifiedAt).toLocaleString(isIt ? "it-IT" : "en-GB", { dateStyle: "medium", timeStyle: "short" })
+                        : "—"}
                     </span>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -120,8 +123,8 @@ export default function ConnectionsPage() {
                     <span className="font-medium text-[#191918]">
                       {conn.credentialsStored
                         ? isIt
-                          ? "Sì (opt-in cifrato)"
-                          : "Yes (encrypted opt-in)"
+                          ? "Sì, con autorizzazione"
+                          : "Yes, with consent"
                         : isIt
                           ? "No (solo cookie)"
                           : "No (cookies only)"}
@@ -185,10 +188,7 @@ export default function ConnectionsPage() {
 
       {/* Reconnect / 2FA Modal */}
       {reconnectingConn && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-          onClick={() => setReconnectId(null)}
-        >
+        <Dialog label={reconnectingConn.name} onDismiss={() => { setReconnectId(null); setOtpCode(""); }}>
           <div
             className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl border border-[#EAE9E6]"
             onClick={(e) => e.stopPropagation()}
@@ -205,7 +205,8 @@ export default function ConnectionsPage() {
               </h3>
               <button
                 type="button"
-                onClick={() => setReconnectId(null)}
+                onClick={() => { setReconnectId(null); setOtpCode(""); }}
+                aria-label={isIt ? "Chiudi" : "Close"}
                 className="rounded-md p-1 text-[var(--ink-subtle)] hover:bg-[#F6F5F4]"
               >
                 <X className="h-4 w-4" />
@@ -213,19 +214,22 @@ export default function ConnectionsPage() {
             </div>
             <p className="text-sm text-[#615D59] leading-relaxed">
               {isIt
-                ? `Approva il nuovo accesso su ${reconnectingConn.name}. Tiflow salva solo lo stato di sessione cifrato con AES-256.`
-                : `Approve a fresh login for ${reconnectingConn.name}. Tiflow only stores the AES-256 encrypted session state.`}
+                ? `Simulazione di accesso a ${reconnectingConn.name}. Non inserire codici reali.`
+                : `Simulated login for ${reconnectingConn.name}. Do not enter real codes.`}
             </p>
             <form onSubmit={handleConfirmReconnect} className="mt-4 space-y-4">
               {reconnectingConn.status === "needs_2fa" && (
                 <div>
                   <label htmlFor="field-1" className="block text-caption font-semibold text-[#191918] mb-1">
-                    {isIt ? "Codice OTP (6 cifre demo)" : "OTP code (6-digit demo)"}
+                    {isIt ? "Codice di prova (6 cifre)" : "Demo code (6 digits)"}
                   </label>
                   <input
                     id="field-1"
                     type="text"
                     required
+                    inputMode="numeric"
+                    pattern="[0-9]{6}"
+                    maxLength={6}
                     value={otpCode}
                     onChange={(e) => setOtpCode(e.target.value)}
                     placeholder="123456"
@@ -237,19 +241,16 @@ export default function ConnectionsPage() {
                 type="submit"
                 className="w-full rounded-[6px] bg-[#0066C4] py-2.5 text-sm font-semibold text-white hover:bg-[#0061B8] cursor-pointer"
               >
-                {isIt ? "Conferma e salva sessione" : "Confirm & save session"}
+                {isIt ? "Conferma accesso" : "Confirm sign-in"}
               </button>
             </form>
           </div>
-        </div>
+        </Dialog>
       )}
 
       {/* Add Connection Modal */}
       {showAdd && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-          onClick={() => setShowAdd(false)}
-        >
+        <Dialog label={isIt ? "Nuovo portale" : "New portal"} onDismiss={() => setShowAdd(false)}>
           <div
             className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl border border-[#EAE9E6]"
             onClick={(e) => e.stopPropagation()}
@@ -261,6 +262,7 @@ export default function ConnectionsPage() {
               <button
                 type="button"
                 onClick={() => setShowAdd(false)}
+                aria-label={isIt ? "Chiudi" : "Close"}
                 className="rounded-md p-1 text-[var(--ink-subtle)] hover:bg-[#F6F5F4]"
               >
                 <X className="h-4 w-4" />
@@ -316,8 +318,8 @@ export default function ConnectionsPage() {
                 />
                 <span>
                   {isIt
-                    ? "Opt-in: memorizza credenziali cifrate (AES-256). Altrimenti usa solo cookie di sessione."
-                    : "Opt-in: store encrypted credentials (AES-256). Otherwise use session cookies only."}
+                    ? "Simula il salvataggio delle credenziali. Lascia vuoto per usare solo i cookie di sessione."
+                    : "Simulate saving credentials. Leave unchecked to use session cookies only."}
                 </span>
               </label>
               <button
@@ -328,7 +330,7 @@ export default function ConnectionsPage() {
               </button>
             </form>
           </div>
-        </div>
+        </Dialog>
       )}
     </AppShell>
   );

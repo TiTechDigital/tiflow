@@ -67,3 +67,15 @@ h1, h2 { text-wrap: balance; }
     transition-duration: 0.01ms !important;
   }
 }
+
+.page-title {
+  font-size: clamp(1.625rem, 3vw, 2rem);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+@media (width < 64rem) {
+  html { scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+  .workspace main { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+  .workspace main button:not([role="switch"]) { min-height: 2.5rem; }
+}

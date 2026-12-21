@@ -1,169 +1,111 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import {
-  Activity,
-  AlertTriangle,
-  Bot,
-  Link2,
-  RotateCcw,
-  Search,
-  Settings,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
-import { FilterOptions } from "@/components/app/FilterOptions";
+import { Search } from "lucide-react";
 import { AppShell } from "@/components/app/AppShell";
 import { useApp } from "@/lib/app-store";
-import { ActivityEvent } from "@/lib/app-types";
+import type { ActivityEvent } from "@/lib/app-types";
 
-function fmtDate(iso: string, locale: "it" | "en") {
-  return new Date(iso).toLocaleDateString(locale === "it" ? "it-IT" : "en-GB", {
-    day: "2-digit",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
+type Kind = ActivityEvent["type"] | "all";
+const categories: Record<Kind, [string, string]> = {
+  all: ["Tutte le attività", "All activity"],
+  run: ["Esecuzioni", "Runs"],
+  repair: ["Riparazioni", "Repairs"],
+  pause: ["Pause e avvisi", "Pauses and alerts"],
+  rollback: ["Ripristini", "Restores"],
+  connection: ["Connessioni", "Connections"],
+  mandate: ["Mandati", "Mandates"],
+  robot: ["Robot", "Robots"],
+  settings: ["Impostazioni", "Settings"],
+};
 
 export default function ActivityPage() {
   const { state } = useApp();
-  const isIt = state.locale === "it";
-  const [filter, setFilter] = useState<ActivityEvent["type"] | "all">("all");
+  const it = state.locale === "it";
+  const locale = it ? "it-IT" : "en-GB";
+  const [filter, setFilter] = useState<Kind>("all");
   const [query, setQuery] = useState("");
+  const actors = { system: it ? "Sistema" : "System", robot: "Robot", user: it ? "Utente" : "User" };
+  const date = new Intl.DateTimeFormat(locale, { dateStyle: "long" });
+  const time = new Intl.DateTimeFormat(locale, { timeStyle: "short" });
+  const groups = new Map<string, ActivityEvent[]>();
+  const search = query.trim().toLocaleLowerCase(locale);
+  const items = state.activity.filter(event => {
+    if (filter !== "all" && event.type !== filter) return false;
+    return [
+      event.robotName, actors[event.actor], categories[event.type][it ? 0 : 1],
+      it ? event.titleIt : event.titleEn, it ? event.detailIt : event.detailEn,
+    ].join(" ").toLocaleLowerCase(locale).includes(search);
+  }).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
 
-  const items = useMemo(() => {
-    return state.activity.filter((a) => {
-      if (filter !== "all" && a.type !== filter) return false;
-      if (query.trim()) {
-        const q = query.toLowerCase();
-        return (
-          a.titleIt.toLowerCase().includes(q) ||
-          a.titleEn.toLowerCase().includes(q) ||
-          a.detailIt.toLowerCase().includes(q) ||
-          a.detailEn.toLowerCase().includes(q) ||
-          (a.robotName ?? "").toLowerCase().includes(q) ||
-          a.actor.toLowerCase().includes(q)
-        );
-      }
-      return true;
-    });
-  }, [state.activity, filter, query]);
-
-  const iconFor = (type: ActivityEvent["type"]) => {
-    switch (type) {
-      case "repair":
-        return { Icon: Sparkles, cls: "bg-[#EBF5FE] text-[#0066C4]" };
-      case "pause":
-        return { Icon: AlertTriangle, cls: "bg-[#FDF2F0] text-[#A83930]" };
-      case "rollback":
-        return { Icon: RotateCcw, cls: "bg-[#F1F0EE] text-[#615D59]" };
-      case "connection":
-        return { Icon: Link2, cls: "bg-[#E6F4F1] text-[#086759]" };
-      case "mandate":
-        return { Icon: ShieldCheck, cls: "bg-[#FEF3C7] text-[#92400E]" };
-      case "robot":
-        return { Icon: Bot, cls: "bg-[#EBF5FE] text-[#0066C4]" };
-      case "settings":
-        return { Icon: Settings, cls: "bg-[#F1F0EE] text-[#615D59]" };
-      default:
-        return { Icon: Activity, cls: "bg-[#E6F4F1] text-[#086759]" };
-    }
-  };
-
-  const chips: { id: ActivityEvent["type"] | "all"; label: string }[] = [
-    { id: "all", label: isIt ? "Tutto" : "All" },
-    { id: "run", label: isIt ? "Esecuzioni" : "Runs" },
-    { id: "repair", label: isIt ? "Riparazioni" : "Repairs" },
-    { id: "pause", label: isIt ? "Pause / Allarmi" : "Pauses / Alarms" },
-    { id: "mandate", label: isIt ? "Mandati" : "Mandates" },
-    { id: "connection", label: isIt ? "Connessioni" : "Connections" },
-  ];
+  for (const event of items) {
+    const day = date.format(new Date(event.createdAt));
+    const entries = groups.get(day);
+    if (entries) entries.push(event);
+    else groups.set(day, [event]);
+  }
 
   return (
     <AppShell>
-      <div>
-        <h1 className="text-[28px] font-bold tracking-[-0.025em] text-[#191918]">
-          {isIt ? "Attività e audit log" : "Activity & audit log"}
-        </h1>
-        <p className="mt-1 text-ui text-[#615D59]">
-          {isIt
-            ? "Cronologia completa di esecuzioni, auto-riparazioni, mandati e azioni utente."
-            : "Complete timeline of runs, self-repairs, mandates, and user actions."}
-        </p>
-      </div>
-
-      <div className="mt-6 flex items-center justify-between gap-2 sm:gap-3">
-        <FilterOptions
-          label={isIt ? "Tipo di attività" : "Activity type"}
-          options={chips}
+      <h1 className="page-title">{it ? "Attività" : "Activity"}</h1>
+      <div className="mt-5 flex flex-wrap items-center gap-2 sm:gap-4">
+        <select
+          aria-label={it ? "Tipo di attività" : "Activity type"}
           value={filter}
-          onChange={setFilter}
-        />
-        <div className="relative min-w-0 flex-1 lg:max-w-56">
-          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--ink-subtle)]" />
-          <input
-            type="search"
-            aria-label={isIt ? "Cerca" : "Search"}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={isIt ? "Cerca negli eventi…" : "Search events…"}
-            className="w-full rounded-[6px] border border-[#EAE9E6] bg-white pl-8 pr-3 py-1.5 text-sm text-[#191918] outline-none focus:border-[#0066C4]"
-          />
+          onChange={event => setFilter(event.target.value as Kind)}
+          className="h-11 max-w-[48%] rounded-md border border-[#D4D3D0] bg-white px-2 text-ui sm:w-52"
+        >
+          {Object.entries(categories).map(([id, names]) => (
+            <option key={id} value={id}>{names[it ? 0 : 1]}</option>
+          ))}
+        </select>
+        <div className="relative min-w-0 flex-1 sm:max-w-sm">
+          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#615D59]" />
+          <input type="search" value={query} onChange={e => setQuery(e.target.value)}
+            aria-label={it ? "Cerca nelle attività" : "Search activity"}
+            placeholder={it ? "Cerca attività" : "Search activity"}
+            className="h-11 w-full rounded-md border border-[#D4D3D0] pl-9 pr-2 text-ui" />
         </div>
+        <span role="status" className="hidden text-sm text-[#615D59] sm:block">
+          {items.length} {it ? "attività" : items.length === 1 ? "event" : "events"}
+        </span>
       </div>
-
-      <div className="mt-5 divide-y divide-[#F1F0EE] rounded-xl border border-[#EAE9E6] bg-white">
-        {items.length === 0 ? (
-          <div className="p-10 text-center text-sm text-[var(--ink-subtle)]">
-            {isIt ? "Nessun evento per questo filtro." : "No events for this filter."}
-          </div>
-        ) : (
-          items.map((ev) => {
-            const { Icon, cls } = iconFor(ev.type);
-            return (
-              <div
-                key={ev.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4"
-              >
-                <div className="flex items-start gap-3.5 min-w-0">
-                  <span
-                    className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${cls}`}
-                  >
-                    <Icon className="h-4 w-4" />
-                  </span>
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-ui font-semibold text-[#191918]">
-                        {isIt ? ev.titleIt : ev.titleEn}
-                      </p>
-                      {ev.robotId && ev.robotName && (
-                        <Link
-                          href={`/robots/${ev.robotId}`}
-                          className="rounded bg-[#F6F5F4] px-2 py-0.5 text-caption font-medium text-[#615D59] hover:text-[#0066C4]"
-                        >
-                          {ev.robotName}
-                        </Link>
-                      )}
-                    </div>
-                    <p className="mt-0.5 text-sm text-[#615D59]">
-                      {isIt ? ev.detailIt : ev.detailEn}
-                    </p>
+      {!items.length && (
+        <div role="status" className="py-12 text-center">
+          <p>{it ? "Nessuna attività trovata." : "No matching activity."}</p>
+          <button type="button" className="mt-2 font-semibold text-[#0066C4] hover:underline"
+            onClick={() => { setQuery(""); setFilter("all"); }}>
+            {it ? "Cancella filtri" : "Clear filters"}
+          </button>
+        </div>
+      )}
+      {Array.from(groups, ([day, events]) => (
+        <section key={day} className="mt-7">
+          <h2 className="border-b border-[#D4D3D0] pb-2 text-ui font-semibold">{day}</h2>
+          <ol className="divide-y divide-[#EAE9E6]">
+            {events.map(event => {
+              const title = it ? event.titleIt : event.titleEn;
+              const linked = event.robotName && state.robots.some(robot => robot.id === event.robotId);
+              return (
+                <li key={event.id} className="grid grid-cols-[auto_1fr] items-baseline gap-x-4 py-4 sm:gap-x-8">
+                  <time dateTime={event.createdAt} className="text-sm text-[#615D59] tabular-nums">
+                    {time.format(new Date(event.createdAt))}
+                  </time>
+                  <div className="min-w-0 wrap-anywhere">
+                    <h3 className="text-base font-semibold leading-snug">
+                      {linked ? <Link className="hover:text-[#0066C4] hover:underline" href={`/robots/${event.robotId}`}>{event.robotName}</Link> : title}
+                    </h3>
+                    {linked && <p className="text-ui">{title}</p>}
+                    <p className="mt-1 text-sm text-[#615D59]">{it ? event.detailIt : event.detailEn}</p>
+                    <p className="mt-1 text-caption text-[#676560]">{actors[event.actor]}</p>
                   </div>
-                </div>
-
-                <div className="flex items-center gap-3 pl-11 sm:pl-0 shrink-0 text-caption text-[var(--ink-subtle)] tabular-nums">
-                  <span className="font-mono text-xs uppercase">
-                    {ev.actor}
-                  </span>
-                  <span>{fmtDate(ev.createdAt, state.locale)}</span>
-                </div>
-              </div>
-            );
-          })
-        )}
-      </div>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      ))}
     </AppShell>
   );
 }

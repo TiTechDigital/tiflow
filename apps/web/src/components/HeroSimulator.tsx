@@ -115,8 +115,8 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
         time: "07:00:05",
         label: isIt ? "Nuovo percorso trovato" : "New path found",
         detail: isIt
-          ? "Documenti contabili (confidenza 0,94)"
-          : "Accounting documents (confidence 0.94)",
+          ? "Documenti contabili"
+          : "Accounting documents",
         kind: "fix",
       });
     }
@@ -305,7 +305,7 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
           <div>
             <div className="flex items-center justify-between border-b border-[#E6E4DF] pb-2.5 mb-3.5">
               <span className="text-xs font-semibold text-[#191918]">
-                {isIt ? "Registro esecuzione" : "Run log"}
+                {isIt ? "Registro di esecuzione" : "Run log"}
               </span>
               <span
                 className={`text-caption font-semibold ${
@@ -335,15 +335,15 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
             </div>
 
             {entries.length === 0 ? (
-              <p className="py-3 text-xs leading-relaxed text-[#615D59]">
+              <p className="py-3 text-sm leading-relaxed text-[#615D59]">
                 {isIt
-                  ? "Premi Avvia robot per vedere cosa accade quando il portale rinomina menu, colonne e sposta il download."
-                  : "Click Run robot to watch what happens when the portal renames menus, columns, and moves the download button."}
+                  ? "Scegli una versione del portale e premi «Avvia robot» per seguire il download."
+                  : "Choose a portal version and select “Run robot” to follow the download."}
               </p>
             ) : (
               <ol className="space-y-2.5">
                 {entries.map((entry, idx) => (
-                  <li key={idx} className="flex items-start gap-2.5 text-xs">
+                  <li key={idx} className="flex items-start gap-2.5 text-caption">
                     <span className="font-mono text-xs text-[var(--ink-subtle)] pt-0.5 tabular-nums shrink-0">
                       {entry.time}
                     </span>
@@ -384,7 +384,7 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
             </span>
             {portal === "v2" && phase === "done" && (
               <span className="font-mono text-caption text-[#086759]">
-                conf. 0,94
+                {isIt ? "Verifica superata" : "Checks passed"}
               </span>
             )}
           </div>

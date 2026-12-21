@@ -17,12 +17,13 @@ import {
   Play,
   Plus,
   RotateCcw,
-  Sparkles,
+  Wrench,
   Trash2,
 } from "lucide-react";
 import { AppShell } from "@/components/app/AppShell";
 import { RobotStatusBadge } from "@/components/app/StatusBadge";
 import { useApp } from "@/lib/app-store";
+import { stepText } from "@/lib/step-text";
 import { StepAction } from "@/lib/app-types";
 
 type TabId = "steps" | "versions" | "runs" | "repairs";
@@ -108,7 +109,7 @@ export default function RobotDetailPage() {
     { id: "steps", label: isIt ? "Passi" : "Steps", count: activeVersion.steps.length },
     { id: "versions", label: isIt ? "Versioni" : "Versions", count: robot.versions.length },
     { id: "runs", label: isIt ? "Esecuzioni" : "Runs", count: robot.runs.length },
-    { id: "repairs", label: isIt ? "Note di riparazione" : "Repair notes", count: robot.repairNotes.length },
+    { id: "repairs", label: isIt ? "Riparazioni" : "Repairs", count: robot.repairNotes.length },
   ];
 
   return (
@@ -125,7 +126,7 @@ export default function RobotDetailPage() {
       <div className="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-[#EAE9E6]">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-[28px] font-bold tracking-[-0.025em] text-[#191918]">
+            <h1 className="page-title">
               {robot.name}
             </h1>
             <RobotStatusBadge status={robot.status} locale={state.locale} />
@@ -170,21 +171,21 @@ export default function RobotDetailPage() {
       </div>
 
       {/* Tabs */}
-      <div className="mt-6 flex items-center gap-1 flex-wrap border-b border-[#EAE9E6] -mx-4 px-4 sm:mx-0 sm:px-0">
+      <div className="mt-5 flex items-center justify-between sm:justify-start border-b border-[#EAE9E6]">
         {tabs.map((item) => (
           <button
             key={item.id}
             type="button"
             aria-pressed={tab === item.id}
             onClick={() => setTab(item.id)}
-            className={`shrink-0 inline-flex items-center gap-2 border-b-2 px-3.5 sm:px-4 py-2.5 text-sm font-semibold transition cursor-pointer whitespace-nowrap -mb-px ${
+            className={`inline-flex items-center gap-2 border-b-2 px-0 sm:px-4 py-2.5 text-caption sm:text-ui font-semibold transition cursor-pointer whitespace-nowrap -mb-px ${
               tab === item.id
                 ? "border-[#0066C4] text-[#191918]"
                 : "border-transparent text-[#615D59] hover:text-[#191918]"
             }`}
           >
             {item.label}
-            <span className="rounded-md bg-[#F6F5F4] px-1.5 py-0.5 text-caption font-semibold text-[#615D59] tabular-nums">
+            <span className="hidden sm:inline text-caption font-semibold text-[#615D59] tabular-nums">
               {item.count}
             </span>
           </button>
@@ -246,7 +247,7 @@ export default function RobotDetailPage() {
                 </div>
                 <div>
                   <label htmlFor="field-2" className="block text-caption font-semibold text-[#191918] mb-1">
-                    {isIt ? "Obiettivo (intent)" : "Plain-language intent"}
+                    {isIt ? "Obiettivo" : "Plain-language intent"}
                   </label>
                   <input
                     id="field-2"
@@ -293,7 +294,7 @@ export default function RobotDetailPage() {
                 return (
                   <div
                     key={step.id}
-                    className="rounded-xl border border-[#EAE9E6] bg-white p-5 flex flex-col sm:flex-row sm:items-start gap-4"
+                    className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b border-[#EAE9E6] py-4 sm:grid-cols-[auto_1fr_auto] sm:items-start"
                   >
                     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#F6F5F4] font-mono text-caption font-bold text-[#191918]">
                       {i + 1}
@@ -310,7 +311,7 @@ export default function RobotDetailPage() {
                           });
                           setEditingStepId(null);
                         }}
-                        className="flex-1 space-y-2.5"
+                        className="min-w-0 space-y-2.5"
                       >
                         <input
                           required
@@ -351,40 +352,41 @@ export default function RobotDetailPage() {
                     ) : (
                       <>
                         <div className="flex-1 min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="rounded bg-[#EBF5FE] px-2 py-0.5 font-mono text-caption font-semibold text-[#0066C4]">
-                              {step.action}
-                            </span>
-                            <span className="text-ui font-semibold text-[#191918]">
-                              {step.intent}
-                            </span>
-                          </div>
+                          <p className="text-base font-semibold wrap-anywhere">
+                            {stepText(step.intent, isIt)}
+                          </p>
+                          <details className="mt-1 wrap-anywhere">
+                            <summary className="cursor-pointer text-sm text-[#0066C4]">
+                              {isIt ? "Dettagli tecnici" : "Technical details"}
+                            </summary>
+                            <code className="text-caption">{step.action}</code>
                           <p className="mt-2 font-mono text-caption text-[#4B5563] break-all">
                             {step.primarySelector}
                           </p>
                           {step.fallbackSelectors.length > 0 && (
                             <p className="mt-1 text-caption text-[var(--ink-subtle)]">
-                              {isIt ? "Fallback: " : "Fallbacks: "}
+                              {isIt ? "Alternative: " : "Fallbacks: "}
                               <span className="font-mono">
                                 {step.fallbackSelectors.join(" · ")}
                               </span>
                             </p>
                           )}
                           <p className="mt-2 text-caption text-[#615D59]">
-                            {isIt ? "Controllo atteso: " : "Expected check: "}
+                            {isIt ? "Risultato atteso: " : "Expected check: "}
                             <strong className="font-medium text-[#191918]">
                               {step.expectedState}
                             </strong>
                           </p>
+                          </details>
                         </div>
 
-                        <div className="flex items-center gap-1 shrink-0">
+                        <div className="col-start-2 flex items-center gap-2 sm:gap-1 sm:col-start-3">
                           <button
                             type="button"
                             disabled={i === 0}
                             onClick={() => moveRobotStep(robot.id, step.id, "up")}
-                            className="rounded-md p-1.5 text-[var(--ink-subtle)] hover:bg-[#F6F5F4] hover:text-[#191918] disabled:opacity-30 cursor-pointer"
-                            aria-label="Move up"
+                            className="rounded-md p-2.5 sm:p-1.5 text-[var(--ink-subtle)] hover:bg-[#F6F5F4] hover:text-[#191918] disabled:opacity-30 cursor-pointer"
+                            aria-label={isIt ? "Sposta su" : "Move up"}
                           >
                             <ArrowUp className="h-3.5 w-3.5" />
                           </button>
@@ -392,8 +394,8 @@ export default function RobotDetailPage() {
                             type="button"
                             disabled={i === activeVersion.steps.length - 1}
                             onClick={() => moveRobotStep(robot.id, step.id, "down")}
-                            className="rounded-md p-1.5 text-[var(--ink-subtle)] hover:bg-[#F6F5F4] hover:text-[#191918] disabled:opacity-30 cursor-pointer"
-                            aria-label="Move down"
+                            className="rounded-md p-2.5 sm:p-1.5 text-[var(--ink-subtle)] hover:bg-[#F6F5F4] hover:text-[#191918] disabled:opacity-30 cursor-pointer"
+                            aria-label={isIt ? "Sposta giù" : "Move down"}
                           >
                             <ArrowDown className="h-3.5 w-3.5" />
                           </button>
@@ -402,19 +404,21 @@ export default function RobotDetailPage() {
                             onClick={() => {
                               setEditingStepId(step.id);
                               setEditSelector(step.primarySelector);
-                              setEditIntent(step.intent);
+                              setEditIntent(stepText(step.intent, isIt));
                               setEditExpected(step.expectedState);
                             }}
-                            className="rounded-md p-1.5 text-[var(--ink-subtle)] hover:bg-[#F6F5F4] hover:text-[#0066C4] cursor-pointer"
-                            aria-label="Edit step"
+                            className="rounded-md p-2.5 sm:p-1.5 text-[var(--ink-subtle)] hover:bg-[#F6F5F4] hover:text-[#0066C4] cursor-pointer"
+                            aria-label={isIt ? "Modifica passaggio" : "Edit step"}
                           >
                             <Pencil className="h-3.5 w-3.5" />
                           </button>
                           <button
                             type="button"
-                            onClick={() => deleteRobotStep(robot.id, step.id)}
-                            className="rounded-md p-1.5 text-[var(--ink-subtle)] hover:bg-[#FDF2F0] hover:text-[#A83930] cursor-pointer"
-                            aria-label="Delete step"
+                            onClick={() => {
+                              if (window.confirm(isIt ? "Eliminare questo passaggio?" : "Delete this step?")) deleteRobotStep(robot.id, step.id);
+                            }}
+                            className="rounded-md p-2.5 sm:p-1.5 text-[var(--ink-subtle)] hover:bg-[#FDF2F0] hover:text-[#A83930] cursor-pointer"
+                            aria-label={isIt ? "Elimina passaggio" : "Delete step"}
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -528,7 +532,7 @@ export default function RobotDetailPage() {
                     <div className="flex items-center gap-4 text-caption text-[#615D59] tabular-nums">
                       <span className="inline-flex items-center gap-1">
                         <Clock className="h-3.5 w-3.5" />
-                        {run.durationSec.toFixed(1)}s
+                        {run.durationSec.toLocaleString(isIt ? "it-IT" : "en-GB", { maximumFractionDigits: 1 })} s
                       </span>
                       <span className="font-semibold text-[#191918]">
                         {run.documentsCollected} {isIt ? "doc" : "docs"}
@@ -540,7 +544,7 @@ export default function RobotDetailPage() {
                     {run.alarms.length > 0 && (
                       <div className="rounded-lg border border-[#F5D0C9] bg-[#FDF2F0] px-3.5 py-2.5 text-caption text-[#9C2F27] space-y-1">
                         {run.alarms.map((a) => (
-                          <div key={a}>• {a}</div>
+                          <div key={a}>• {stepText(a, isIt)}</div>
                         ))}
                       </div>
                     )}
@@ -566,8 +570,8 @@ export default function RobotDetailPage() {
                             <span className="font-mono text-caption text-[#615D59]">
                               {sl.action}
                             </span>
-                            <span className="font-medium text-[#191918] truncate">
-                              {sl.intent}
+                            <span className="min-w-0 font-medium text-[#191918] wrap-anywhere">
+                              {stepText(sl.intent, isIt)}
                             </span>
                           </div>
                           <span className="font-mono text-caption text-[var(--ink-subtle)] tabular-nums">
@@ -581,7 +585,7 @@ export default function RobotDetailPage() {
                       <div className="mt-2 inline-flex items-center gap-2 rounded-md border border-[#EAE9E6] bg-[#FAF9F7] px-3 py-1.5 text-caption text-[#615D59]">
                         <ImageIcon className="h-3.5 w-3.5" />
                         {isIt
-                          ? "Screenshot mascherato salvato (PII oscurate)"
+                          ? "Schermata salvata con i dati personali oscurati"
                           : "Masked failure screenshot saved (PII hidden)"}
                       </div>
                     )}
@@ -597,7 +601,7 @@ export default function RobotDetailPage() {
             {robot.repairNotes.length === 0 ? (
               <div className="rounded-xl bg-[#F6F5F4] p-8 text-center text-ui text-[#615D59]">
                 {isIt
-                  ? "Nessuna riparazione necessaria finora — questo robot gira senza intoppi."
+                  ? "Nessuna riparazione registrata."
                   : "No repairs needed so far — this robot has been running smoothly."}
               </div>
             ) : (
@@ -608,7 +612,7 @@ export default function RobotDetailPage() {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <Sparkles className="h-4 w-4 text-[#0066C4]" />
+                      <Wrench className="h-4 w-4 text-[#0066C4]" />
                       <span className="text-ui font-bold text-[#191918]">
                         v{rn.fromVersion} →{" "}
                         {rn.toVersion ? `v${rn.toVersion}` : isIt ? "In attesa" : "Pending"}
@@ -625,7 +629,7 @@ export default function RobotDetailPage() {
                             ? "Applicata"
                             : "Applied"
                           : isIt
-                            ? "In pausa (confidenza bassa)"
+                            ? "Da verificare"
                             : "Paused (low confidence)"}
                       </span>
                     </div>
@@ -642,10 +646,10 @@ export default function RobotDetailPage() {
                   <div>
                     <div className="flex items-center justify-between text-caption mb-1.5 tabular-nums">
                       <span className="text-[#615D59]">
-                        {isIt ? "Confidenza IA (soglia ≥ 0,80)" : "AI confidence (gate ≥ 0.80)"}
+                        {isIt ? "Affidabilità stimata · soglia 0,80" : "Estimated confidence · threshold 0.80"}
                       </span>
                       <span className="font-mono font-semibold text-[#191918]">
-                        {rn.confidence.toFixed(2)}
+                        {rn.confidence.toLocaleString(isIt ? "it-IT" : "en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </span>
                     </div>
                     <div className="h-2 w-full rounded-full bg-[#F1F0EE] overflow-hidden relative">
