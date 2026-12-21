@@ -460,40 +460,38 @@ export function LandingPage() {
 
         {/* Security & Trust */}
         <PathDivider />
-        <div className="my-8 bg-[#191918]">
-        <section id="sicurezza" className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
-          <h2 className="text-3xl sm:text-4xl font-semibold leading-tight tracking-[-0.02em] text-white">
+        <section id="sicurezza" className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-16">
+          <h2 className="text-3xl sm:text-4xl font-semibold leading-tight tracking-[-0.02em] text-[#191918]">
             {isIt ? "Sicurezza e gestione degli accessi" : "Security and access controls"}
           </h2>
 
-          <div className="mt-8 divide-y divide-[#3A3936] border-y border-[#3A3936]">
+          <div className="mt-8 divide-y divide-[#EAE9E6] border-y border-[#EAE9E6]">
             {t.security.cards.map((card) => (
               <div key={card.title} className="grid gap-2 py-5 md:grid-cols-[1fr_2fr] md:gap-10">
-                <h3 className="text-base font-bold text-white">
+                <h3 className="text-base font-bold text-[#191918]">
                   {card.title}
                 </h3>
-                <p className="text-base leading-[1.6] text-[#C9C6C1]">
+                <p className="text-base leading-[1.6] text-[#615D59]">
                   {card.desc}
                 </p>
               </div>
             ))}
           </div>
 
-          <div className="mt-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-[#C9C6C1]">
+          <div className="mt-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-[#615D59]">
             <span>
-              <strong className="text-white">
+              <strong className="text-[#191918]">
                 {isIt ? "Limiti del servizio · " : "Service limits · "}
               </strong>
               {isIt
                 ? "nessuna integrazione bancaria (PSD2), nessuna gestione fatture SdI, nessuna elusione 2FA."
                 : "no bank integrations (PSD2), no SdI e-invoice duplication, no 2FA bypassing."}
             </span>
-            <span className="shrink-0 font-mono text-caption text-white">
+            <span className="shrink-0 font-mono text-caption text-[#191918]">
               {isIt ? "Hosting in UE" : "EU hosting"}
             </span>
           </div>
         </section>
-        </div>
 
         {/* Pricing */}
         <section id="prezzi" className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-16">
