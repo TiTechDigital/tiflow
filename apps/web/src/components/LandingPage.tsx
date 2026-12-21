@@ -15,6 +15,7 @@ import { copy } from "@/lib/landing-copy";
 import { TiflowLogo } from "./TiflowLogo";
 import { HeroIllustration } from "./HeroIllustration";
 import { HeroSimulator } from "./HeroSimulator";
+import { FactStrip, PathDivider, ProductShowcase } from "./LandingParts";
 import { DemoModal } from "./DemoModal";
 
 export function LandingPage() {
@@ -147,10 +148,18 @@ export function LandingPage() {
 
           {/* Interactive product showcase directly beneath */}
           <div className="mt-10 sm:mt-14">
+            <p className="mb-3 text-sm font-semibold text-[#0061B8]">
+              {isIt
+                ? "Provalo qui: cambia versione del portale e premi «Avvia robot»."
+                : "Try it here: switch the portal version and press “Run robot”."}
+            </p>
             <HeroSimulator locale={locale} />
           </div>
 
         </section>
+
+        <FactStrip isIt={isIt} />
+        <ProductShowcase isIt={isIt} />
 
         <section id="funzionamento" className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-16">
           <div className="rounded-2xl bg-[#F6F5F4] p-7 sm:p-12">
@@ -201,6 +210,8 @@ export function LandingPage() {
             </div>
           </div>
         </section>
+
+        <PathDivider />
 
         {/* Self-Repair Transparency */}
         <section id="riparazione" className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-16">
@@ -257,7 +268,8 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+        <div className="bg-[#EBF5FE]/70">
+        <section className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
           <h2 className="text-3xl sm:text-4xl font-semibold leading-tight tracking-[-0.02em] text-[#191918]">
             {t.compare.title}
           </h2>
@@ -313,6 +325,7 @@ export function LandingPage() {
             </table>
           </div>
         </section>
+        </div>
 
         {/* Built for Two Buyers */}
         <section className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
@@ -446,6 +459,7 @@ export function LandingPage() {
         </section>
 
         {/* Security & Trust */}
+        <PathDivider />
         <div className="my-8 bg-[#191918]">
         <section id="sicurezza" className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
           <h2 className="text-3xl sm:text-4xl font-semibold leading-tight tracking-[-0.02em] text-white">
