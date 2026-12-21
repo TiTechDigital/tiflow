@@ -94,11 +94,12 @@ export default function ActivityPage() {
       </div>
 
       <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5 overflow-x-auto flex-nowrap pb-1 sm:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0">
+        <div className="flex items-center gap-1.5 flex-wrap">
           {chips.map((c) => (
             <button
               key={c.id}
               type="button"
+              aria-pressed={filter === c.id}
               onClick={() => setFilter(c.id)}
               className={`shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 text-[12px] font-semibold transition cursor-pointer ${
                 filter === c.id
@@ -111,10 +112,11 @@ export default function ActivityPage() {
           ))}
         </div>
 
-        <div className="relative w-full sm:w-64">
+        <div className="relative w-full sm:w-56 shrink-0">
           <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#918C86]" />
           <input
-            type="text"
+            type="search"
+            aria-label={isIt ? "Cerca" : "Search"}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={isIt ? "Cerca negli eventi…" : "Search events…"}

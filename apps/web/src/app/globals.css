@@ -37,56 +37,18 @@ body {
     0 8px 30px rgba(25, 25, 24, 0.06);
 }
 
-/* Subtle lively animations for the animated hero SVG */
-@keyframes codexFloat1 {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
+html { scroll-padding-top: 5rem; }
+button:enabled { cursor: pointer; }
+:focus-visible {
+  outline: 2px solid #0061b8;
+  outline-offset: 3px;
 }
-
-@keyframes codexFloat2 {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(5px); }
-}
-
-@keyframes codexTwinkle {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.82); }
-}
-
-@keyframes codexBlink {
-  0%, 44%, 48%, 100% { transform: scaleY(1); }
-  46% { transform: scaleY(0.14); }
-}
-
-.codex-doc-1 {
-  animation: codexFloat1 4.2s ease-in-out infinite;
-}
-
-.codex-doc-2 {
-  animation: codexFloat2 4.8s ease-in-out 0.4s infinite;
-}
-
-.codex-sparkle-1 {
-  transform-origin: 72px 64px;
-  animation: codexTwinkle 3.2s ease-in-out infinite;
-}
-
-.codex-sparkle-2 {
-  transform-origin: 424px 162px;
-  animation: codexTwinkle 3.8s ease-in-out 0.9s infinite;
-}
-
-.codex-face-blink {
-  transform-origin: 144px 157px;
-  animation: codexBlink 4.6s ease-in-out infinite;
-}
-
+h1, h2 { text-wrap: balance; }
 @media (prefers-reduced-motion: reduce) {
-  .codex-doc-1,
-  .codex-doc-2,
-  .codex-sparkle-1,
-  .codex-sparkle-2,
-  .codex-face-blink {
-    animation: none;
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, Lock } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { TiflowLogo } from "@/components/TiflowLogo";
 import { DEMO_ACCOUNTS } from "@/lib/app-seed";
 import { useApp } from "@/lib/app-store";
@@ -12,31 +12,6 @@ export default function LoginPage() {
   const router = useRouter();
   const { state, setLocale, switchAccount } = useApp();
   const isIt = state.locale === "it";
-
-  const [selectedId, setSelectedId] = useState<"pmi" | "studio">(
-    state.activeAccountId
-  );
-  const selected =
-    DEMO_ACCOUNTS.find((a) => a.id === selectedId) ?? DEMO_ACCOUNTS[0];
-
-  const [email, setEmail] = useState(selected.email);
-  const [password, setPassword] = useState("demo-tiflow-2026");
-  const [submitting, setSubmitting] = useState(false);
-
-  const chooseAccount = (id: "pmi" | "studio") => {
-    setSelectedId(id);
-    const acc = DEMO_ACCOUNTS.find((a) => a.id === id);
-    if (acc) setEmail(acc.email);
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitting(true);
-    switchAccount(selectedId);
-    setTimeout(() => {
-      router.push("/dashboard");
-    }, 250);
-  };
 
   return (
     <div className="min-h-screen bg-white text-[#191918] flex flex-col">
@@ -82,113 +57,42 @@ export default function LoginPage() {
       </header>
 
       <main className="flex-1 flex items-center justify-center px-5 py-12">
-        <div className="w-full max-w-md">
-          <div className="text-center">
-            <h1 className="text-[28px] font-bold tracking-[-0.03em] text-[#191918]">
-              {isIt ? "Accedi a Tiflow" : "Sign in to Tiflow"}
-            </h1>
-            <p className="mt-2 text-[14px] text-[#615D59]">
-              {isIt
-                ? "Scegli un account demo realistico con dati GDO pronti all'uso."
-                : "Pick a realistic demo account pre-loaded with GDO supplier data."}
-            </p>
+        <div className="w-full max-w-lg">
+          <h1 className="text-3xl font-bold tracking-tight">
+            {isIt ? "Esplora Tiflow" : "Explore Tiflow"}
+          </h1>
+          <p className="mt-2 text-[15px] text-[#615D59]">
+            {isIt ? "Scegli un ambiente per la demo." : "Choose a demo workspace."}
+          </p>
+          <div className="my-8 divide-y divide-[#EAE9E6] border-y border-[#EAE9E6]">
+            {DEMO_ACCOUNTS.map((account) => (
+              <button
+                type="button"
+                key={account.id}
+                onClick={() => {
+                  if (state.activeAccountId !== account.id) switchAccount(account.id);
+                  router.push("/dashboard");
+                }}
+                className="group flex w-full items-center gap-4 py-6 px-2 text-left transition-colors hover:bg-[#F6F5F4]"
+              >
+                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#EBF5FE] text-sm font-bold text-[#0061B8]">
+                  {account.initials}
+                </span>
+                <span className="flex-1">
+                  <strong className="block">{account.companyName}</strong>
+                  <span className="mt-1 block text-sm text-[#615D59]">
+                    {account.id === "pmi"
+                      ? isIt ? "Azienda alimentare · 5 portali GDO" : "Food producer · 5 retail portals"
+                      : isIt ? "Studio commerciale · 3 clienti" : "Accounting firm · 3 clients"}
+                  </span>
+                </span>
+                <ArrowRight className="size-5 shrink-0 text-[#0061B8] motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
+              </button>
+            ))}
           </div>
-
-          {/* One-click realistic demo account selector */}
-          <div className="mt-6 space-y-2.5">
-            {DEMO_ACCOUNTS.map((acc) => {
-              const active = selectedId === acc.id;
-              return (
-                <button
-                  key={acc.id}
-                  type="button"
-                  onClick={() => chooseAccount(acc.id)}
-                  className={`w-full flex items-start justify-between gap-3 rounded-xl border p-4 text-left transition cursor-pointer ${
-                    active
-                      ? "border-[#0075DE] bg-[#EBF5FE]/40 ring-1 ring-[#0075DE]"
-                      : "border-[#EAE9E6] bg-white hover:bg-[#FAF9F7]"
-                  }`}
-                >
-                  <div className="flex items-start gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#191918] text-[12px] font-bold text-white">
-                      {acc.initials}
-                    </span>
-                    <div>
-                      <p className="text-[14px] font-bold text-[#191918]">
-                        {acc.companyName}
-                      </p>
-                      <p className="text-[12px] text-[#615D59]">
-                        {acc.name} · <span className="font-mono text-[11px]">{acc.email}</span>
-                      </p>
-                      <p className="mt-1 text-[11px] text-[#918C86]">
-                        {isIt ? acc.subtitleIt : acc.subtitleEn}
-                      </p>
-                    </div>
-                  </div>
-                  {active && (
-                    <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0075DE] text-white">
-                      <Check className="h-3 w-3" />
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          <form
-            onSubmit={handleSubmit}
-            className="mt-5 rounded-2xl bg-[#F6F5F4] p-5 space-y-3.5"
-          >
-            <div>
-              <label className="block text-[12px] font-semibold text-[#191918] mb-1">
-                {isIt ? "Email aziendale" : "Work email"}
-              </label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-[6px] border border-[#E5E4E0] bg-white px-3 py-2 text-[13px] text-[#191918] outline-none focus:border-[#0075DE]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[12px] font-semibold text-[#191918] mb-1">
-                Password
-              </label>
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-[6px] border border-[#E5E4E0] bg-white px-3 py-2 text-[13px] text-[#191918] outline-none focus:border-[#0075DE]"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-[6px] bg-[#0075DE] py-2.5 text-[14px] font-semibold text-white hover:bg-[#0061B8] disabled:opacity-60 transition cursor-pointer"
-            >
-              {submitting
-                ? isIt
-                  ? "Accesso in corso…"
-                  : "Signing in…"
-                : isIt
-                  ? `Entra come ${selected.name}`
-                  : `Sign in as ${selected.name}`}
-              <ArrowRight className="h-4 w-4" />
-            </button>
-
-            <div className="flex items-center justify-center gap-1.5 pt-1 text-[11px] text-[#615D59]">
-              <Lock className="h-3 w-3" />
-              <span>
-                {isIt
-                  ? "Account mockup precompilato · dati salvati nel browser"
-                  : "Pre-filled mockup account · state saved in browser"}
-              </span>
-            </div>
-          </form>
+          <p className="text-sm text-[#615D59]">
+            {isIt ? "La demo usa dati di esempio. Cambiando ambiente, ripristini i dati iniziali." : "The demo uses sample data. Switching workspaces resets the sample data."}
+          </p>
         </div>
       </main>
     </div>

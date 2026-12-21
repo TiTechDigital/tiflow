@@ -8,7 +8,7 @@ export const copy = {
       security: "Sicurezza",
       pricing: "Prezzi",
       about: "Chi siamo",
-      login: "Accedi",
+      login: "Demo",
       cta: "Richiedi demo",
     },
     hero: {
@@ -80,20 +80,20 @@ export const copy = {
       steps: [
         {
           num: "01",
-          title: "Esegue i passi salvati, senza IA",
-          desc: "Ogni robot è una sequenza versionata di step Playwright con selettori primari e di riserva. Su un portale invariato gira in pochi secondi.",
+          title: "Accesso programmato",
+          desc: "All’orario scelto, il robot apre il portale e segue la procedura salvata.",
           tag: "Deterministico · 0 token",
         },
         {
           num: "02",
-          title: "Doppio allarme: pagina + output",
-          desc: "Se un pulsante sparisce (page check) o i risultati sono anomali — es. 0 documenti invece dei soliti 14 o colonne mancanti (output check) — Tiflow si ferma subito.",
+          title: "Verifica dei documenti",
+          desc: "Se manca una colonna o il portale restituisce zero documenti invece dei soliti 14, Tiflow interrompe la consegna.",
           tag: "Page check + Output check",
         },
         {
           num: "03",
-          title: "Ripara in sandbox o mette in pausa",
-          desc: "Maschera password e dati personali, propone il nuovo percorso e lo testa in dry-run senza consegnare nulla. Se la confidenza è ≥ 0.8 salva la nuova versione e scrive una nota leggibile. Altrimenti si mette in pausa.",
+          title: "Controllo delle modifiche",
+          desc: "Se il portale è cambiato, Tiflow prova il nuovo percorso in un ambiente separato. Se il test fallisce, ti avvisa.",
           tag: "Confidenza ≥ 0.8 · Mai alla cieca",
         },
       ],
@@ -228,7 +228,7 @@ export const copy = {
     },
     faq: {
       eyebrow: "Domande frequenti",
-      title: "Tutto quello che chiedono le aziende prima del pilota.",
+      title: "Domande frequenti",
       items: [
         {
           q: "Tiflow gestisce conti bancari o fatture elettroniche SdI?",
@@ -261,7 +261,7 @@ export const copy = {
     },
     modal: {
       title: "Prenota una demo di Tiflow",
-      subtitle: "Ti rispondiamo entro 24 ore lavorative dal nostro team di Novara.",
+      subtitle: "Apri la bozza e inviala dalla tua app di posta a info@titechdigital.it.",
       emailLabel: "Email aziendale",
       emailPlaceholder: "nome@azienda.it",
       companyLabel: "Azienda o Studio",
@@ -270,9 +270,7 @@ export const copy = {
       portalsOptions: ["1–2 portali", "3–5 portali", "6–15 portali", "Oltre 15 (Studio / Gruppo)"],
       noteLabel: "Note (opzionale)",
       notePlaceholder: "Es. Note di credito Esselunga, Coop...",
-      submit: "Invia richiesta demo",
-      successTitle: "Richiesta ricevuta!",
-      successBody: "Grazie per l'interesse in Tiflow. Il team TiTech Digital ti contatterà all'indirizzo indicato per fissare la demo v1 → v2.",
+      submit: "Apri bozza email",
       close: "Chiudi",
     },
     footer: {
@@ -295,7 +293,7 @@ export const copy = {
       security: "Security",
       pricing: "Pricing",
       about: "About",
-      login: "Sign in",
+      login: "Demo",
       cta: "Book demo",
     },
     hero: {
@@ -326,25 +324,25 @@ export const copy = {
       stepsTitle: "Robot steps",
       portalBannerTitle: "What changed in v2:",
       portalChanges: [
-        "Menu renamed: “Note di credito” → “Documenti contabili”",
+        "Menu renamed: “Credit notes” → “Accounting documents”",
         "Download button moved inside row menu (⋮)",
         "Table column renamed + cookie banner added",
       ],
       v1Steps: [
         { label: "Open authenticated session", detail: "Valid AES-256 encrypted cookies" },
-        { label: "Click “Note di credito”", detail: "nav a[href='/note-credito']" },
+        { label: "Click “Credit notes”", detail: "nav a[href='/note-credito']" },
         { label: "Download PDFs & CSV", detail: "14 documents · 4 columns verified" },
         { label: "Deliver destination", detail: "Shared folder + accounting webhook" },
       ],
       v2Steps: [
         { label: "Open authenticated session", detail: "Cookie banner detected & handled" },
-        { label: "Page check alarm · “Note di credito” missing", detail: "Personal data masked → AI analysis" },
+        { label: "Page check alarm · “Credit notes” missing", detail: "Personal data masked → AI analysis" },
         { label: "Sandbox dry-run passed", detail: "nav a[data-nav='doc-contabili'] · confidence 0.94" },
         { label: "Save v2, collect & deliver", detail: "14 documents verified · Note logged" },
       ],
       repairNoteTitle: "Repair note · v1 → v2",
       repairNoteBody:
-        "The portal renamed “Note di credito” to “Documenti contabili” and moved download into the row menu. New path found, verified on 3 documents in sandbox (0.94 confidence), and applied automatically.",
+        "The portal renamed “Credit notes” to “Accounting documents” and moved download into the row menu. New path found, verified on 3 documents in sandbox (0.94 confidence), and applied automatically.",
       v1NoteBody:
         "Deterministic run completed with zero AI calls. Both page checks and output checks (14 expected documents) passed.",
     },
@@ -367,20 +365,20 @@ export const copy = {
       steps: [
         {
           num: "01",
-          title: "Runs saved steps, no AI",
-          desc: "Every robot is a versioned sequence of Playwright steps with primary and fallback selectors. On an unchanged portal, it finishes in seconds.",
+          title: "Scheduled access",
+          desc: "At the scheduled time, the robot opens the portal and follows your saved steps.",
           tag: "Deterministic · 0 tokens",
         },
         {
           num: "02",
-          title: "Dual alarm: page + output",
-          desc: "If a button disappears (page check) or results look abnormal — e.g. 0 docs instead of ~14 or missing columns (output check) — Tiflow catches it immediately.",
+          title: "Document checks",
+          desc: "If a column is missing or the portal returns no documents instead of the usual 14, Tiflow holds delivery.",
           tag: "Page check + Output check",
         },
         {
           num: "03",
-          title: "Sandbox repair or safe pause",
-          desc: "Masks passwords and PII, proposes a new selector, and tests it in a dry run before delivering anything. If confidence ≥ 0.8, it saves a new version and logs a note. Otherwise it pauses.",
+          title: "Testing changes",
+          desc: "When a portal changes, Tiflow tests the new path in isolation. If the test fails, you get a notification.",
           tag: "Confidence ≥ 0.8 · Never guesses",
         },
       ],
@@ -401,9 +399,9 @@ export const copy = {
       ],
       noteLabel: "Saved repair note",
       noteText:
-        "“The portal renamed ‘Note di credito’ to ‘Documenti contabili’. New path found and verified on 3 documents.”",
+        "“The portal renamed ‘Credit notes’ to ‘Accounting documents’. New path found and verified on 3 documents.”",
       noteEn:
-        "IT: “Il portale ha rinominato «Note di credito» in «Documenti contabili». Nuovo percorso trovato e verificato su 3 documenti.”",
+        "IT: “Il portale ha rinominato «Credit notes» in «Accounting documents». Nuovo percorso trovato e verificato su 3 documenti.”",
     },
     security: {
       eyebrow: "Security & EU compliance",
@@ -515,7 +513,7 @@ export const copy = {
     },
     faq: {
       eyebrow: "FAQ",
-      title: "What teams ask before starting a pilot.",
+      title: "Frequently asked questions",
       items: [
         {
           q: "Does Tiflow connect to bank accounts or SdI e-invoices?",
@@ -548,7 +546,7 @@ export const copy = {
     },
     modal: {
       title: "Book a Tiflow demo",
-      subtitle: "Our Novara team replies within one business day.",
+      subtitle: "Review and send the draft to info@titechdigital.it in your email app.",
       emailLabel: "Work email",
       emailPlaceholder: "name@company.com",
       companyLabel: "Company or Firm",
@@ -557,9 +555,7 @@ export const copy = {
       portalsOptions: ["1–2 portals", "3–5 portals", "6–15 portals", "15+ (Firm / Group)"],
       noteLabel: "Notes (optional)",
       notePlaceholder: "e.g. Credit notes from retail portals...",
-      submit: "Send demo request",
-      successTitle: "Request received!",
-      successBody: "Thanks for your interest in Tiflow. The TiTech Digital team will reach out to schedule your live v1 → v2 demo.",
+      submit: "Open email draft",
       close: "Close",
     },
     footer: {

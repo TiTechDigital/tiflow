@@ -9,43 +9,13 @@ import React from "react";
  */
 export function HeroIllustration() {
   return (
-    <div className="w-full max-w-[460px] select-none" aria-hidden="true">
+    <div className="w-full max-w-[240px] lg:max-w-[410px] select-none" aria-hidden="true">
       <svg
         viewBox="0 0 480 340"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         className="w-full h-auto overflow-visible"
       >
-        {/* Playful ink sparkles & speed lines */}
-        <g className="codex-sparkle-1">
-          <path
-            d="M72 48L75.5 60.5L88 64L75.5 67.5L72 80L68.5 67.5L56 64L68.5 60.5L72 48Z"
-            fill="#111827"
-          />
-        </g>
-        <g className="codex-sparkle-2">
-          <path
-            d="M424 148L427 159L438 162L427 165L424 176L421 165L410 162L421 159L424 148Z"
-            fill="#111827"
-          />
-        </g>
-        {/* Left & right comic motion ticks */}
-        <path
-          d="M28 118L44 128M22 150H40M28 182L44 172"
-          stroke="#111827"
-          strokeWidth="3.5"
-          strokeLinecap="round"
-        />
-        <path
-          d="M446 196L432 204M450 220H436"
-          stroke="#111827"
-          strokeWidth="3.2"
-          strokeLinecap="round"
-        />
-
-        {/* Soft circular halo behind arcs */}
-        <circle cx="290" cy="145" r="78" fill="#EEF2FF" opacity="0.7" />
-
         {/* Dashed flight arcs from monitor to folder */}
         <path
           d="M214 118C246 72 308 62 338 96"
@@ -109,7 +79,7 @@ export function HeroIllustration() {
           />
 
           {/* Smiling retro face on screen */}
-          <g className="codex-face-blink">
+          <g>
             <rect x="114" y="148" width="9" height="18" rx="4.5" fill="#111827" />
             <rect x="164" y="148" width="9" height="18" rx="4.5" fill="#111827" />
           </g>
@@ -137,8 +107,8 @@ export function HeroIllustration() {
 
         {/* === FLYING PDF CREDIT NOTES === */}
         {/* Document 1 (top left flying) */}
-        <g className="codex-doc-1">
-          <g transform="translate(244 48) rotate(-14)">
+        <g>
+          <g transform="translate(271 52) rotate(-14)">
             <rect
               x="4"
               y="4"
@@ -159,36 +129,6 @@ export function HeroIllustration() {
             />
             <path
               d="M10 16H38M10 26H34M10 36H30M10 46H26"
-              stroke="#111827"
-              strokeWidth="2.8"
-              strokeLinecap="round"
-            />
-          </g>
-        </g>
-
-        {/* Document 2 (top right flying) */}
-        <g className="codex-doc-2">
-          <g transform="translate(344 62) rotate(12)">
-            <rect
-              x="4"
-              y="4"
-              width="50"
-              height="62"
-              rx="5"
-              fill="#111827"
-            />
-            <rect
-              x="0"
-              y="0"
-              width="50"
-              height="62"
-              rx="5"
-              fill="#FFFFFF"
-              stroke="#111827"
-              strokeWidth="3"
-            />
-            <path
-              d="M11 16H39M11 26H36M11 36H32M11 46H28"
               stroke="#111827"
               strokeWidth="2.8"
               strokeLinecap="round"
@@ -217,7 +157,7 @@ export function HeroIllustration() {
         </g>
 
         {/* === BRIGHT COBALT BLUE CHECKMARK FOLDER === */}
-        <g className="codex-folder">
+        <g>
           {/* Offset thick shadow */}
           <path
             d="M278 192H334L348 208H422C428.6 208 434 213.4 434 220V288C434 294.6 428.6 300 422 300H278C271.4 300 266 294.6 266 288V204C266 197.4 271.4 192 278 192Z"

@@ -75,7 +75,7 @@ export default function ConnectionsPage() {
         </button>
       </div>
 
-      <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="mt-7 grid grid-cols-1 gap-4 xl:grid-cols-2">
         {state.connections.map((conn) => {
           const linkedCount = state.robots.filter(
             (r) => r.portalConnectionId === conn.id
@@ -102,8 +102,8 @@ export default function ConnectionsPage() {
                   />
                 </div>
 
-                <div className="mt-4 space-y-2 rounded-lg bg-[#F6F5F4] p-3.5 text-[12px]">
-                  <div className="flex items-center justify-between gap-2">
+                <div className="mt-4 space-y-3 border-y border-[#EAE9E6] py-4 text-[12px]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-[#615D59]">
                       <Lock className="h-3.5 w-3.5" />
                       {isIt ? "Stato sessione (AES-256)" : "Session state (AES-256)"}
@@ -112,7 +112,7 @@ export default function ConnectionsPage() {
                       {conn.sessionMasked}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-[#615D59]">
                       <KeyRound className="h-3.5 w-3.5" />
                       {isIt ? "Credenziali salvate" : "Stored credentials"}
@@ -130,7 +130,7 @@ export default function ConnectionsPage() {
                 </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-[#F1F0EE] pt-4">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3">
                 <label className="inline-flex items-center gap-2 text-[12px] font-semibold text-[#191918] cursor-pointer">
                   <input
                     type="checkbox"

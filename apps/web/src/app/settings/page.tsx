@@ -7,6 +7,11 @@ import { useApp } from "@/lib/app-store";
 import { DeliveryType, WorkspaceUser } from "@/lib/app-types";
 
 export default function SettingsPage() {
+  const { state } = useApp();
+  return <SettingsForm key={JSON.stringify(state.settings)} />;
+}
+
+function SettingsForm() {
   const { state, updateSettings, addUser, removeUser, resetDemoData, testDelivery } = useApp();
   const isIt = state.locale === "it";
 
@@ -251,11 +256,11 @@ export default function SettingsPage() {
       </div>
 
       {/* Reset local preview data */}
-      <div className="mt-6 flex items-center justify-between rounded-xl bg-[#F6F5F4] px-5 py-4 text-[13px]">
+      <div className="mt-6 flex flex-wrap gap-3 items-center justify-between rounded-xl bg-[#F6F5F4] px-5 py-4 text-[13px]">
         <span className="text-[#615D59]">
           {isIt
-            ? "Le modifiche del frontend vengono salvate nel browser (localStorage)."
-            : "Frontend changes are saved locally in your browser (localStorage)."}
+            ? "Le modifiche vengono salvate in questo browser."
+            : "Changes are saved in this browser."}
         </span>
         <button
           type="button"

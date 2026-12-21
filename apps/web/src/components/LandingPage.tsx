@@ -6,6 +6,7 @@ import {
   ArrowUpRight,
   Building2,
   Check,
+  FileText,
   FolderSync,
   Mail,
   Minus,
@@ -14,14 +15,15 @@ import {
   Users,
   Webhook,
 } from "lucide-react";
-import { copy, Locale } from "@/lib/landing-copy";
+import { useApp } from "@/lib/app-store";
+import { copy } from "@/lib/landing-copy";
 import { TiflowLogo } from "./TiflowLogo";
 import { HeroIllustration } from "./HeroIllustration";
 import { HeroSimulator } from "./HeroSimulator";
 import { DemoModal } from "./DemoModal";
 
 export function LandingPage() {
-  const [locale, setLocale] = useState<Locale>("it");
+  const { state: { locale }, setLocale } = useApp();
   const [billing, setBilling] = useState<"monthly" | "annual">("annual");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [demoOpen, setDemoOpen] = useState(false);
@@ -42,7 +44,7 @@ export function LandingPage() {
               </span>
             </a>
 
-            <nav className="hidden md:flex items-center gap-6 text-[14px] font-medium text-[#615D59]">
+            <nav className="hidden lg:flex items-center gap-6 text-[14px] font-medium text-[#615D59]">
               <a href="#funzionamento" className="hover:text-[#191918] transition-colors">
                 {t.nav.how}
               </a>
@@ -101,7 +103,7 @@ export function LandingPage() {
             <button
               type="button"
               onClick={() => setDemoOpen(true)}
-              className="rounded-[6px] bg-[#0075DE] px-3.5 py-2 text-[13px] font-semibold text-white transition hover:bg-[#0061B8] cursor-pointer"
+              className="hidden sm:block rounded-[6px] bg-[#0075DE] px-3.5 py-2 text-[13px] font-semibold text-white transition hover:bg-[#0061B8] cursor-pointer"
             >
               {t.nav.cta}
             </button>
@@ -121,8 +123,8 @@ export function LandingPage() {
               </h1>
               <p className="mt-5 max-w-xl text-[17px] sm:text-[19px] leading-[1.55] font-medium text-[#615D59]">
                 {isIt
-                  ? "Tiflow scarica note di credito, premi e report dai portali GDO senza API. Se un sito cambia layout, si ripara da solo e testa tutto prima di consegnare."
-                  : "Tiflow collects credit notes, rebates, and reports from API-free retail portals. When a site changes layout, it repairs itself and tests before delivering."}
+                  ? "Tiflow scarica note di credito, premi e report dai portali GDO senza API. Se cambia il portale, Tiflow aggiorna la procedura e la verifica prima di consegnare i documenti."
+                  : "Tiflow collects credit notes, rebates, and reports from API-free retail portals. When a portal changes, Tiflow updates and tests the workflow before delivering your files."}
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -134,7 +136,7 @@ export function LandingPage() {
                   {t.hero.primaryCta}
                 </button>
                 <a
-                  href="#simulazione"
+                  href="/login"
                   className="inline-flex items-center gap-2 rounded-[6px] bg-[#EBF5FE] px-5 py-2.5 text-[15px] font-semibold text-[#0075DE] transition hover:bg-[#DCEBFA]"
                 >
                   {isIt ? "Prova la demo" : "Try the demo"}
@@ -190,29 +192,35 @@ export function LandingPage() {
                 </div>
               </div>
 
-              <div className="lg:col-span-6 flex justify-center">
-                <img
-                  src="/illustrations/docs-flow.jpg"
-                  alt={
-                    isIt
-                      ? "Braccio meccanico che consegna note di credito in una vaschetta"
-                      : "Minimal mechanical arm delivering accounting folders into a tray"
-                  }
-                  className="w-full max-w-[380px] h-auto mix-blend-multiply select-none"
-                />
-              </div>
+              <figure className="lg:col-span-6 bg-white rounded-lg border border-[#EAE9E6] overflow-hidden">
+                <figcaption className="flex justify-between gap-2 bg-[#EBF5FE] p-5 text-sm font-semibold text-[#0059A9]">
+                  <span>{isIt ? "Consegna di esempio" : "Sample delivery"}</span>
+                  <time>07:02</time>
+                </figcaption>
+                <ul className="divide-y divide-[#EAE9E6] px-5">
+                  {["NC-2025-0418.pdf", "NC-2025-0419.pdf", "NC-2025-0420.pdf"].map(file => (
+                    <li key={file} className="flex items-center gap-3 py-4 font-mono text-sm">
+                      <FileText className="size-5 text-[#615D59]" />{file}
+                      <Check className="ml-auto size-4 text-emerald-700" />
+                    </li>
+                  ))}
+                </ul>
+                <p className="border-t border-[#EAE9E6] p-5 text-sm text-[#615D59]">
+                  {isIt ? "Amministrazione / Note di credito / Dicembre" : "Accounting / Credit notes / December"}
+                </p>
+              </figure>
             </div>
           </div>
         </section>
 
         {/* Self-Repair Transparency */}
-        <section id="riparazione" className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
+        <section id="riparazione" className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-16">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-5">
               <h2 className="text-[32px] sm:text-[40px] font-bold leading-[1.08] tracking-[-0.03em] text-[#191918]">
                 {isIt
-                  ? "Quando si ripara, ti lascia una nota chiara."
-                  : "Every time it repairs, it leaves a clear note."}
+                  ? "Cronologia delle riparazioni"
+                  : "Repair history"}
               </h2>
               <p className="mt-4 text-[16px] leading-[1.6] text-[#615D59]">
                 {isIt
@@ -232,7 +240,7 @@ export function LandingPage() {
             </div>
 
             <div className="lg:col-span-7">
-              <div className="rounded-xl bg-[#F6F5F4] p-6 sm:p-8 notion-frame">
+              <div className="rounded-lg bg-[#F6F5F4] p-5 sm:p-8 notion-frame">
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#E5E4E0]">
                   <span className="text-[14px] font-bold text-[#191918]">
                     SuperMercati Demo · v1 → v2
@@ -267,7 +275,22 @@ export function LandingPage() {
             {t.compare.title}
           </h2>
 
-          <div className="mt-7 overflow-x-auto rounded-2xl bg-[#F6F5F4] p-2">
+          <div className="mt-6 divide-y divide-[#EAE9E6] lg:hidden">
+            {t.compare.rows.map(([label, ...values]) => (
+              <div key={label} className="py-4">
+                <h3 className="mb-3 font-semibold">{label}</h3>
+                <dl className="space-y-2 text-sm">
+                  {values.map((value, i) => (
+                    <div key={t.compare.headers[i + 1]} className={`grid grid-cols-[2fr_3fr] gap-3 ${i === 2 ? "font-semibold text-[#0061B8]" : "text-[#615D59]"}`}>
+                      <dt>{t.compare.headers[i + 1]}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            ))}
+          </div>
+          <div className="mt-7 hidden lg:block rounded-lg border border-[#EAE9E6]">
             <table className="w-full min-w-[640px] border-collapse overflow-hidden rounded-xl bg-white text-left text-sm">
               <thead>
                 <tr className="border-b border-[#EAE9E6] text-xs font-semibold text-[#615D59]">
@@ -306,8 +329,8 @@ export function LandingPage() {
 
         {/* Built for Two Buyers */}
         <section className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            <div className="rounded-2xl bg-[#F6F5F4] p-7 sm:p-8 flex flex-col justify-between">
+          <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
+            <div className="border-t-2 border-[#191918] pt-6 flex flex-col justify-between">
               <div>
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[#191918] shadow-xs">
                   <Building2 className="h-4 w-4" />
@@ -342,7 +365,7 @@ export function LandingPage() {
               </div>
             </div>
 
-            <div className="rounded-2xl bg-[#F6F5F4] p-7 sm:p-8 flex flex-col justify-between">
+            <div className="border-t-2 border-[#191918] pt-6 flex flex-col justify-between">
               <div>
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[#191918] shadow-xs">
                   <Users className="h-4 w-4" />
@@ -382,10 +405,10 @@ export function LandingPage() {
         {/* Delivery Destinations */}
         <section className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
           <h2 className="text-[28px] sm:text-[34px] font-bold leading-[1.12] tracking-[-0.03em] text-[#191918]">
-            {isIt ? "Consegna dove lavori già." : "Deliver where you already work."}
+            {isIt ? "Destinazioni di consegna" : "Delivery options"}
           </h2>
 
-          <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-7 grid gap-x-10 md:grid-cols-2">
             {(isIt
               ? [
                   { icon: FolderSync, title: "Cartella / S3", desc: "PDF, CSV ed Excel archiviati per insegna e data su storage S3 in UE." },
@@ -404,12 +427,12 @@ export function LandingPage() {
               return (
                 <div
                   key={d.title}
-                  className="rounded-xl border border-[#EAE9E6] bg-white p-5"
+                  className="grid grid-cols-[auto_1fr] gap-x-4 border-t border-[#EAE9E6] py-5"
                 >
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F6F5F4] text-[#0075DE]">
+                  <div className="row-span-2 pt-1 text-[#0061B8]">
                     <Icon className="h-4 w-4" />
                   </div>
-                  <h3 className="mt-3.5 text-[15px] font-bold text-[#191918]">
+                  <h3 className="text-[16px] font-bold text-[#191918]">
                     {d.title}
                   </h3>
                   <p className="mt-1.5 text-[13px] leading-[1.55] text-[#615D59]">
@@ -424,23 +447,23 @@ export function LandingPage() {
         {/* Security & Trust */}
         <section id="sicurezza" className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-16">
           <h2 className="text-[32px] sm:text-[38px] font-bold leading-[1.1] tracking-[-0.03em] text-[#191918]">
-            {isIt ? "Pensato per i dati aziendali veri." : "Built for real business data."}
+            {isIt ? "Sicurezza e gestione degli accessi" : "Security and access controls"}
           </h2>
 
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="mt-8 divide-y divide-[#EAE9E6] border-y border-[#EAE9E6]">
             {t.security.cards.map((card) => (
-              <div key={card.title} className="rounded-xl bg-[#F6F5F4] p-6">
+              <div key={card.title} className="grid gap-2 py-5 md:grid-cols-[1fr_2fr] md:gap-10">
                 <h3 className="text-[16px] font-bold text-[#191918]">
                   {card.title}
                 </h3>
-                <p className="mt-2 text-[14px] leading-[1.6] text-[#615D59]">
+                <p className="text-[15px] leading-[1.6] text-[#615D59]">
                   {card.desc}
                 </p>
               </div>
             ))}
           </div>
 
-          <div className="mt-4 rounded-xl border border-[#EAE9E6] bg-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[13px] text-[#615D59]">
+          <div className="mt-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[13px] text-[#615D59]">
             <span>
               <strong className="text-[#191918]">
                 {isIt ? "Cosa Tiflow NON fa: " : "What Tiflow does NOT do: "}
@@ -456,7 +479,7 @@ export function LandingPage() {
         </section>
 
         {/* Pricing */}
-        <section id="prezzi" className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
+        <section id="prezzi" className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-16">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
             <div>
               <h2 className="text-[32px] sm:text-[40px] font-bold leading-[1.08] tracking-[-0.03em] text-[#191918]">
@@ -585,7 +608,7 @@ export function LandingPage() {
         </section>
 
         {/* FAQ */}
-        <section className="mx-auto max-w-3xl px-5 py-16 sm:px-8 sm:py-24">
+        <section className="mx-auto max-w-3xl px-5 py-16 sm:px-8 sm:py-16">
           <h2 className="text-[28px] sm:text-[34px] font-bold tracking-[-0.03em] text-[#191918]">
             {t.faq.title}
           </h2>
@@ -597,6 +620,7 @@ export function LandingPage() {
                 <div key={item.q}>
                   <button
                     type="button"
+                    aria-expanded={isOpen}
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
                     className="flex w-full items-center justify-between gap-4 py-5 text-left cursor-pointer"
                   >
@@ -622,24 +646,24 @@ export function LandingPage() {
 
         {/* Final Notion CTA */}
         <section className="mx-auto max-w-6xl px-5 pb-20 sm:px-8">
-          <div className="rounded-2xl bg-[#191918] px-6 py-14 sm:px-12 sm:py-16 text-center text-white">
+          <div className="border-t border-[#EAE9E6] pt-14 text-center">
             <h2 className="mx-auto max-w-2xl text-[30px] sm:text-[40px] font-bold leading-[1.08] tracking-[-0.03em]">
               {isIt ? "Provalo su due portali reali." : "Try it on two real portals."}
             </h2>
-            <p className="mx-auto mt-4 max-w-xl text-[16px] leading-[1.6] text-white/70">
+            <p className="mx-auto mt-4 max-w-xl text-[16px] leading-[1.6] text-[#615D59]">
               {t.finalCta.subtitle}
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
                 onClick={() => setDemoOpen(true)}
-                className="rounded-[6px] bg-white px-5 py-2.5 text-[14px] font-semibold text-[#191918] hover:bg-[#F6F5F4] transition cursor-pointer"
+                className="rounded-[6px] bg-[#0075DE] px-5 py-2.5 text-[14px] font-semibold text-white hover:bg-[#0061B8] transition cursor-pointer"
               >
                 {t.finalCta.primary}
               </button>
               <a
                 href="mailto:info@titechdigital.it"
-                className="rounded-[6px] border border-white/25 px-5 py-2.5 text-[14px] font-semibold text-white hover:bg-white/10 transition"
+                className="rounded-[6px] px-5 py-2.5 text-[14px] font-semibold text-[#0061B8] hover:underline transition"
               >
                 info@titechdigital.it
               </a>
@@ -698,11 +722,7 @@ export function LandingPage() {
         </div>
       </footer>
 
-      <DemoModal
-        open={demoOpen}
-        onClose={() => setDemoOpen(false)}
-        locale={locale}
-      />
+      {demoOpen && <DemoModal onClose={() => setDemoOpen(false)} locale={locale} />}
     </div>
   );
 }
