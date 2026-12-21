@@ -4,14 +4,75 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import {
   ActivityEvent,
   AppState,
+  ClientRecord,
   DeliveryType,
   Locale,
+  NotifyRules,
   PortalConnection,
   Robot,
   RobotStep,
+  UserProfile,
+  WebhookLog,
   WorkspaceUser,
 } from "./app-types";
-import { INITIAL_APP_STATE, STUDIO_APP_STATE } from "./app-seed";
+import { DEMO_ACCOUNTS, INITIAL_APP_STATE, STUDIO_APP_STATE } from "./app-seed";
+
+export const DEFAULT_NOTIFY_RULES: NotifyRules = {
+  pause: true,
+  repair: true,
+  twofa: true,
+  mandate: true,
+};
+
+export const DEFAULT_WEBHOOK_LOGS: WebhookLog[] = [
+  {
+    id: "wh-101",
+    status: 200,
+    time: "21 dic · 07:01",
+    robot: "Note di credito Esselunga",
+    payload: JSON.stringify(
+      { event: "run.completed", robot: "esselunga-nc", docs: 14, version: 2 },
+      null,
+      2
+    ),
+  },
+  {
+    id: "wh-100",
+    status: 504,
+    time: "20 dic · 07:00",
+    robot: "Premi fine anno Coop",
+    payload: JSON.stringify(
+      { event: "run.completed", robot: "coop-premi", docs: 6, error: "Gateway timeout" },
+      null,
+      2
+    ),
+  },
+];
+
+export const DEFAULT_STUDIO_CLIENTS: ClientRecord[] = [
+  {
+    id: "cli-1",
+    name: "Caseificio Piemonte Srl",
+    vat: "IT02148930031",
+    contactEmail: "amm@caseificiopiemonte.it",
+    city: "Novara (NO)",
+    notes: "Invio riepiloghi mensili ogni 1° lavorativo.",
+  },
+  {
+    id: "cli-2",
+    name: "Salumificio Valsesia SpA",
+    vat: "IT01843210029",
+    contactEmail: "contabilita@salumificiovalsesia.it",
+    city: "Borgosesia (VC)",
+  },
+  {
+    id: "cli-3",
+    name: "Riso del Ticino Srl",
+    vat: "IT02499120038",
+    contactEmail: "ufficio.fatture@risodelticino.it",
+    city: "Trecate (NO)",
+  },
+];
 
 const STORAGE_KEY = "tiflow-app-state-v1";
 
@@ -25,6 +86,7 @@ interface AppContextValue {
   state: AppState;
   toasts: Toast[];
   dismissToast: (id: string) => void;
+  notify: (message: string, tone?: Toast["tone"]) => void;
   setLocale: (locale: Locale) => void;
   toggleRobotEnabled: (robotId: string) => void;
   runRobotNow: (robotId: string) => void;
@@ -60,6 +122,13 @@ interface AppContextValue {
     deliveryEmail?: string;
     deliveryWebhookUrl?: string;
   }) => void;
+  updateNotifyRules: (patch: Partial<NotifyRules>) => void;
+  retryWebhookLog: (logId: string) => void;
+  markDocResent: (docId: string, fileName: string) => void;
+  addClient: (client: Omit<ClientRecord, "id">) => void;
+  updateClient: (clientId: string, patch: Partial<Omit<ClientRecord, "id">>) => void;
+  removeClient: (clientId: string) => void;
+  updateUserProfile: (patch: Partial<UserProfile>) => void;
   addUser: (user: Omit<WorkspaceUser, "id">) => void;
   removeUser: (userId: string) => void;
   switchAccount: (accountId: "pmi" | "studio") => void;
@@ -956,12 +1025,149 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     pushToast(state.locale === "it" ? "Dati demo ripristinati" : "Demo data reset", "info");
   }, [pushToast, state.activeAccountId, state.locale]);
 
+  const updateNotifyRules = useCallback(
+    (patch: Partial<NotifyRules>) => {
+      setState((prev) => ({
+        ...prev,
+        notifyRules: { ...(prev.notifyRules ?? DEFAULT_NOTIFY_RULES), ...patch },
+      }));
+      pushToast(
+        state.locale === "it" ? "Preferenza notifica aggiornata" : "Notification rule updated",
+        "success"
+      );
+    },
+    [pushToast, state.locale]
+  );
+
+  const retryWebhookLog = useCallback(
+    (logId: string) => {
+      setState((prev) => {
+        const logs = prev.webhookLogs ?? DEFAULT_WEBHOOK_LOGS;
+        return {
+          ...prev,
+          webhookLogs: logs.map((l) =>
+            l.id === logId
+              ? {
+                  ...l,
+                  status: 200,
+                  time: new Date().toLocaleTimeString(prev.locale === "it" ? "it-IT" : "en-GB", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  }),
+                }
+              : l
+          ),
+        };
+      });
+      pushToast(
+        state.locale === "it" ? "Webhook reinviato (HTTP 200)" : "Webhook retried (HTTP 200)",
+        "success"
+      );
+    },
+    [pushToast, state.locale]
+  );
+
+  const markDocResent = useCallback(
+    (docId: string, fileName: string) => {
+      setState((prev) => {
+        const existing = prev.resentDocIds ?? [];
+        return {
+          ...prev,
+          resentDocIds: existing.includes(docId) ? existing : [...existing, docId],
+        };
+      });
+      pushToast(
+        state.locale === "it"
+          ? `Documento reinviato: ${fileName}`
+          : `Document resent: ${fileName}`,
+        "success"
+      );
+    },
+    [pushToast, state.locale]
+  );
+
+  const addClient = useCallback(
+    (client: Omit<ClientRecord, "id">) => {
+      const nextClient: ClientRecord = { ...client, id: makeId("cli") };
+      setState((prev) => {
+        const base =
+          prev.clients ??
+          (prev.activeAccountId === "studio" ? DEFAULT_STUDIO_CLIENTS : []);
+        return { ...prev, clients: [nextClient, ...base] };
+      });
+      pushToast(
+        state.locale === "it"
+          ? `Cliente «${client.name}» aggiunto`
+          : `Client “${client.name}” added`,
+        "success"
+      );
+    },
+    [pushToast, state.locale]
+  );
+
+  const updateClient = useCallback(
+    (clientId: string, patch: Partial<Omit<ClientRecord, "id">>) => {
+      setState((prev) => {
+        const base =
+          prev.clients ??
+          (prev.activeAccountId === "studio" ? DEFAULT_STUDIO_CLIENTS : []);
+        return {
+          ...prev,
+          clients: base.map((c) => (c.id === clientId ? { ...c, ...patch } : c)),
+        };
+      });
+      pushToast(
+        state.locale === "it" ? "Anagrafica cliente aggiornata" : "Client record updated",
+        "success"
+      );
+    },
+    [pushToast, state.locale]
+  );
+
+  const removeClient = useCallback(
+    (clientId: string) => {
+      setState((prev) => {
+        const base =
+          prev.clients ??
+          (prev.activeAccountId === "studio" ? DEFAULT_STUDIO_CLIENTS : []);
+        return { ...prev, clients: base.filter((c) => c.id !== clientId) };
+      });
+      pushToast(
+        state.locale === "it" ? "Cliente rimosso" : "Client removed",
+        "info"
+      );
+    },
+    [pushToast, state.locale]
+  );
+
+  const updateUserProfile = useCallback(
+    (patch: Partial<UserProfile>) => {
+      setState((prev) => {
+        const acct =
+          DEMO_ACCOUNTS.find((a) => a.id === prev.activeAccountId) ?? DEMO_ACCOUNTS[0];
+        const current: UserProfile = prev.userProfile ?? {
+          name: acct.name,
+          email: acct.email,
+          phone: "+39 340 0000000",
+          timezone: "Europe/Rome",
+        };
+        return { ...prev, userProfile: { ...current, ...patch } };
+      });
+      pushToast(
+        state.locale === "it" ? "Profilo salvato" : "Profile saved",
+        "success"
+      );
+    },
+    [pushToast, state.locale]
+  );
+
   return (
     <AppContext.Provider
       value={{
         state,
         toasts,
         dismissToast,
+        notify: pushToast,
         setLocale,
         toggleRobotEnabled,
         runRobotNow,
@@ -977,6 +1183,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         reconnectConnection,
         addConnection,
         updateSettings,
+        updateNotifyRules,
+        retryWebhookLog,
+        markDocResent,
+        addClient,
+        updateClient,
+        removeClient,
+        updateUserProfile,
         addUser,
         removeUser,
         switchAccount,

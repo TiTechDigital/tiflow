@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { Check, FolderSync, Mail, Plus, RotateCcw, Send, Trash2, Webhook, X } from "lucide-react";
 import { AppShell } from "@/components/app/AppShell";
 import { Dialog } from "@/components/app/Dialog";
-import { useApp } from "@/lib/app-store";
+import { DEFAULT_NOTIFY_RULES, DEFAULT_WEBHOOK_LOGS, useApp } from "@/lib/app-store";
 import { DeliveryType, WorkspaceUser } from "@/lib/app-types";
 
 export default function SettingsPage() {
@@ -13,7 +13,16 @@ export default function SettingsPage() {
 }
 
 function SettingsForm() {
-  const { state, updateSettings, addUser, removeUser, resetDemoData, testDelivery } = useApp();
+  const {
+    state,
+    updateSettings,
+    updateNotifyRules,
+    retryWebhookLog,
+    addUser,
+    removeUser,
+    resetDemoData,
+    testDelivery,
+  } = useApp();
   const isIt = state.locale === "it";
 
   const [companyName, setCompanyName] = useState(state.settings.companyName);
@@ -34,12 +43,8 @@ function SettingsForm() {
   const [inviteName, setInviteName] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<WorkspaceUser["role"]>("operator");
-  const [notifyRules, setNotifyRules] = useState({
-    pause: true,
-    repair: true,
-    twofa: true,
-    mandate: true,
-  });
+  const notifyRules = state.notifyRules ?? DEFAULT_NOTIFY_RULES;
+  const webhookLogs = state.webhookLogs ?? DEFAULT_WEBHOOK_LOGS;
   const [webhookLogModal, setWebhookLogModal] = useState<{
     id: string;
     status: number;
@@ -47,22 +52,6 @@ function SettingsForm() {
     robot: string;
     payload: string;
   } | null>(null);
-  const [webhookLogs, setWebhookLogs] = useState([
-    {
-      id: "wh-101",
-      status: 200,
-      time: "21 dic · 07:01",
-      robot: "Note di credito Esselunga",
-      payload: JSON.stringify({ event: "run.completed", robot: "esselunga-nc", docs: 14, version: 2 }, null, 2),
-    },
-    {
-      id: "wh-100",
-      status: 504,
-      time: "20 dic · 07:00",
-      robot: "Addebiti & penali Conad",
-      payload: JSON.stringify({ event: "run.paused", robot: "conad-addebiti", reason: "confidence_below_0.80" }, null, 2),
-    },
-  ]);
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
@@ -311,9 +300,7 @@ function SettingsForm() {
               <input
                 type="checkbox"
                 checked={notifyRules[rule.key]}
-                onChange={() =>
-                  setNotifyRules((prev) => ({ ...prev, [rule.key]: !prev[rule.key] }))
-                }
+                onChange={() => updateNotifyRules({ [rule.key]: !notifyRules[rule.key] })}
                 className="h-4 w-4 accent-[#0066C4]"
               />
               <span>{rule.label}</span>
@@ -356,14 +343,7 @@ function SettingsForm() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setWebhookLogs((prev) =>
-                      prev.map((item) =>
-                        item.id === log.id ? { ...item, status: 200 } : item
-                      )
-                    );
-                    testDelivery("webhook", webhookUrl);
-                  }}
+                  onClick={() => retryWebhookLog(log.id)}
                   className="inline-flex items-center gap-1 rounded-[5px] border border-[#EAE9E6] bg-white px-2.5 py-1 text-caption font-medium text-[#191918] hover:bg-[#F6F5F4] cursor-pointer"
                 >
                   <Send className="h-3 w-3" />

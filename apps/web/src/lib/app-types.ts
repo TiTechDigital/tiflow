@@ -148,6 +148,37 @@ export interface DemoAccountProfile {
   initials: string;
 }
 
+export interface NotifyRules {
+  pause: boolean;
+  repair: boolean;
+  twofa: boolean;
+  mandate: boolean;
+}
+
+export interface WebhookLog {
+  id: string;
+  status: number;
+  time: string;
+  robot: string;
+  payload: string;
+}
+
+export interface ClientRecord {
+  id: string;
+  name: string;
+  vat: string;
+  contactEmail: string;
+  city: string;
+  notes?: string;
+}
+
+export interface UserProfile {
+  name: string;
+  email: string;
+  phone: string;
+  timezone: string;
+}
+
 export interface AppState {
   locale: Locale;
   activeAccountId: "pmi" | "studio";
@@ -158,4 +189,9 @@ export interface AppState {
   runsToday: number;
   repairsLast30d: number;
   hoursSaved: number;
+  notifyRules?: NotifyRules;
+  webhookLogs?: WebhookLog[];
+  resentDocIds?: string[];
+  clients?: ClientRecord[];
+  userProfile?: UserProfile;
 }

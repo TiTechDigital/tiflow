@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -701,9 +702,9 @@ export function LandingPage() {
             <div>
               <h4 className="text-sm font-semibold text-[#191918]">{t.footer.legal}</h4>
               <ul className="mt-3 space-y-2 text-sm text-[#615D59]">
-                <li>{t.footer.links.privacy}</li>
-                <li>{t.footer.links.mandate}</li>
-                <li>{t.footer.links.security}</li>
+                <li><Link href="/privacy" className="hover:text-[#191918]">{t.footer.links.privacy}</Link></li>
+                <li><Link href="/terms" className="hover:text-[#191918]">{t.footer.links.mandate}</Link></li>
+                <li><a href="#sicurezza" className="hover:text-[#191918]">{t.footer.links.security}</a></li>
               </ul>
             </div>
           </div>

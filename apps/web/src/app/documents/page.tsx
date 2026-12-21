@@ -31,13 +31,13 @@ function formatDate(iso: string, isIt: boolean) {
 }
 
 export default function DocumentsPage() {
-  const { state, testDelivery } = useApp();
+  const { state, markDocResent, notify } = useApp();
   const isIt = state.locale === "it";
 
   const [kind, setKind] = useState<DocumentKind | "all">("all");
   const [query, setQuery] = useState("");
   const [previewDoc, setPreviewDoc] = useState<CollectedDocument | null>(null);
-  const [resentIds, setResentIds] = useState<Record<string, boolean>>({});
+  const resentIds = useMemo(() => new Set(state.resentDocIds ?? []), [state.resentDocIds]);
 
   const docs = useMemo(() => {
     return COLLECTED_DOCUMENTS.filter((doc) => {
@@ -106,11 +106,14 @@ export default function DocumentsPage() {
     a.download = `tiflow-documenti-${state.activeAccountId}.csv`;
     a.click();
     URL.revokeObjectURL(url);
+    notify(
+      isIt ? "Archivio documenti esportato in CSV" : "Document archive exported to CSV",
+      "success"
+    );
   };
 
   const handleResend = (doc: CollectedDocument) => {
-    setResentIds((prev) => ({ ...prev, [doc.id]: true }));
-    testDelivery(state.settings.deliveryType, doc.destination);
+    markDocResent(doc.id, doc.number);
   };
 
   return (
@@ -173,7 +176,7 @@ export default function DocumentsPage() {
           </div>
         ) : (
           docs.map((doc) => {
-            const effectiveStatus = resentIds[doc.id] ? "delivered" : doc.deliveryStatus;
+            const effectiveStatus = resentIds.has(doc.id) ? "delivered" : doc.deliveryStatus;
             return (
               <div
                 key={doc.id}
@@ -240,7 +243,7 @@ export default function DocumentsPage() {
               </tr>
             ) : (
               docs.map((doc) => {
-                const effectiveStatus = resentIds[doc.id] ? "delivered" : doc.deliveryStatus;
+                const effectiveStatus = resentIds.has(doc.id) ? "delivered" : doc.deliveryStatus;
                 return (
                   <tr key={doc.id} className="hover:bg-[#FAF9F7] transition-colors">
                     <td className="px-5 py-3.5">

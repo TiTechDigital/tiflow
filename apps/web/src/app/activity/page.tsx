@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { Download, Search } from "lucide-react";
 import { AppShell } from "@/components/app/AppShell";
 import { useApp } from "@/lib/app-store";
 import type { ActivityEvent } from "@/lib/app-types";
@@ -21,7 +21,7 @@ const categories: Record<Kind, [string, string]> = {
 };
 
 export default function ActivityPage() {
-  const { state } = useApp();
+  const { state, notify } = useApp();
   const it = state.locale === "it";
   const locale = it ? "it-IT" : "en-GB";
   const [filter, setFilter] = useState<Kind>("all");
@@ -46,9 +46,60 @@ export default function ActivityPage() {
     else groups.set(day, [event]);
   }
 
+  const exportAudit = (format: "csv" | "json") => {
+    const filename = `tiflow-audit-${state.activeAccountId}.${format}`;
+    let content = "";
+    let mime = "application/json;charset=utf-8;";
+    if (format === "json") {
+      content = JSON.stringify(items, null, 2);
+    } else {
+      mime = "text/csv;charset=utf-8;";
+      const header = "Data,Tipo,Attore,Robot,Titolo,Dettaglio\n";
+      const rows = items.map((e) => {
+        const title = (it ? e.titleIt : e.titleEn).replaceAll('"', '""');
+        const detail = (it ? e.detailIt : e.detailEn).replaceAll('"', '""');
+        return `"${e.createdAt}","${e.type}","${e.actor}","${e.robotName ?? ""}","${title}","${detail}"`;
+      });
+      content = header + rows.join("\n");
+    }
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+    notify(
+      it ? `Audit log esportato: ${filename}` : `Audit log exported: ${filename}`,
+      "success"
+    );
+  };
+
   return (
     <AppShell>
-      <h1 className="page-title">{it ? "Attività" : "Activity"}</h1>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h1 className="page-title">{it ? "Attività" : "Activity"}</h1>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            disabled={!items.length}
+            onClick={() => exportAudit("csv")}
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#D4D3D0] bg-white px-3 py-1.5 text-sm font-medium text-[#191918] hover:bg-[#F6F5F4] disabled:opacity-40 cursor-pointer"
+          >
+            <Download className="size-3.5" />
+            CSV
+          </button>
+          <button
+            type="button"
+            disabled={!items.length}
+            onClick={() => exportAudit("json")}
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#D4D3D0] bg-white px-3 py-1.5 text-sm font-medium text-[#191918] hover:bg-[#F6F5F4] disabled:opacity-40 cursor-pointer"
+          >
+            <Download className="size-3.5" />
+            JSON
+          </button>
+        </div>
+      </div>
       <div className="mt-5 flex flex-wrap items-center gap-2 sm:gap-4">
         <select
           aria-label={it ? "Tipo di attività" : "Activity type"}

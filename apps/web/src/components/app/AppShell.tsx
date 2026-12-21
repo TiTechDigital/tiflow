@@ -8,11 +8,13 @@ import {
   Activity,
   AlertCircle,
   Bot,
+  Building2,
   ExternalLink,
   FileText,
   Link2,
   LogOut,
   Settings,
+  User,
   X,
 } from "lucide-react";
 import { TiflowLogo } from "@/components/TiflowLogo";
@@ -72,6 +74,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       icon: Link2,
       active: pathname === "/connections",
       mobile: true,
+    },
+    {
+      href: "/clients",
+      label: isIt ? "Clienti" : "Clients",
+      icon: Building2,
+      active: pathname === "/clients",
+      mobile: false,
     },
     {
       href: "/settings",
@@ -165,6 +174,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </button>
             </div>
           </div>
+
+          <Link
+            href="/profile"
+            className="flex items-center justify-between rounded-[6px] px-2.5 py-1.5 text-caption font-medium text-[#615D59] hover:bg-[#ECEBE8] hover:text-[#191918] transition"
+          >
+            <span className="flex items-center gap-2">
+              <User className="h-3.5 w-3.5 text-[var(--ink-subtle)]" />
+              {isIt ? "Profilo" : "Profile"}
+            </span>
+          </Link>
 
           <Link
             href="/"
@@ -316,6 +335,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
 
             <div className="grid grid-cols-2 gap-2.5 pt-1">
+              <Link
+                href="/clients"
+                onClick={() => setAccountSheetOpen(false)}
+                className="flex items-center justify-center gap-1.5 rounded-lg border border-[#EAE9E6] bg-[#FAF9F7] py-2.5 text-sm font-semibold text-[#191918]"
+              >
+                <Building2 className="h-3.5 w-3.5" />
+                {isIt ? "Clienti" : "Clients"}
+              </Link>
+              <Link
+                href="/profile"
+                onClick={() => setAccountSheetOpen(false)}
+                className="flex items-center justify-center gap-1.5 rounded-lg border border-[#EAE9E6] bg-[#FAF9F7] py-2.5 text-sm font-semibold text-[#191918]"
+              >
+                <User className="h-3.5 w-3.5" />
+                {isIt ? "Profilo" : "Profile"}
+              </Link>
               <Link
                 href="/"
                 onClick={() => setAccountSheetOpen(false)}
