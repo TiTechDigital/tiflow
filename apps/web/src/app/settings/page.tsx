@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { FolderSync, Mail, Plus, RotateCcw, Trash2, Webhook } from "lucide-react";
+import { Check, FolderSync, Mail, Plus, RotateCcw, Trash2, Webhook } from "lucide-react";
 import { AppShell } from "@/components/app/AppShell";
 import { useApp } from "@/lib/app-store";
 import { DeliveryType, WorkspaceUser } from "@/lib/app-types";
@@ -120,11 +120,12 @@ function SettingsForm() {
                   className={`flex items-center gap-2.5 rounded-lg border px-4 py-3 text-sm font-semibold transition cursor-pointer ${
                     active
                       ? "border-[#0066C4] bg-[#EBF5FE]/50 text-[#0066C4]"
-                      : "border-[#EAE9E6] bg-[#FAF9F7] text-[#615D59] hover:text-[#191918]"
+                      : "border-[#E5E4E0] bg-white text-[#191918] hover:bg-[#F6F5F4]"
                   }`}
                 >
                   <Icon className="h-4 w-4" />
                   {opt.label}
+                  {active && <Check className="ml-auto h-4 w-4" aria-hidden="true" />}
                 </button>
               );
             })}
@@ -197,13 +198,11 @@ function SettingsForm() {
           {state.settings.users.map((u) => (
             <div
               key={u.id}
-              className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"
+              className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 py-3 text-sm"
             >
-              <div>
-                <p className="font-semibold text-[#191918]">{u.name}</p>
-                <p className="wrap-anywhere text-caption text-[#615D59]">{u.email}</p>
-              </div>
-              <div className="flex items-center gap-3">
+              <p className="col-start-1 row-start-1 min-w-0 self-center font-semibold text-[#191918]">{u.name}</p>
+              <p className="col-span-2 row-start-2 text-caption text-[#615D59] sm:col-span-1">{u.email}</p>
+              <div className="col-start-2 row-start-1 flex shrink-0 items-center gap-3 sm:row-span-2 sm:self-center">
                 <span className="text-sm text-[#615D59]">
                   {roles[u.role]}
                 </span>
@@ -255,7 +254,7 @@ function SettingsForm() {
           </select>
           <button
             type="submit"
-            className="sm:col-span-2 inline-flex items-center justify-center gap-1 rounded-[6px] bg-[#191918] px-3 py-2 text-sm font-semibold text-white hover:bg-[#0066C4] transition cursor-pointer"
+            className="sm:col-span-2 inline-flex items-center justify-center gap-1.5 rounded-[6px] border border-[#E5E4E0] bg-white px-4 py-2 text-sm font-semibold text-[#191918] hover:bg-[#F6F5F4] disabled:opacity-60 transition cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
             {isIt ? "Aggiungi" : "Add"}

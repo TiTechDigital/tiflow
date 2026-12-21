@@ -8,6 +8,15 @@ import { TiflowLogo } from "@/components/TiflowLogo";
 import { DEMO_ACCOUNTS } from "@/lib/app-seed";
 import { useApp } from "@/lib/app-store";
 
+function companyInitials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter((w) => /^[A-Za-zÀ-ÿ]/.test(w))
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join("");
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const { state, setLocale, switchAccount } = useApp();
@@ -78,7 +87,7 @@ export default function LoginPage() {
                 className="group flex w-full items-center gap-4 py-6 px-2 text-left transition-colors hover:bg-[#F6F5F4]"
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#EBF5FE] text-sm font-bold text-[#0061B8]">
-                  {account.initials}
+                  {companyInitials(account.companyName)}
                 </span>
                 <span className="flex-1">
                   <strong className="block">{account.companyName}</strong>

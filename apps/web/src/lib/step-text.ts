@@ -31,7 +31,7 @@ const english = new Map<string, string>([
   ["Scarica tutti i PDF delle note di credito", "Download all credit note PDFs"],
   ["Scarica tutti i PDF disponibili", "Download all available PDFs"],
   ["Output check: trovati 0 documenti (attesi ~8)", "No documents found. About 8 expected."],
-  ["Self-repair in pausa: confidenza 0.62 sotto la soglia 0.80", "Repair paused. Confidence 0.62 is below the 0.80 threshold."],
+  ["Self-repair in pausa: confidenza 0,62 sotto la soglia 0,80", "Repair paused. Confidence 0.62 is below the 0.80 threshold."],
   ["Page check: selettore 'nav a:has-text(\"Note di credito\")' non trovato", "The credit notes menu was not found."],
 ]);
 

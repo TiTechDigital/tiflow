@@ -4,7 +4,7 @@ import { Dialog } from "@/components/app/Dialog";
 import React, { useState } from "react";
 import {
   KeyRound,
-  Lock,
+  Clock,
   Plus,
   RefreshCw,
   ShieldCheck,
@@ -106,10 +106,10 @@ export default function ConnectionsPage() {
                 <div className="mt-4 space-y-3 border-y border-[#EAE9E6] py-4 text-caption">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-[#615D59]">
-                      <Lock className="h-3.5 w-3.5" />
+                      <Clock className="h-3.5 w-3.5" />
                       {isIt ? "Ultima verifica" : "Last verified"}
                     </span>
-                    <span className="font-mono text-caption text-[#191918] truncate max-w-[180px]">
+                    <span className="text-caption font-medium text-[#191918] tabular-nums">
                       {conn.lastVerifiedAt
                         ? new Date(conn.lastVerifiedAt).toLocaleString(isIt ? "it-IT" : "en-GB", { dateStyle: "medium", timeStyle: "short" })
                         : "—"}
@@ -301,7 +301,7 @@ export default function ConnectionsPage() {
                   type="checkbox"
                   checked={newMandate}
                   onChange={(e) => setNewMandate(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 accent-[#0066C4]"
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-[#0066C4]"
                 />
                 <span>
                   {isIt
@@ -314,12 +314,15 @@ export default function ConnectionsPage() {
                   type="checkbox"
                   checked={newStoreCreds}
                   onChange={(e) => setNewStoreCreds(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 accent-[#0066C4]"
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-[#0066C4]"
                 />
                 <span>
+                  <span className="block font-semibold text-[#191918]">
+                    {isIt ? "Salva le credenziali (facoltativo)" : "Store credentials (optional)"}
+                  </span>
                   {isIt
-                    ? "Simula il salvataggio delle credenziali. Lascia vuoto per usare solo i cookie di sessione."
-                    : "Simulate saving credentials. Leave unchecked to use session cookies only."}
+                    ? "Se non selezionato, Tiflow usa solo i cookie di sessione."
+                    : "If unchecked, Tiflow uses session cookies only."}
                 </span>
               </label>
               <button

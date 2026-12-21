@@ -38,6 +38,12 @@ function fmtDate(iso: string, locale: "it" | "en") {
   });
 }
 
+function formatStepDuration(ms: number, isIt: boolean) {
+  if (ms <= 0) return "—";
+  if (ms < 1000) return `${ms}\u00A0ms`;
+  return `${(ms / 1000).toLocaleString(isIt ? "it-IT" : "en-GB", { maximumFractionDigits: 1 })}\u00A0s`;
+}
+
 export default function RobotDetailPage() {
   const params = useParams<{ id: string }>();
   const {
@@ -541,23 +547,32 @@ export default function RobotDetailPage() {
                   </div>
 
                   <div className="p-5 space-y-2.5">
-                    {run.alarms.length > 0 && (
+                    {run.alarms.length > 0 && (run.status === "repaired" ? (
+                      <div className="rounded-lg border border-[#BFDDF6] bg-[#EBF5FE] px-3.5 py-2.5 text-caption text-[#0A4F8F] space-y-1">
+                        <div className="font-semibold">
+                          {isIt ? "Modifica del portale rilevata e riparata" : "Portal change detected and repaired"}
+                        </div>
+                        {run.alarms.map((a) => (
+                          <div key={a}>{stepText(a, isIt)}</div>
+                        ))}
+                      </div>
+                    ) : (
                       <div className="rounded-lg border border-[#F5D0C9] bg-[#FDF2F0] px-3.5 py-2.5 text-caption text-[#9C2F27] space-y-1">
                         {run.alarms.map((a) => (
                           <div key={a}>• {stepText(a, isIt)}</div>
                         ))}
                       </div>
-                    )}
+                    ))}
 
                     <div className="space-y-1.5">
                       {run.stepLogs.map((sl) => (
                         <div
                           key={sl.stepId}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-[#F6F5F4] px-3 py-2 text-caption"
+                          className="flex items-start justify-between gap-3 rounded-md bg-[#F6F5F4] px-3 py-2 text-caption"
                         >
-                          <div className="flex items-center gap-2 min-w-0">
+                          <div className="flex items-baseline gap-2 min-w-0">
                             <span
-                              className={`h-1.5 w-1.5 rounded-full shrink-0 ${
+                              className={`h-1.5 w-1.5 rounded-full shrink-0 translate-y-[-1px] ${
                                 sl.status === "ok"
                                   ? "bg-[#0F7B6C]"
                                   : sl.status === "repaired"
@@ -574,8 +589,8 @@ export default function RobotDetailPage() {
                               {stepText(sl.intent, isIt)}
                             </span>
                           </div>
-                          <span className="font-mono text-caption text-[var(--ink-subtle)] tabular-nums">
-                            {sl.durationMs}ms
+                          <span className="shrink-0 whitespace-nowrap font-mono text-caption text-[var(--ink-subtle)] tabular-nums">
+                            {formatStepDuration(sl.durationMs, isIt)}
                           </span>
                         </div>
                       ))}

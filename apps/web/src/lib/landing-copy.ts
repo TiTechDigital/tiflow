@@ -107,9 +107,9 @@ export const copy = {
       newLabel: "Nuovo selettore · v2 (verificato in sandbox)",
       maskedBadge: "PII & password mascherate",
       metrics: [
-        { label: "Confidenza", value: "0.94" },
+        { label: "Confidenza", value: "0,94" },
         { label: "Dry-run", value: "3/3 OK" },
-        { label: "Soglia policy", value: "≥ 0.80" },
+        { label: "Soglia policy", value: "≥ 0,80" },
         { label: "Esito", value: "Applicata" },
       ],
       noteLabel: "Nota di riparazione salvata",

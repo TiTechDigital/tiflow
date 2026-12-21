@@ -282,8 +282,8 @@ function RobotForm() {
             {/* Simulated remote browser */}
             <div className="lg:col-span-7 rounded-xl border border-[#EAE9E6] bg-white overflow-hidden">
               <div className="flex flex-wrap items-center justify-between border-b border-[#EAE9E6] bg-[#FAF9F7] px-4 py-2.5 text-caption font-mono text-[#615D59]">
-                <span>● REC · fornitori.esempio.it/home</span>
-                <span className="text-[#A83930] font-semibold">
+                <span><span className="text-[#C4554D]">●</span> REC · fornitori.esempio.it/home</span>
+                <span className="font-sans font-medium text-[#615D59]">
                   {isIt ? "Clicca per registrare" : "Click to record"}
                 </span>
               </div>
@@ -434,7 +434,7 @@ function RobotForm() {
               type="button"
               onClick={handleGenerateDraft}
               disabled={drafting || !prompt.trim()}
-              className="inline-flex items-center gap-2 rounded-[6px] bg-[#191918] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0066C4] disabled:opacity-60 transition cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 rounded-[6px] border border-[#E5E4E0] bg-white px-4 py-2 text-sm font-semibold text-[#191918] hover:bg-[#F6F5F4] disabled:opacity-60 transition cursor-pointer"
             >
               <FilePenLine className="h-4 w-4" />
               {drafting
@@ -537,7 +537,10 @@ function RobotForm() {
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#F1F0EE]">
           <p className="text-caption text-[#615D59]">
-            {activeSteps.length} {isIt ? "passi pronti al salvataggio" : "steps ready to save"}
+            {activeSteps.length}{" "}
+            {isIt
+              ? activeSteps.length === 1 ? "passo pronto al salvataggio" : "passi pronti al salvataggio"
+              : activeSteps.length === 1 ? "step ready to save" : "steps ready to save"}
           </p>
           <button
             type="submit"

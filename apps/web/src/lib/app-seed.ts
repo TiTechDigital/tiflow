@@ -367,7 +367,7 @@ export const INITIAL_APP_STATE: AppState = {
           alarms: ["Page check: selettore 'nav a:has-text(\"Note di credito\")' non trovato"],
           stepLogs: [
             { stepId: "e1", action: "goto", intent: "Apri la home del portale Esselunga", status: "ok", durationMs: 790, selectorUsed: "/area-fornitore" },
-            { stepId: "e2", action: "click", intent: "Apri l'elenco delle note di credito", status: "repaired", durationMs: 5600, selectorUsed: "nav a[data-nav='doc-contabili']", message: "Auto-riparato (confidenza 0.94) e verificato in sandbox" },
+            { stepId: "e2", action: "click", intent: "Apri l'elenco delle note di credito", status: "repaired", durationMs: 5600, selectorUsed: "nav a[data-nav='doc-contabili']", message: "Auto-riparato (confidenza 0,94) e verificato in sandbox" },
             { stepId: "e3", action: "download", intent: "Scarica tutti i PDF disponibili", status: "ok", durationMs: 2810, selectorUsed: "button[data-action='row-menu']" },
           ],
         },
@@ -481,12 +481,12 @@ export const INITIAL_APP_STATE: AppState = {
           documentsCollected: 0,
           alarms: [
             "Output check: trovati 0 documenti (attesi ~8)",
-            "Self-repair in pausa: confidenza 0.62 sotto la soglia 0.80",
+            "Self-repair in pausa: confidenza 0,62 sotto la soglia 0,80",
           ],
           hasFailureScreenshot: true,
           stepLogs: [
             { stepId: "co1", action: "goto", intent: "Apri area addebiti logistici", status: "ok", durationMs: 850, selectorUsed: "/addebiti" },
-            { stepId: "co2", action: "click", intent: "Filtra penali aperte", status: "failed", durationMs: 12000, selectorUsed: "button.filter-active", message: "Nuovo step 2FA o tab riorganizzato — confidenza IA 0.62 (< 0.80)" },
+            { stepId: "co2", action: "click", intent: "Filtra penali aperte", status: "failed", durationMs: 12000, selectorUsed: "button.filter-active", message: "Nuovo step 2FA o tab riorganizzato — confidenza IA 0,62 (< 0,80)" },
             { stepId: "co3", action: "download", intent: "Esporta prospetto Excel", status: "skipped", durationMs: 0, selectorUsed: "—" },
           ],
         },
