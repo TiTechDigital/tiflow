@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { Check, FolderSync, Mail, Plus, RotateCcw, Trash2, Webhook } from "lucide-react";
+import { Check, FolderSync, Mail, Plus, RotateCcw, Send, Trash2, Webhook, X } from "lucide-react";
 import { AppShell } from "@/components/app/AppShell";
+import { Dialog } from "@/components/app/Dialog";
 import { useApp } from "@/lib/app-store";
 import { DeliveryType, WorkspaceUser } from "@/lib/app-types";
 
@@ -33,6 +34,35 @@ function SettingsForm() {
   const [inviteName, setInviteName] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<WorkspaceUser["role"]>("operator");
+  const [notifyRules, setNotifyRules] = useState({
+    pause: true,
+    repair: true,
+    twofa: true,
+    mandate: true,
+  });
+  const [webhookLogModal, setWebhookLogModal] = useState<{
+    id: string;
+    status: number;
+    time: string;
+    robot: string;
+    payload: string;
+  } | null>(null);
+  const [webhookLogs, setWebhookLogs] = useState([
+    {
+      id: "wh-101",
+      status: 200,
+      time: "21 dic · 07:01",
+      robot: "Note di credito Esselunga",
+      payload: JSON.stringify({ event: "run.completed", robot: "esselunga-nc", docs: 14, version: 2 }, null, 2),
+    },
+    {
+      id: "wh-100",
+      status: 504,
+      time: "20 dic · 07:00",
+      robot: "Addebiti & penali Conad",
+      payload: JSON.stringify({ event: "run.paused", robot: "conad-addebiti", reason: "confidence_below_0.80" }, null, 2),
+    },
+  ]);
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
@@ -261,6 +291,112 @@ function SettingsForm() {
           </button>
         </form>
       </div>
+
+      {/* Notification Rules */}
+      <div className="mt-6 rounded-xl border border-[#EAE9E6] bg-white p-6 space-y-4">
+        <h2 className="text-base font-bold text-[#191918]">
+          {isIt ? "Regole di notifica" : "Notification rules"}
+        </h2>
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 text-sm">
+          {[
+            { key: "pause" as const, label: isIt ? "Robot in pausa o errore" : "Robot paused or error" },
+            { key: "repair" as const, label: isIt ? "Auto-riparazione applicata" : "Auto-repair applied" },
+            { key: "twofa" as const, label: isIt ? "Richiesta verifica 2FA" : "2FA verification required" },
+            { key: "mandate" as const, label: isIt ? "Mandato mancante o revocato" : "Mandate missing or revoked" },
+          ].map((rule) => (
+            <label
+              key={rule.key}
+              className="flex items-center gap-2.5 rounded-lg bg-[#F6F5F4] px-3.5 py-2.5 cursor-pointer text-[#191918]"
+            >
+              <input
+                type="checkbox"
+                checked={notifyRules[rule.key]}
+                onChange={() =>
+                  setNotifyRules((prev) => ({ ...prev, [rule.key]: !prev[rule.key] }))
+                }
+                className="h-4 w-4 accent-[#0066C4]"
+              />
+              <span>{rule.label}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      {/* Webhook Delivery Log */}
+      <div className="mt-6 rounded-xl border border-[#EAE9E6] bg-white p-6 space-y-4">
+        <h2 className="text-base font-bold text-[#191918]">
+          {isIt ? "Log consegne webhook" : "Webhook delivery log"}
+        </h2>
+        <div className="divide-y divide-[#F1F0EE]">
+          {webhookLogs.map((log) => (
+            <div
+              key={log.id}
+              className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"
+            >
+              <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+                <span
+                  className={`rounded px-2 py-0.5 font-mono text-xs font-semibold ${
+                    log.status === 200
+                      ? "bg-[#E6F4F1] text-[#086759]"
+                      : "bg-[#FDF2F0] text-[#A83930]"
+                  }`}
+                >
+                  HTTP {log.status}
+                </span>
+                <span className="font-semibold text-[#191918]">{log.robot}</span>
+                <span className="text-caption text-[#615D59]">{log.time}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setWebhookLogModal(log)}
+                  className="rounded-[5px] border border-[#EAE9E6] bg-white px-2.5 py-1 text-caption font-medium text-[#191918] hover:bg-[#F6F5F4] cursor-pointer"
+                >
+                  Payload
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setWebhookLogs((prev) =>
+                      prev.map((item) =>
+                        item.id === log.id ? { ...item, status: 200 } : item
+                      )
+                    );
+                    testDelivery("webhook", webhookUrl);
+                  }}
+                  className="inline-flex items-center gap-1 rounded-[5px] border border-[#EAE9E6] bg-white px-2.5 py-1 text-caption font-medium text-[#191918] hover:bg-[#F6F5F4] cursor-pointer"
+                >
+                  <Send className="h-3 w-3" />
+                  {isIt ? "Reinvia" : "Retry"}
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {webhookLogModal && (
+        <Dialog label={webhookLogModal.id} onDismiss={() => setWebhookLogModal(null)}>
+          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl border border-[#EAE9E6] space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-[#191918]">
+                JSON · HTTP {webhookLogModal.status}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setWebhookLogModal(null)}
+                aria-label={isIt ? "Chiudi" : "Close"}
+                className="rounded-md p-1 text-[var(--ink-subtle)] hover:bg-[#F6F5F4]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <pre className="rounded-lg bg-[#F6F5F4] p-4 font-mono text-xs overflow-x-auto text-[#191918]">
+              {webhookLogModal.payload}
+            </pre>
+          </div>
+        </Dialog>
+      )}
 
       {/* Reset local preview data */}
       <div className="mt-6 flex flex-wrap gap-3 items-center justify-between rounded-xl bg-[#F6F5F4] px-5 py-4 text-sm">

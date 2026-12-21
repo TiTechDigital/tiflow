@@ -19,6 +19,7 @@ export default function ConnectionsPage() {
   const isIt = state.locale === "it";
 
   const [reconnectId, setReconnectId] = useState<string | null>(null);
+  const [mandateId, setMandateId] = useState<string | null>(null);
   const [otpCode, setOtpCode] = useState("");
   const [showAdd, setShowAdd] = useState(false);
   const [newName, setNewName] = useState("");
@@ -27,6 +28,7 @@ export default function ConnectionsPage() {
   const [newStoreCreds, setNewStoreCreds] = useState(false);
 
   const reconnectingConn = state.connections.find((c) => c.id === reconnectId);
+  const mandateConn = state.connections.find((c) => c.id === mandateId);
 
   const handleConfirmReconnect = (e: React.FormEvent) => {
     e.preventDefault();
@@ -158,6 +160,13 @@ export default function ConnectionsPage() {
                 </label>
 
                 <div className="flex items-center justify-between sm:justify-end gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setMandateId(conn.id)}
+                    className="rounded-[6px] border border-[#EAE9E6] bg-white px-2.5 py-1.5 text-caption font-medium text-[#615D59] hover:text-[#191918] hover:bg-[#F6F5F4] cursor-pointer whitespace-nowrap"
+                  >
+                    {isIt ? "Mandato" : "Mandate"}
+                  </button>
                   <span className="text-caption text-[var(--ink-subtle)] whitespace-nowrap">
                     {linkedCount} {isIt ? "robot" : "robots"}
                   </span>
@@ -185,6 +194,77 @@ export default function ConnectionsPage() {
           );
         })}
       </div>
+
+      {/* Printable Mandate Receipt Dialog */}
+      {mandateConn && (
+        <Dialog label={mandateConn.name} onDismiss={() => setMandateId(null)}>
+          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl border border-[#EAE9E6] space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-[#191918]">
+                {isIt ? "Ricevuta mandato scritto" : "Written mandate record"}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setMandateId(null)}
+                aria-label={isIt ? "Chiudi" : "Close"}
+                className="rounded-md p-1 text-[var(--ink-subtle)] hover:bg-[#F6F5F4]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <dl className="space-y-2 rounded-lg bg-[#F6F5F4] p-4 text-sm">
+              <div className="flex justify-between gap-3">
+                <dt className="text-[#615D59]">{isIt ? "Azienda" : "Company"}</dt>
+                <dd className="font-semibold text-[#191918] text-right">{state.settings.companyName}</dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt className="text-[#615D59]">{isIt ? "Portale" : "Portal"}</dt>
+                <dd className="font-semibold text-[#191918] text-right">{mandateConn.name}</dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt className="text-[#615D59]">URL</dt>
+                <dd className="font-mono text-xs text-[#191918] text-right break-all">{mandateConn.portalUrl}</dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt className="text-[#615D59]">{isIt ? "Stato" : "Status"}</dt>
+                <dd className={`font-semibold ${mandateConn.mandateAccepted ? "text-[#086759]" : "text-[#A83930]"}`}>
+                  {mandateConn.mandateAccepted
+                    ? isIt
+                      ? `Attivo (${mandateConn.mandateAcceptedAt ?? "—"})`
+                      : `Active (${mandateConn.mandateAcceptedAt ?? "—"})`
+                    : isIt
+                      ? "Revocato / mancante"
+                      : "Revoked / missing"}
+                </dd>
+              </div>
+            </dl>
+
+            <p className="text-caption leading-relaxed text-[#615D59]">
+              {isIt
+                ? "Il cliente autorizza Tiflow (TiTech Digital, Novara) ad accedere esclusivamente ai documenti contabili del portale indicato. Il mandato è revocabile in qualsiasi momento e disattiva immediatamente i robot collegati."
+                : "The client authorises Tiflow (TiTech Digital, Novara) to collect accounting documents exclusively from the portal above. Revoking this mandate immediately pauses all linked robots."}
+            </p>
+
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setMandateId(null)}
+                className="rounded-[6px] border border-[#EAE9E6] bg-white px-3.5 py-2 text-sm font-semibold text-[#191918] hover:bg-[#F6F5F4] cursor-pointer"
+              >
+                {isIt ? "Chiudi" : "Close"}
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="rounded-[6px] bg-[#0066C4] px-3.5 py-2 text-sm font-semibold text-white hover:bg-[#0061B8] cursor-pointer"
+              >
+                {isIt ? "Stampa / PDF" : "Print / PDF"}
+              </button>
+            </div>
+          </div>
+        </Dialog>
+      )}
 
       {/* Reconnect / 2FA Modal */}
       {reconnectingConn && (

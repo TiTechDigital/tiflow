@@ -108,6 +108,54 @@ export default function DashboardPage() {
         ))}
       </div>
 
+      {/* Compact 3-step onboarding checklist */}
+      <details className="mt-5 rounded-xl border border-[#EAE9E6] bg-[#FAF9F7] px-5 py-3.5 text-sm">
+        <summary className="cursor-pointer font-semibold text-[#191918] select-none">
+          {isIt ? "Checklist attivazione workspace" : "Workspace setup checklist"}{" "}
+          <span className="ml-1 font-mono text-caption font-normal text-[#615D59]">
+            ({[
+              state.connections.length > 0,
+              state.connections.some((c) => c.mandateAccepted),
+              state.robots.length > 0,
+            ].filter(Boolean).length}
+            /3)
+          </span>
+        </summary>
+        <ol className="mt-3 grid grid-cols-1 gap-2 border-t border-[#EAE9E6] pt-3 sm:grid-cols-3 text-caption">
+          {[
+            {
+              done: state.connections.length > 0,
+              label: isIt ? "1. Collega un portale GDO" : "1. Connect a GDO portal",
+              href: "/connections",
+            },
+            {
+              done: state.connections.some((c) => c.mandateAccepted),
+              label: isIt ? "2. Conferma il mandato scritto" : "2. Accept written mandate",
+              href: "/connections",
+            },
+            {
+              done: state.robots.length > 0,
+              label: isIt ? "3. Attiva il primo robot" : "3. Activate first robot",
+              href: "/robots/new",
+            },
+          ].map((step) => (
+            <li key={step.label}>
+              <Link
+                href={step.href}
+                className={`flex items-center gap-2 rounded-md px-2.5 py-2 transition ${
+                  step.done
+                    ? "bg-[#E6F4F1] text-[#086759] font-semibold"
+                    : "bg-white border border-[#EAE9E6] text-[#191918] hover:bg-[#F6F5F4]"
+                }`}
+              >
+                <span aria-hidden="true">{step.done ? "✓" : "○"}</span>
+                <span>{step.label}</span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </details>
+
       {/* Attention Alert Banner */}
       {attentionRobots.length > 0 && (
         <div className="mt-5 rounded-xl border border-[#F5D0C9] bg-[#FDF2F0] px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
