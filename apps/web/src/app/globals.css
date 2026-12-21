@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #ffffff;
+  color: #111827;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle lively animations for the retro computer & flying documents */
+@keyframes codexFloat1 {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes codexFloat2 {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+
+@keyframes codexTwinkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.82); }
+}
+
+@keyframes codexBlink {
+  0%, 44%, 48%, 100% { transform: scaleY(1); }
+  46% { transform: scaleY(0.14); }
+}
+
+.codex-doc-1 {
+  animation: codexFloat1 4.2s ease-in-out infinite;
+}
+
+.codex-doc-2 {
+  animation: codexFloat2 4.8s ease-in-out 0.4s infinite;
+}
+
+.codex-sparkle-1 {
+  transform-origin: 72px 64px;
+  animation: codexTwinkle 3.2s ease-in-out infinite;
+}
+
+.codex-sparkle-2 {
+  transform-origin: 424px 162px;
+  animation: codexTwinkle 3.8s ease-in-out 0.9s infinite;
+}
+
+.codex-face-blink {
+  transform-origin: 144px 157px;
+  animation: codexBlink 4.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .codex-doc-1,
+  .codex-doc-2,
+  .codex-sparkle-1,
+  .codex-sparkle-2,
+  .codex-face-blink {
+    animation: none;
+  }
+}

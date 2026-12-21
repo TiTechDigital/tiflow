@@ -1,0 +1,388 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { MoreVertical, Play, RotateCcw, Download, FileText } from "lucide-react";
+import { Locale } from "@/lib/landing-copy";
+
+type PortalVersion = "v1" | "v2";
+type Phase = "idle" | "login" | "alarm" | "repair" | "verify" | "done";
+
+const ROWS = [
+  { id: "NC-2025/0418", date: "18 dic", amount: "2.410,00 €" },
+  { id: "NC-2025/0419", date: "19 dic", amount: "890,50 €" },
+  { id: "NC-2025/0420", date: "20 dic", amount: "1.145,00 €" },
+];
+
+export function HeroSimulator({ locale }: { locale: Locale }) {
+  const [portal, setPortal] = useState<PortalVersion>("v2");
+  const [phase, setPhase] = useState<Phase>("idle");
+
+  useEffect(() => {
+    setPhase("idle");
+  }, [portal]);
+
+  useEffect(() => {
+    if (phase === "idle" || phase === "done") return;
+
+    const sequence: Phase[] =
+      portal === "v1"
+        ? ["login", "done"]
+        : ["login", "alarm", "repair", "verify", "done"];
+
+    const currentIdx = sequence.indexOf(phase);
+    const delay =
+      phase === "login"
+        ? 600
+        : phase === "alarm"
+          ? 850
+          : phase === "repair"
+            ? 1000
+            : 750;
+
+    const timer = setTimeout(() => {
+      if (currentIdx < sequence.length - 1) {
+        setPhase(sequence[currentIdx + 1]);
+      } else {
+        setPhase("done");
+      }
+    }, delay);
+
+    return () => clearTimeout(timer);
+  }, [phase, portal]);
+
+  const start = () => setPhase("login");
+  const isIt = locale === "it";
+
+  const showCookieBanner = portal === "v2" && phase !== "done" && phase !== "verify";
+  const highlightMenu =
+    portal === "v2" && (phase === "alarm" || phase === "repair" || phase === "verify");
+  const highlightRowAction = portal === "v2" && (phase === "verify" || phase === "done");
+
+  const entries: { time: string; label: string; detail: string; kind: "normal" | "warn" | "fix" | "ok" }[] = [];
+
+  if (phase !== "idle") {
+    entries.push({
+      time: "07:00:01",
+      label: isIt ? "Sessione aperta" : "Session opened",
+      detail: isIt ? "Cookie cifrati AES-256 validi" : "AES-256 cookies valid",
+      kind: "normal",
+    });
+  }
+
+  if (portal === "v1" && phase === "done") {
+    entries.push(
+      {
+        time: "07:00:02",
+        label: isIt ? "Menu trovato" : "Menu located",
+        detail: "Note di credito",
+        kind: "normal",
+      },
+      {
+        time: "07:00:03",
+        label: isIt ? "Raccolta completata" : "Collection complete",
+        detail: isIt ? "14 documenti PDF, 0 chiamate IA" : "14 PDF docs, 0 AI calls",
+        kind: "ok",
+      }
+    );
+  }
+
+  if (portal === "v2") {
+    if (phase === "alarm" || phase === "repair" || phase === "verify" || phase === "done") {
+      entries.push({
+        time: "07:00:02",
+        label: isIt ? "Allarme pagina" : "Page check alarm",
+        detail: isIt
+          ? 'Voce "Note di credito" non trovata'
+          : '"Note di credito" link missing',
+        kind: "warn",
+      });
+    }
+    if (phase === "repair" || phase === "verify" || phase === "done") {
+      entries.push({
+        time: "07:00:04",
+        label: isIt ? "Dati mascherati" : "Data masked",
+        detail: isIt
+          ? "Campi input e anagrafiche oscurati"
+          : "Inputs and personal data masked",
+        kind: "normal",
+      });
+      entries.push({
+        time: "07:00:05",
+        label: isIt ? "Nuovo percorso trovato" : "New path found",
+        detail: isIt
+          ? "Documenti contabili (confidenza 0,94)"
+          : "Documenti contabili (confidence 0.94)",
+        kind: "fix",
+      });
+    }
+    if (phase === "verify" || phase === "done") {
+      entries.push({
+        time: "07:00:06",
+        label: isIt ? "Test in sandbox" : "Sandbox dry run",
+        detail: isIt ? "Verificato su 3 documenti" : "Verified on 3 sample docs",
+        kind: "fix",
+      });
+    }
+    if (phase === "done") {
+      entries.push({
+        time: "07:00:07",
+        label: isIt ? "Salvata versione v2" : "Saved version v2",
+        detail: isIt
+          ? "14 PDF consegnati alla cartella"
+          : "14 PDFs delivered to folder",
+        kind: "ok",
+      });
+    }
+  }
+
+  return (
+    <div
+      id="simulazione"
+      className="rounded-xl bg-white notion-frame overflow-hidden"
+    >
+      {/* Notion-style clean top bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EAE9E6] bg-[#FBFBF9] px-4 py-2.5 sm:px-5">
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5" aria-hidden="true">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#E1E0DD]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#E1E0DD]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#E1E0DD]" />
+          </div>
+
+          <div className="inline-flex rounded-md bg-[#EFEEEC] p-0.5 text-xs font-medium">
+            <button
+              type="button"
+              onClick={() => setPortal("v1")}
+              className={`rounded-[5px] px-2.5 py-1 transition cursor-pointer ${
+                portal === "v1"
+                  ? "bg-white text-[#191918] shadow-xs"
+                  : "text-[#615D59] hover:text-[#191918]"
+              }`}
+            >
+              {isIt ? "Portale v1" : "Portal v1"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setPortal("v2")}
+              className={`rounded-[5px] px-2.5 py-1 transition cursor-pointer ${
+                portal === "v2"
+                  ? "bg-white text-[#191918] shadow-xs"
+                  : "text-[#615D59] hover:text-[#191918]"
+              }`}
+            >
+              {isIt ? "Portale v2 (modificato)" : "Portal v2 (updated)"}
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={start}
+          disabled={phase !== "idle" && phase !== "done"}
+          className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#0075DE] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#0061B8] disabled:opacity-60 cursor-pointer"
+        >
+          {phase === "done" ? (
+            <>
+              <RotateCcw className="h-3.5 w-3.5" />
+              {isIt ? "Ripeti" : "Replay"}
+            </>
+          ) : phase === "idle" ? (
+            <>
+              <Play className="h-3.5 w-3.5 fill-current" />
+              {isIt ? "Avvia robot" : "Run robot"}
+            </>
+          ) : (
+            <>{isIt ? "In corso..." : "Running..."}</>
+          )}
+        </button>
+      </div>
+
+      {/* Split view */}
+      <div className="grid grid-cols-1 lg:grid-cols-12">
+        {/* Left: GDO Supplier portal */}
+        <div className="lg:col-span-7 border-b lg:border-b-0 lg:border-r border-[#EAE9E6] bg-white">
+          <div className="flex min-h-[244px]">
+            <aside className="w-36 sm:w-44 shrink-0 border-r border-[#EAE9E6] bg-[#F7F6F3] p-3.5 space-y-1">
+              <p className="px-2 pb-2 text-xs font-semibold text-[#191918]">
+                SuperMercati Demo
+              </p>
+              <div className="rounded-[5px] px-2 py-1.5 text-xs text-[#615D59]">
+                {isIt ? "Ordini" : "Orders"}
+              </div>
+              <div
+                className={`rounded-[5px] px-2 py-1.5 text-xs font-medium transition-all ${
+                  highlightMenu
+                    ? "bg-[#E8F3FC] text-[#0075DE] ring-2 ring-[#0075DE]"
+                    : "bg-white text-[#191918] shadow-xs"
+                }`}
+              >
+                {portal === "v1" ? "Note di credito" : "Documenti contabili"}
+              </div>
+              <div className="rounded-[5px] px-2 py-1.5 text-xs text-[#615D59]">
+                {isIt ? "Anagrafica" : "Profile"}
+              </div>
+            </aside>
+
+            <div className="flex-1 p-4 sm:p-5 overflow-hidden">
+              <div className="flex items-baseline justify-between mb-3.5">
+                <h4 className="text-[15px] font-bold tracking-tight text-[#191918]">
+                  {portal === "v1" ? "Note di credito" : "Documenti contabili"}
+                </h4>
+                <span className="text-[11px] text-[#918C86] tabular-nums">
+                  {isIt ? "3 di 14" : "3 of 14"}
+                </span>
+              </div>
+
+              <table className="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr className="border-b border-[#EAE9E6] text-[#918C86]">
+                    <th className="py-2 pr-2 font-medium">ID</th>
+                    <th className="py-2 pr-2 font-medium">{isIt ? "Data" : "Date"}</th>
+                    <th className="py-2 pr-2 text-right font-medium">
+                      {portal === "v1" ? "Importo" : "Totale netto"}
+                    </th>
+                    <th className="py-2 pl-2 w-12" />
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F1F0EE] tabular-nums">
+                  {ROWS.map((row, idx) => (
+                    <tr key={row.id}>
+                      <td className="py-2.5 pr-2 font-mono text-[11px] text-[#191918]">
+                        {row.id}
+                      </td>
+                      <td className="py-2.5 pr-2 text-[#615D59]">{row.date}</td>
+                      <td className="py-2.5 pr-2 text-right text-[#191918]">
+                        {row.amount}
+                      </td>
+                      <td className="py-2.5 pl-2 text-right">
+                        {portal === "v1" ? (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#0075DE]">
+                            <Download className="h-3 w-3" />
+                            PDF
+                          </span>
+                        ) : (
+                          <span
+                            className={`inline-flex rounded-[4px] p-0.5 ${
+                              highlightRowAction && idx === 0
+                                ? "bg-[#E8F3FC] text-[#0075DE] ring-2 ring-[#0075DE]"
+                                : "text-[#918C86]"
+                            }`}
+                          >
+                            <MoreVertical className="h-3.5 w-3.5" />
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {showCookieBanner && (
+            <div className="flex items-center justify-between gap-3 border-t border-[#EAE9E6] bg-[#FBFBF9] px-4 py-2 text-[11px] text-[#615D59]">
+              <span>
+                {isIt
+                  ? "Questo portale aggiornato utilizza cookie tecnici."
+                  : "This updated portal uses technical cookies."}
+              </span>
+              <span className="shrink-0 rounded-[4px] border border-[#DFDDD8] bg-white px-2 py-0.5 font-medium text-[#191918]">
+                {isIt ? "Accetta" : "Accept"}
+              </span>
+            </div>
+          )}
+        </div>
+
+        {/* Right: Clean Notion-style run log */}
+        <div className="lg:col-span-5 flex flex-col justify-between bg-[#F7F6F3] p-4 sm:p-5 min-h-[244px]">
+          <div>
+            <div className="flex items-center justify-between border-b border-[#E6E4DF] pb-2.5 mb-3.5">
+              <span className="text-xs font-semibold text-[#191918]">
+                {isIt ? "Registro esecuzione" : "Run log"}
+              </span>
+              <span
+                className={`text-[11px] font-semibold ${
+                  phase === "alarm"
+                    ? "text-[#C4554D]"
+                    : phase === "done"
+                      ? "text-[#0F7B6C]"
+                      : "text-[#918C86]"
+                }`}
+              >
+                {phase === "idle"
+                  ? isIt
+                    ? "Pronto"
+                    : "Ready"
+                  : phase === "done"
+                    ? portal === "v2"
+                      ? isIt
+                        ? "Riparato · v2"
+                        : "Repaired · v2"
+                      : isIt
+                        ? "OK · v1"
+                        : "OK · v1"
+                    : isIt
+                      ? "In esecuzione"
+                      : "Running"}
+              </span>
+            </div>
+
+            {entries.length === 0 ? (
+              <p className="py-3 text-xs leading-relaxed text-[#615D59]">
+                {isIt
+                  ? "Premi Avvia robot per vedere cosa accade quando il portale rinomina menu, colonne e sposta il download."
+                  : "Click Run robot to watch what happens when the portal renames menus, columns, and moves the download button."}
+              </p>
+            ) : (
+              <ol className="space-y-2.5">
+                {entries.map((entry, idx) => (
+                  <li key={idx} className="flex items-start gap-2.5 text-xs">
+                    <span className="font-mono text-[10px] text-[#918C86] pt-0.5 tabular-nums shrink-0">
+                      {entry.time}
+                    </span>
+                    <div className="min-w-0">
+                      <p
+                        className={`font-semibold leading-snug ${
+                          entry.kind === "warn"
+                            ? "text-[#C4554D]"
+                            : entry.kind === "ok"
+                              ? "text-[#0F7B6C]"
+                              : entry.kind === "fix"
+                                ? "text-[#0075DE]"
+                                : "text-[#191918]"
+                        }`}
+                      >
+                        {entry.label}
+                      </p>
+                      <p className="text-[#615D59] leading-snug">
+                        {entry.detail}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+
+          <div className="mt-4 pt-3 border-t border-[#E6E4DF] flex items-center justify-between text-xs text-[#615D59] tabular-nums">
+            <span className="inline-flex items-center gap-1.5 font-medium">
+              <FileText className="h-3.5 w-3.5 text-[#918C86]" />
+              {phase === "done"
+                ? isIt
+                  ? "14 PDF consegnati"
+                  : "14 PDFs delivered"
+                : isIt
+                  ? "0 consegnati"
+                  : "0 delivered"}
+            </span>
+            {portal === "v2" && phase === "done" && (
+              <span className="font-mono text-[11px] text-[#0F7B6C]">
+                conf. 0,94
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
