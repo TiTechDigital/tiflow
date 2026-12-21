@@ -16,7 +16,7 @@ export function RobotStatusBadge({
     { label: string; dot: string; className: string }
   > = {
     healthy: {
-      label: isIt ? "Sano" : "Healthy",
+      label: isIt ? "Operativo" : "Healthy",
       dot: "bg-[#0F7B6C]",
       className: "bg-[#E6F4F1] text-[#0F7B6C]",
     },

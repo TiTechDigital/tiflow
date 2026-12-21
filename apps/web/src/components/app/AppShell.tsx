@@ -9,7 +9,6 @@ import {
   ExternalLink,
   Link2,
   LogOut,
-  Plus,
   Settings,
   X,
 } from "lucide-react";
@@ -85,14 +84,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 {state.settings.companyName}
               </span>
             </div>
-          </Link>
-
-          <Link
-            href="/robots/new"
-            className="mb-5 flex w-full items-center justify-center gap-2 rounded-[6px] bg-[#0075DE] px-3 py-2 text-[13px] font-semibold text-white transition hover:bg-[#0061B8]"
-          >
-            <Plus className="h-4 w-4" />
-            {isIt ? "Nuovo robot" : "New robot"}
           </Link>
 
           <nav className="space-y-1">
@@ -211,7 +202,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 mx-auto w-full max-w-6xl px-4 py-5 pb-24 sm:px-8 sm:py-9 lg:pb-10">
+        <main className="flex-1 mx-auto w-full max-w-6xl px-4 py-5 pb-24 sm:px-8 sm:pt-9 lg:pb-10">
           {children}
         </main>
 

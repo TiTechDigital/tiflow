@@ -8,9 +8,9 @@ type PortalVersion = "v1" | "v2";
 type Phase = "idle" | "login" | "alarm" | "repair" | "verify" | "done";
 
 const ROWS = [
-  { id: "NC-2025/0418", date: "18 dic", amount: "2.410,00 €" },
-  { id: "NC-2025/0419", date: "19 dic", amount: "890,50 €" },
-  { id: "NC-2025/0420", date: "20 dic", amount: "1.145,00 €" },
+  { id: "NC-2025/0418", day: 18, amount: 2410 },
+  { id: "NC-2025/0419", day: 19, amount: 890.5 },
+  { id: "NC-2025/0420", day: 20, amount: 1145 },
 ];
 
 export function HeroSimulator({ locale }: { locale: Locale }) {
@@ -18,6 +18,7 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
   const [phase, setPhase] = useState<Phase>("idle");
 
   useEffect(() => {
+    setAccepted(false);
     setPhase("idle");
   }, [portal]);
 
@@ -53,7 +54,11 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
   const start = () => setPhase("login");
   const isIt = locale === "it";
 
-  const showCookieBanner = portal === "v2" && phase !== "done" && phase !== "verify";
+  const currency = new Intl.NumberFormat(isIt ? "it-IT" : "en-GB", { style: "currency", currency: "EUR" });
+  const creditNotes = isIt ? "Note di credito" : "Credit notes";
+  const documents = isIt ? "Documenti contabili" : "Accounting documents";
+  const [accepted, setAccepted] = useState(false);
+  const showCookieBanner = !accepted && portal === "v2" && phase !== "done" && phase !== "verify";
   const highlightMenu =
     portal === "v2" && (phase === "alarm" || phase === "repair" || phase === "verify");
   const highlightRowAction = portal === "v2" && (phase === "verify" || phase === "done");
@@ -74,7 +79,7 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
       {
         time: "07:00:02",
         label: isIt ? "Menu trovato" : "Menu located",
-        detail: "Note di credito",
+        detail: creditNotes,
         kind: "normal",
       },
       {
@@ -93,7 +98,7 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
         label: isIt ? "Allarme pagina" : "Page check alarm",
         detail: isIt
           ? 'Voce "Note di credito" non trovata'
-          : '"Note di credito" link missing',
+          : '"Credit notes" link missing',
         kind: "warn",
       });
     }
@@ -111,7 +116,7 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
         label: isIt ? "Nuovo percorso trovato" : "New path found",
         detail: isIt
           ? "Documenti contabili (confidenza 0,94)"
-          : "Documenti contabili (confidence 0.94)",
+          : "Accounting documents (confidence 0.94)",
         kind: "fix",
       });
     }
@@ -216,7 +221,7 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
                     : "bg-white text-[#191918] shadow-xs"
                 }`}
               >
-                {portal === "v1" ? "Note di credito" : "Documenti contabili"}
+                {portal === "v1" ? creditNotes : documents}
               </div>
               <div className="shrink-0 rounded-[5px] px-2.5 py-1.5 text-xs text-[#615D59] whitespace-nowrap">
                 {isIt ? "Anagrafica" : "Profile"}
@@ -226,7 +231,7 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
             <div className="flex-1 p-4 sm:p-5 overflow-x-auto">
               <div className="flex items-baseline justify-between mb-3.5">
                 <h4 className="text-[15px] font-bold tracking-tight text-[#191918]">
-                  {portal === "v1" ? "Note di credito" : "Documenti contabili"}
+                  {portal === "v1" ? creditNotes : documents}
                 </h4>
                 <span className="text-[11px] text-[#918C86] tabular-nums">
                   {isIt ? "3 di 14" : "3 of 14"}
@@ -239,7 +244,7 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
                     <th className="py-2 pr-2 font-medium">ID</th>
                     <th className="py-2 pr-2 font-medium">{isIt ? "Data" : "Date"}</th>
                     <th className="py-2 pr-2 text-right font-medium">
-                      {portal === "v1" ? "Importo" : "Totale netto"}
+                      {portal === "v1" ? (isIt ? "Importo" : "Amount") : (isIt ? "Totale netto" : "Net total")}
                     </th>
                     <th className="py-2 pl-2 w-12" />
                   </tr>
@@ -250,9 +255,9 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
                       <td className="py-2.5 pr-2 font-mono text-[11px] text-[#191918]">
                         {row.id}
                       </td>
-                      <td className="py-2.5 pr-2 text-[#615D59]">{row.date}</td>
+                      <td className="py-2.5 pr-2 text-[#615D59]">{row.day} {isIt ? "dic" : "Dec"}</td>
                       <td className="py-2.5 pr-2 text-right text-[#191918]">
-                        {row.amount}
+                        {currency.format(row.amount)}
                       </td>
                       <td className="py-2.5 pl-2 text-right">
                         {portal === "v1" ? (
@@ -286,9 +291,9 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
                   ? "Questo portale aggiornato utilizza cookie tecnici."
                   : "This updated portal uses technical cookies."}
               </span>
-              <span className="shrink-0 rounded-[4px] border border-[#DFDDD8] bg-white px-2 py-0.5 font-medium text-[#191918]">
+              <button type="button" onClick={() => setAccepted(true)} className="shrink-0 rounded-[4px] border border-[#DFDDD8] bg-white px-2 py-0.5 font-medium text-[#191918]">
                 {isIt ? "Accetta" : "Accept"}
-              </span>
+              </button>
             </div>
           )}
         </div>

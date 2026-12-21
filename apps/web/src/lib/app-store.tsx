@@ -113,6 +113,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
+  useEffect(() => {
+    document.documentElement.lang = state.locale;
+  }, [state.locale]);
+
   const setLocale = useCallback((locale: Locale) => {
     setState((prev) => ({ ...prev, locale }));
   }, []);
@@ -913,13 +917,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         locale: prev.locale,
       }));
       pushToast(
-        accountId === "studio"
-          ? "Account attivo: Studio Bianchi & Associati"
-          : "Account attivo: Caseificio Piemonte Srl",
+        `${state.locale === "it" ? "Account attivo" : "Active account"}: ${next.settings.companyName}`,
         "info"
       );
     },
-    [pushToast]
+    [pushToast, state.locale]
   );
 
   const resetDemoData = useCallback(() => {

@@ -204,18 +204,19 @@ export default function NewRobotPage() {
       </p>
 
       {/* Mode Selector */}
-      <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="mt-7 grid grid-cols-1 border-b border-[#EAE9E6] sm:grid-cols-3">
         {modes.map((m) => {
           const Icon = m.icon;
           const active = mode === m.id;
           return (
             <button
               key={m.id}
+              aria-pressed={active}
               type="button"
               onClick={() => setMode(m.id)}
-              className={`rounded-xl border p-4 text-left transition cursor-pointer ${
+              className={`border-b-2 p-4 text-left transition cursor-pointer ${
                 active
-                  ? "border-[#0075DE] bg-[#EBF5FE]/40 ring-1 ring-[#0075DE]"
+                  ? "border-[#0075DE] bg-[#EBF5FE]/40"
                   : "border-[#EAE9E6] bg-white hover:bg-[#FAF9F7]"
               }`}
             >
@@ -240,6 +241,7 @@ export default function NewRobotPage() {
               return (
                 <button
                   key={tpl.id}
+                  aria-pressed={selected}
                   type="button"
                   onClick={() => handleSelectTemplate(tpl.id)}
                   className={`rounded-xl border p-5 text-left transition cursor-pointer ${
@@ -473,7 +475,7 @@ export default function NewRobotPage() {
       {/* Shared Configuration & Save Form */}
       <form
         onSubmit={handleSubmit}
-        className="mt-8 rounded-xl border border-[#EAE9E6] bg-white p-6 space-y-5"
+        className="mt-8 border-t border-[#EAE9E6] pt-6 space-y-5"
       >
         <h2 className="text-[16px] font-bold text-[#191918]">
           {isIt ? "Configurazione finale" : "Final configuration"}

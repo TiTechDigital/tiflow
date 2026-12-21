@@ -170,11 +170,12 @@ export default function RobotDetailPage() {
       </div>
 
       {/* Tabs */}
-      <div className="mt-6 flex items-center gap-1 overflow-x-auto flex-nowrap border-b border-[#EAE9E6] -mx-4 px-4 sm:mx-0 sm:px-0">
+      <div className="mt-6 flex items-center gap-1 flex-wrap border-b border-[#EAE9E6] -mx-4 px-4 sm:mx-0 sm:px-0">
         {tabs.map((item) => (
           <button
             key={item.id}
             type="button"
+            aria-pressed={tab === item.id}
             onClick={() => setTab(item.id)}
             className={`shrink-0 inline-flex items-center gap-2 border-b-2 px-3.5 sm:px-4 py-2.5 text-[13px] font-semibold transition cursor-pointer whitespace-nowrap -mb-px ${
               tab === item.id

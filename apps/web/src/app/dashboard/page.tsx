@@ -53,7 +53,7 @@ export default function DashboardPage() {
 
   const filters: { id: RobotStatus | "all"; label: string }[] = [
     { id: "all", label: isIt ? "Tutti" : "All" },
-    { id: "healthy", label: isIt ? "Sani" : "Healthy" },
+    { id: "healthy", label: isIt ? "Operativi" : "Healthy" },
     { id: "repairing", label: isIt ? "Riparazione" : "Repairing" },
     { id: "paused", label: isIt ? "In pausa" : "Paused" },
     { id: "needs_attention", label: isIt ? "Attenzione" : "Attention" },
@@ -85,43 +85,17 @@ export default function DashboardPage() {
       </div>
 
       {/* Top 4 KPIs — concise labels so mobile never wraps awkwardly */}
-      <div className="mt-5 sm:mt-7 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-y-6 border-y border-[#EAE9E6] py-5 sm:grid-cols-4">
         {[
-          {
-            label: isIt ? "Robot attivi" : "Active robots",
-            value: String(activeCount),
-            sub: `${state.robots.length} ${isIt ? "totali" : "total"}`,
-          },
-          {
-            label: isIt ? "Run oggi" : "Runs today",
-            value: String(state.runsToday),
-            sub: isIt ? "Tracciate" : "Logged",
-          },
-          {
-            label: isIt ? "Auto-fix (30g)" : "Auto-fixes (30d)",
-            value: String(state.repairsLast30d),
-            sub: isIt ? "In sandbox" : "In sandbox",
-          },
-          {
-            label: isIt ? "Ore risparmiate" : "Hours saved",
-            value: `${state.hoursSaved}h`,
-            sub: isIt ? "Ultimi 30 giorni" : "Last 30 days",
-          },
-        ].map((kpi) => (
-          <div
-            key={kpi.label}
-            className="rounded-xl bg-[#F6F5F4] p-4 sm:p-5 flex flex-col justify-between"
-          >
-            <p className="text-[12px] font-medium text-[#615D59] truncate">
-              {kpi.label}
-            </p>
-            <p className="mt-2 text-[26px] sm:text-[30px] font-bold tracking-[-0.03em] text-[#191918] tabular-nums leading-none">
-              {kpi.value}
-            </p>
-            <p className="mt-1.5 text-[11px] text-[#918C86] truncate">
-              {kpi.sub}
-            </p>
-          </div>
+          [isIt ? "Robot attivi" : "Active robots", `${activeCount} / ${state.robots.length}`],
+          [isIt ? "Esecuzioni oggi" : "Runs today", state.runsToday],
+          [isIt ? "Riparazioni · 30 gg" : "Repairs · 30 days", state.repairsLast30d],
+          [isIt ? "Ore risparmiate · 30 gg" : "Hours saved · 30 days", `${state.hoursSaved} h`],
+        ].map(([label, value]) => (
+          <dl key={label} className="flex flex-col justify-between px-2 even:border-l border-[#EAE9E6] sm:not-first:border-l sm:px-4 first:sm:pl-0">
+            <dt className="text-xs font-medium text-[#615D59]">{label}</dt>
+            <dd className="mt-2 text-2xl font-semibold tracking-tight tabular-nums">{value}</dd>
+          </dl>
         ))}
       </div>
 
@@ -153,11 +127,12 @@ export default function DashboardPage() {
 
       {/* Search & Filters */}
       <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0">
+        <div className="flex items-center gap-1.5 flex-wrap">
           {filters.map((f) => (
             <button
               key={f.id}
               type="button"
+              aria-pressed={filter === f.id}
               onClick={() => setFilter(f.id)}
               className={`shrink-0 rounded-md px-3 py-1.5 text-[12px] font-semibold transition cursor-pointer whitespace-nowrap ${
                 filter === f.id
@@ -170,10 +145,11 @@ export default function DashboardPage() {
           ))}
         </div>
 
-        <div className="relative w-full sm:w-64">
+        <div className="relative w-full sm:w-56 shrink-0">
           <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#918C86]" />
           <input
-            type="text"
+            type="search"
+            aria-label={isIt ? "Cerca" : "Search"}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={isIt ? "Cerca robot o portale…" : "Search robot or portal…"}
@@ -182,8 +158,8 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* MOBILE NATIVE CARDS (md:hidden) — zero horizontal scroll, zero broken wrapping */}
-      <div className="mt-4 space-y-3 md:hidden">
+      {/* MOBILE NATIVE CARDS (xl:hidden sm:grid sm:grid-cols-2 sm:gap-4 sm:space-y-0) — zero horizontal scroll, zero broken wrapping */}
+      <div className="mt-4 space-y-3 xl:hidden sm:grid sm:grid-cols-2 sm:gap-4 sm:space-y-0">
         {filteredRobots.length === 0 ? (
           <div className="rounded-xl border border-[#EAE9E6] bg-white p-8 text-center text-[13px] text-[#918C86]">
             {isIt
@@ -244,7 +220,7 @@ export default function DashboardPage() {
                     className={`relative inline-flex h-5 w-9 shrink-0 rounded-full transition-colors cursor-pointer ${
                       robot.enabled ? "bg-[#0075DE]" : "bg-[#D6D3CD]"
                     }`}
-                    aria-label={isIt ? "Attiva/Disattiva" : "Toggle robot"}
+                    aria-label={`${isIt ? "Attiva/Disattiva" : "Toggle robot"} ${robot.name}`}
                   >
                     <span
                       className={`inline-block h-4 w-4 rounded-full bg-white shadow-xs transform transition-transform mt-0.5 ${
@@ -259,30 +235,30 @@ export default function DashboardPage() {
         )}
       </div>
 
-      {/* DESKTOP TABLE (hidden md:block) — crisp alignment & whitespace-nowrap */}
-      <div className="mt-4 hidden md:block overflow-x-auto rounded-xl border border-[#EAE9E6] bg-white">
+      {/* DESKTOP TABLE (hidden xl:block) — crisp alignment & whitespace-nowrap */}
+      <div className="mt-4 hidden xl:block overflow-x-auto rounded-xl border border-[#EAE9E6] bg-white">
         <table className="w-full border-collapse text-left text-[13px]">
           <thead>
             <tr className="border-b border-[#EAE9E6] bg-[#FAF9F7] text-[12px] font-semibold text-[#615D59]">
-              <th className="px-5 py-3">{isIt ? "Nome" : "Name"}</th>
-              <th className="px-4 py-3">{isIt ? "Portale" : "Portal"}</th>
-              <th className="px-4 py-3 whitespace-nowrap">
+              <th className="px-3 py-3">{isIt ? "Nome" : "Name"}</th>
+              <th className="px-2 py-3">{isIt ? "Portale" : "Portal"}</th>
+              <th className="px-2 py-3">
                 {isIt ? "Programmazione" : "Schedule"}
               </th>
-              <th className="px-4 py-3 whitespace-nowrap">
+              <th className="px-2 py-3">
                 {isIt ? "Ultima esecuzione" : "Last run"}
               </th>
-              <th className="px-4 py-3">{isIt ? "Stato" : "Status"}</th>
-              <th className="px-4 py-3 whitespace-nowrap">
+              <th className="px-2 py-3">{isIt ? "Stato" : "Status"}</th>
+              <th className="px-2 py-3">
                 {isIt ? "Ultima riparazione" : "Last repair"}
               </th>
-              <th className="px-5 py-3 text-right">{isIt ? "Azioni" : "Actions"}</th>
+              <th className="px-3 py-3 text-right">{isIt ? "Azioni" : "Actions"}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#F1F0EE]">
             {filteredRobots.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-5 py-10 text-center text-[#918C86]">
+                <td colSpan={7} className="px-3 py-10 text-center text-[#918C86]">
                   {isIt
                     ? "Nessun robot trovato con questi filtri."
                     : "No robots match these filters."}
@@ -294,10 +270,10 @@ export default function DashboardPage() {
                   key={robot.id}
                   className="hover:bg-[#FAF9F7] transition-colors"
                 >
-                  <td className="px-5 py-4">
+                  <td className="px-3 py-4">
                     <Link
                       href={`/robots/${robot.id}`}
-                      className="font-semibold text-[#191918] hover:text-[#0075DE] transition-colors whitespace-nowrap"
+                      className="font-semibold text-[#191918] hover:text-[#0075DE] transition-colors wrap-anywhere"
                     >
                       {robot.name}
                     </Link>
@@ -306,22 +282,22 @@ export default function DashboardPage() {
                       {isIt ? "doc" : "docs"}
                     </p>
                   </td>
-                  <td className="px-4 py-4 text-[#615D59] whitespace-nowrap">
+                  <td className="px-2 py-4 text-[#615D59] wrap-anywhere">
                     {robot.portalName}
                   </td>
-                  <td className="px-4 py-4 text-[#615D59] whitespace-nowrap">
+                  <td className="px-2 py-4 text-[#615D59] wrap-anywhere">
                     {isIt ? robot.scheduleLabelIt : robot.scheduleLabelEn}
                   </td>
-                  <td className="px-4 py-4 text-[#615D59] tabular-nums whitespace-nowrap">
+                  <td className="px-2 py-4 text-[#615D59] tabular-nums whitespace-nowrap">
                     {formatDate(robot.lastRunAt, state.locale)}
                   </td>
-                  <td className="px-4 py-4">
+                  <td className="px-2 py-4">
                     <RobotStatusBadge status={robot.status} locale={state.locale} />
                   </td>
-                  <td className="px-4 py-4 text-[#615D59] tabular-nums whitespace-nowrap">
+                  <td className="px-2 py-4 text-[#615D59] tabular-nums whitespace-nowrap">
                     {formatDate(robot.lastRepairAt, state.locale)}
                   </td>
-                  <td className="px-5 py-4">
+                  <td className="px-3 py-4">
                     <div className="flex items-center justify-end gap-3">
                       <button
                         type="button"
@@ -341,7 +317,7 @@ export default function DashboardPage() {
                         className={`relative inline-flex h-5 w-9 shrink-0 rounded-full transition-colors cursor-pointer ${
                           robot.enabled ? "bg-[#0075DE]" : "bg-[#D6D3CD]"
                         }`}
-                        aria-label={isIt ? "Attiva/Disattiva" : "Toggle robot"}
+                        aria-label={`${isIt ? "Attiva/Disattiva" : "Toggle robot"} ${robot.name}`}
                       >
                         <span
                           className={`inline-block h-4 w-4 rounded-full bg-white shadow-xs transform transition-transform mt-0.5 ${
