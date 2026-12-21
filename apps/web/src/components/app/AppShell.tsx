@@ -77,10 +77,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Link href="/dashboard" className="flex items-center gap-2.5 px-2 pb-5">
             <TiflowLogo className="h-6 w-6" />
             <div className="leading-tight min-w-0">
-              <span className="block text-[15px] font-bold tracking-[-0.02em] text-[#191918]">
+              <span className="block text-base font-bold tracking-[-0.02em] text-[#191918]">
                 Tiflow
               </span>
-              <span className="block text-[10px] font-medium text-[#918C86] truncate">
+              <span className="block text-xs font-medium text-[var(--ink-subtle)] truncate">
                 {state.settings.companyName}
               </span>
             </div>
@@ -93,7 +93,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center justify-between rounded-[6px] px-2.5 py-2 text-[13px] font-medium transition ${
+                  aria-current={item.active ? "page" : undefined}
+                  className={`flex items-center justify-between rounded-[6px] px-2.5 py-2 text-sm font-medium transition ${
                     item.active
                       ? "bg-white text-[#191918] shadow-xs"
                       : "text-[#615D59] hover:bg-[#ECEBE8] hover:text-[#191918]"
@@ -102,13 +103,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <span className="flex items-center gap-2.5">
                     <Icon
                       className={`h-4 w-4 ${
-                        item.active ? "text-[#0075DE]" : "text-[#918C86]"
+                        item.active ? "text-[#0066C4]" : "text-[var(--ink-subtle)]"
                       }`}
                     />
                     {item.label}
                   </span>
                   {item.badge !== undefined && (
-                    <span className="rounded-full bg-[#FDF2F0] px-1.5 py-0.5 text-[10px] font-bold text-[#C4554D] tabular-nums">
+                    <span className="rounded-full bg-[#FDF2F0] px-1.5 py-0.5 text-xs font-bold text-[#A83930] tabular-nums">
                       {item.badge}
                     </span>
                   )}
@@ -120,12 +121,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <div className="space-y-3 border-t border-[#E6E4DF] pt-4">
           <div className="flex items-center justify-between px-2">
-            <span className="text-[11px] font-medium text-[#918C86]">
+            <span className="text-caption font-medium text-[var(--ink-subtle)]">
               {isIt ? "Lingua" : "Language"}
             </span>
-            <div className="inline-flex rounded-[5px] bg-[#EAE9E6] p-0.5 text-[11px] font-semibold">
+            <div className="inline-flex rounded-[5px] bg-[#EAE9E6] p-0.5 text-caption font-semibold">
               <button
                 type="button"
+                aria-pressed={state.locale === "it"}
                 onClick={() => setLocale("it")}
                 className={`rounded-[3px] px-2 py-0.5 cursor-pointer transition ${
                   state.locale === "it"
@@ -137,6 +139,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </button>
               <button
                 type="button"
+                aria-pressed={state.locale === "en"}
                 onClick={() => setLocale("en")}
                 className={`rounded-[3px] px-2 py-0.5 cursor-pointer transition ${
                   state.locale === "en"
@@ -151,10 +154,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           <Link
             href="/"
-            className="flex items-center justify-between rounded-[6px] px-2.5 py-1.5 text-[12px] font-medium text-[#615D59] hover:bg-[#ECEBE8] hover:text-[#191918] transition"
+            className="flex items-center justify-between rounded-[6px] px-2.5 py-1.5 text-caption font-medium text-[#615D59] hover:bg-[#ECEBE8] hover:text-[#191918] transition"
           >
             <span>{isIt ? "Sito pubblico" : "Public landing"}</span>
-            <ExternalLink className="h-3.5 w-3.5 text-[#918C86]" />
+            <ExternalLink className="h-3.5 w-3.5 text-[var(--ink-subtle)]" />
           </Link>
 
           <Link
@@ -162,19 +165,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className="flex items-center justify-between gap-2 rounded-lg border border-[#E6E4DF] bg-white p-2.5 hover:border-[#CFCBC4] transition"
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#191918] text-[10px] font-bold text-white">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#191918] text-xs font-bold text-white">
                 {activeAccount.initials}
               </span>
               <div className="min-w-0 leading-tight">
-                <p className="text-[12px] font-semibold text-[#191918] truncate">
+                <p className="text-caption font-semibold text-[#191918] truncate">
                   {activeAccount.name}
                 </p>
-                <p className="text-[10px] text-[#918C86] truncate">
-                  {activeAccount.email}
+                <p className="text-xs text-[var(--ink-subtle)] truncate">
+                  {isIt ? "Cambia ambiente" : "Switch workspace"}
                 </p>
               </div>
             </div>
-            <LogOut className="h-3.5 w-3.5 shrink-0 text-[#918C86]" />
+            <LogOut className="h-3.5 w-3.5 shrink-0 text-[var(--ink-subtle)]" />
           </Link>
         </div>
       </aside>
@@ -185,7 +188,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between border-b border-[#EAE9E6] bg-white/95 backdrop-blur-md px-4 h-14">
           <Link href="/dashboard" className="flex items-center gap-2 min-w-0">
             <TiflowLogo className="h-5 w-5 shrink-0" />
-            <span className="text-[15px] font-bold tracking-[-0.02em] text-[#191918]">
+            <span className="text-base font-bold tracking-[-0.02em] text-[#191918]">
               Tiflow
             </span>
           </Link>
@@ -194,7 +197,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => setAccountSheetOpen(true)}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-[#191918] text-[11px] font-bold text-white active:scale-95 transition"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-[#191918] text-caption font-bold text-white active:scale-95 transition"
               aria-label="Account"
             >
               {activeAccount.initials}
@@ -218,8 +221,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`relative flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition ${
-                    item.active ? "text-[#0075DE]" : "text-[#615D59]"
+                  aria-current={item.active ? "page" : undefined}
+                  className={`relative flex flex-col items-center justify-center gap-1 text-xs font-semibold transition ${
+                    item.active ? "text-[#0066C4]" : "text-[#615D59]"
                   }`}
                 >
                   <span className="relative">
@@ -250,14 +254,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           >
             <div className="flex items-center justify-between border-b border-[#F1F0EE] pb-3">
               <div className="flex items-center gap-3 min-w-0">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#191918] text-[12px] font-bold text-white">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#191918] text-caption font-bold text-white">
                   {activeAccount.initials}
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[14px] font-bold text-[#191918] truncate">
+                  <p className="text-ui font-bold text-[#191918] truncate">
                     {activeAccount.name}
                   </p>
-                  <p className="text-[12px] text-[#615D59] truncate">
+                  <p className="text-caption text-[#615D59] truncate">
                     {state.settings.companyName}
                   </p>
                 </div>
@@ -273,12 +277,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
 
             <div className="flex items-center justify-between">
-              <span className="text-[13px] font-medium text-[#615D59]">
+              <span className="text-sm font-medium text-[#615D59]">
                 {isIt ? "Lingua interfaccia" : "Interface language"}
               </span>
-              <div className="inline-flex rounded-md bg-[#F6F5F4] p-0.5 text-[12px] font-semibold">
+              <div className="inline-flex rounded-md bg-[#F6F5F4] p-0.5 text-caption font-semibold">
                 <button
                   type="button"
+                  aria-pressed={state.locale === "it"}
                   onClick={() => setLocale("it")}
                   className={`rounded-[4px] px-3 py-1 cursor-pointer ${
                     state.locale === "it" ? "bg-white text-[#191918] shadow-xs" : "text-[#615D59]"
@@ -288,6 +293,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </button>
                 <button
                   type="button"
+                  aria-pressed={state.locale === "en"}
                   onClick={() => setLocale("en")}
                   className={`rounded-[4px] px-3 py-1 cursor-pointer ${
                     state.locale === "en" ? "bg-white text-[#191918] shadow-xs" : "text-[#615D59]"
@@ -302,7 +308,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Link
                 href="/"
                 onClick={() => setAccountSheetOpen(false)}
-                className="flex items-center justify-center gap-1.5 rounded-lg border border-[#EAE9E6] bg-[#FAF9F7] py-2.5 text-[13px] font-semibold text-[#191918]"
+                className="flex items-center justify-center gap-1.5 rounded-lg border border-[#EAE9E6] bg-[#FAF9F7] py-2.5 text-sm font-semibold text-[#191918]"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
                 {isIt ? "Sito" : "Landing"}
@@ -310,7 +316,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Link
                 href="/login"
                 onClick={() => setAccountSheetOpen(false)}
-                className="flex items-center justify-center gap-1.5 rounded-lg bg-[#191918] py-2.5 text-[13px] font-semibold text-white"
+                className="flex items-center justify-center gap-1.5 rounded-lg bg-[#191918] py-2.5 text-sm font-semibold text-white"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 {isIt ? "Cambia account" : "Switch account"}
@@ -322,21 +328,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Live Toast Notifications */}
       {toasts.length > 0 && (
-        <div className="fixed bottom-20 lg:bottom-5 left-4 right-4 lg:left-auto lg:right-5 z-50 flex flex-col gap-2 lg:max-w-sm">
+        <div role="status" className="fixed bottom-20 lg:bottom-5 left-4 right-4 lg:left-auto lg:right-5 z-50 flex flex-col gap-2 lg:max-w-sm">
           {toasts.map((toast) => (
-            <div
+            <button type="button"
               key={toast.id}
               onClick={() => dismissToast(toast.id)}
-              className={`cursor-pointer rounded-lg border px-4 py-3 text-[13px] font-medium shadow-md transition ${
+              className={`cursor-pointer rounded-lg border px-4 py-3 text-sm font-medium shadow-md transition ${
                 toast.tone === "warn"
                   ? "border-[#F5D0C9] bg-[#FDF2F0] text-[#9C2F27]"
                   : toast.tone === "success"
-                    ? "border-[#C2E3DC] bg-[#E6F4F1] text-[#0F7B6C]"
+                    ? "border-[#C2E3DC] bg-[#E6F4F1] text-[#086759]"
                     : "border-[#E5E4E0] bg-white text-[#191918]"
               }`}
             >
               {toast.message}
-            </div>
+            </button>
           ))}
         </div>
       )}

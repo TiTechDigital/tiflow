@@ -58,7 +58,7 @@ export default function ConnectionsPage() {
           <h1 className="text-[28px] font-bold tracking-[-0.025em] text-[#191918]">
             {isIt ? "Connessioni portali" : "Portal connections"}
           </h1>
-          <p className="mt-1 text-[14px] text-[#615D59]">
+          <p className="mt-1 text-ui text-[#615D59]">
             {isIt
               ? "Accedi tu stesso in sessione protetta. Nessun robot parte senza mandato scritto attivo."
               : "Sign in yourself via a protected session. No robot runs without an active written mandate."}
@@ -68,7 +68,7 @@ export default function ConnectionsPage() {
         <button
           type="button"
           onClick={() => setShowAdd(true)}
-          className="inline-flex items-center gap-2 rounded-[6px] bg-[#0075DE] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#0061B8] cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-[6px] bg-[#0066C4] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0061B8] cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           {isIt ? "Collega portale" : "Connect portal"}
@@ -89,10 +89,10 @@ export default function ConnectionsPage() {
               <div>
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h2 className="text-[16px] font-bold text-[#191918]">
+                    <h2 className="text-base font-bold text-[#191918]">
                       {conn.name}
                     </h2>
-                    <p className="mt-0.5 font-mono text-[11px] text-[#918C86] break-all">
+                    <p className="mt-0.5 font-mono text-caption text-[var(--ink-subtle)] break-all">
                       {conn.portalUrl}
                     </p>
                   </div>
@@ -102,13 +102,13 @@ export default function ConnectionsPage() {
                   />
                 </div>
 
-                <div className="mt-4 space-y-3 border-y border-[#EAE9E6] py-4 text-[12px]">
+                <div className="mt-4 space-y-3 border-y border-[#EAE9E6] py-4 text-caption">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-[#615D59]">
                       <Lock className="h-3.5 w-3.5" />
                       {isIt ? "Stato sessione (AES-256)" : "Session state (AES-256)"}
                     </span>
-                    <span className="font-mono text-[11px] text-[#191918] truncate max-w-[180px]">
+                    <span className="font-mono text-caption text-[#191918] truncate max-w-[180px]">
                       {conn.sessionMasked}
                     </span>
                   </div>
@@ -131,16 +131,16 @@ export default function ConnectionsPage() {
               </div>
 
               <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3">
-                <label className="inline-flex items-center gap-2 text-[12px] font-semibold text-[#191918] cursor-pointer">
+                <label className="inline-flex items-center gap-2 text-caption font-semibold text-[#191918] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={conn.mandateAccepted}
                     onChange={() => toggleMandate(conn.id)}
-                    className="h-4 w-4 accent-[#0075DE] cursor-pointer shrink-0"
+                    className="h-4 w-4 accent-[#0066C4] cursor-pointer shrink-0"
                   />
                   <ShieldCheck
                     className={`h-3.5 w-3.5 shrink-0 ${
-                      conn.mandateAccepted ? "text-[#0F7B6C]" : "text-[#C4554D]"
+                      conn.mandateAccepted ? "text-[#086759]" : "text-[#A83930]"
                     }`}
                   />
                   <span className="whitespace-nowrap">
@@ -155,16 +155,16 @@ export default function ConnectionsPage() {
                 </label>
 
                 <div className="flex items-center justify-between sm:justify-end gap-2.5">
-                  <span className="text-[11px] text-[#918C86] whitespace-nowrap">
+                  <span className="text-caption text-[var(--ink-subtle)] whitespace-nowrap">
                     {linkedCount} {isIt ? "robot" : "robots"}
                   </span>
                   <button
                     type="button"
                     onClick={() => setReconnectId(conn.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-[6px] px-3 py-1.5 text-[12px] font-semibold transition cursor-pointer whitespace-nowrap ${
+                    className={`inline-flex items-center gap-1.5 rounded-[6px] px-3 py-1.5 text-caption font-semibold transition cursor-pointer whitespace-nowrap ${
                       conn.status === "connected"
                         ? "border border-[#EAE9E6] bg-white text-[#191918] hover:bg-[#F6F5F4]"
-                        : "bg-[#0075DE] text-white hover:bg-[#0061B8]"
+                        : "bg-[#0066C4] text-white hover:bg-[#0061B8]"
                     }`}
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
@@ -206,12 +206,12 @@ export default function ConnectionsPage() {
               <button
                 type="button"
                 onClick={() => setReconnectId(null)}
-                className="rounded-md p-1 text-[#918C86] hover:bg-[#F6F5F4]"
+                className="rounded-md p-1 text-[var(--ink-subtle)] hover:bg-[#F6F5F4]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <p className="text-[13px] text-[#615D59] leading-relaxed">
+            <p className="text-sm text-[#615D59] leading-relaxed">
               {isIt
                 ? `Approva il nuovo accesso su ${reconnectingConn.name}. Tiflow salva solo lo stato di sessione cifrato con AES-256.`
                 : `Approve a fresh login for ${reconnectingConn.name}. Tiflow only stores the AES-256 encrypted session state.`}
@@ -219,22 +219,23 @@ export default function ConnectionsPage() {
             <form onSubmit={handleConfirmReconnect} className="mt-4 space-y-4">
               {reconnectingConn.status === "needs_2fa" && (
                 <div>
-                  <label className="block text-[12px] font-semibold text-[#191918] mb-1">
+                  <label htmlFor="field-1" className="block text-caption font-semibold text-[#191918] mb-1">
                     {isIt ? "Codice OTP (6 cifre demo)" : "OTP code (6-digit demo)"}
                   </label>
                   <input
+                    id="field-1"
                     type="text"
                     required
                     value={otpCode}
                     onChange={(e) => setOtpCode(e.target.value)}
                     placeholder="123456"
-                    className="w-full rounded-[6px] border border-[#EAE9E6] px-3 py-2 font-mono text-[14px] tracking-widest outline-none focus:border-[#0075DE]"
+                    className="w-full rounded-[6px] border border-[#EAE9E6] px-3 py-2 font-mono text-ui tracking-widest outline-none focus:border-[#0066C4]"
                   />
                 </div>
               )}
               <button
                 type="submit"
-                className="w-full rounded-[6px] bg-[#0075DE] py-2.5 text-[13px] font-semibold text-white hover:bg-[#0061B8] cursor-pointer"
+                className="w-full rounded-[6px] bg-[#0066C4] py-2.5 text-sm font-semibold text-white hover:bg-[#0061B8] cursor-pointer"
               >
                 {isIt ? "Conferma e salva sessione" : "Confirm & save session"}
               </button>
@@ -260,43 +261,45 @@ export default function ConnectionsPage() {
               <button
                 type="button"
                 onClick={() => setShowAdd(false)}
-                className="rounded-md p-1 text-[#918C86] hover:bg-[#F6F5F4]"
+                className="rounded-md p-1 text-[var(--ink-subtle)] hover:bg-[#F6F5F4]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <form onSubmit={handleAdd} className="space-y-4">
               <div>
-                <label className="block text-[12px] font-semibold text-[#191918] mb-1">
+                <label htmlFor="field-2" className="block text-caption font-semibold text-[#191918] mb-1">
                   {isIt ? "Nome portale" : "Portal name"}
                 </label>
                 <input
+                  id="field-2"
                   required
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder="Es. Pam Panorama Fornitori"
-                  className="w-full rounded-[6px] border border-[#EAE9E6] px-3 py-2 text-[13px] outline-none focus:border-[#0075DE]"
+                  className="w-full rounded-[6px] border border-[#EAE9E6] px-3 py-2 text-sm outline-none focus:border-[#0066C4]"
                 />
               </div>
               <div>
-                <label className="block text-[12px] font-semibold text-[#191918] mb-1">
+                <label htmlFor="field-3" className="block text-caption font-semibold text-[#191918] mb-1">
                   URL
                 </label>
                 <input
+                  id="field-3"
                   required
                   type="url"
                   value={newUrl}
                   onChange={(e) => setNewUrl(e.target.value)}
                   placeholder="https://fornitori.esempio.it"
-                  className="w-full rounded-[6px] border border-[#EAE9E6] px-3 py-2 font-mono text-[12px] outline-none focus:border-[#0075DE]"
+                  className="w-full rounded-[6px] border border-[#EAE9E6] px-3 py-2 font-mono text-caption outline-none focus:border-[#0066C4]"
                 />
               </div>
-              <label className="flex items-start gap-2.5 text-[12px] text-[#191918] cursor-pointer">
+              <label className="flex items-start gap-2.5 text-caption text-[#191918] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={newMandate}
                   onChange={(e) => setNewMandate(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 accent-[#0075DE]"
+                  className="mt-0.5 h-4 w-4 accent-[#0066C4]"
                 />
                 <span>
                   {isIt
@@ -304,12 +307,12 @@ export default function ConnectionsPage() {
                     : "I confirm the written mandate authorising Tiflow to access this portal on our behalf."}
                 </span>
               </label>
-              <label className="flex items-start gap-2.5 text-[12px] text-[#615D59] cursor-pointer">
+              <label className="flex items-start gap-2.5 text-caption text-[#615D59] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={newStoreCreds}
                   onChange={(e) => setNewStoreCreds(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 accent-[#0075DE]"
+                  className="mt-0.5 h-4 w-4 accent-[#0066C4]"
                 />
                 <span>
                   {isIt
@@ -319,7 +322,7 @@ export default function ConnectionsPage() {
               </label>
               <button
                 type="submit"
-                className="w-full rounded-[6px] bg-[#0075DE] py-2.5 text-[13px] font-semibold text-white hover:bg-[#0061B8] cursor-pointer"
+                className="w-full rounded-[6px] bg-[#0066C4] py-2.5 text-sm font-semibold text-white hover:bg-[#0061B8] cursor-pointer"
               >
                 {isIt ? "Salva connessione" : "Save connection"}
               </button>

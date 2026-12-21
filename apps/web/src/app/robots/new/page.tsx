@@ -188,7 +188,7 @@ export default function NewRobotPage() {
     <AppShell>
       <Link
         href="/dashboard"
-        className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#615D59] hover:text-[#191918] mb-5"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#615D59] hover:text-[#191918] mb-5"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         {isIt ? "Tutti i robot" : "All robots"}
@@ -197,7 +197,7 @@ export default function NewRobotPage() {
       <h1 className="text-[28px] font-bold tracking-[-0.025em] text-[#191918]">
         {isIt ? "Nuovo robot" : "New robot"}
       </h1>
-      <p className="mt-1 text-[14px] text-[#615D59]">
+      <p className="mt-1 text-ui text-[#615D59]">
         {isIt
           ? "Scegli come creare i passi: da un template GDO, registrando i clic o descrivendo il lavoro in italiano."
           : "Choose how to define steps: from a GDO template, by clicking through the portal, or describing the job in plain language."}
@@ -216,17 +216,17 @@ export default function NewRobotPage() {
               onClick={() => setMode(m.id)}
               className={`border-b-2 p-4 text-left transition cursor-pointer ${
                 active
-                  ? "border-[#0075DE] bg-[#EBF5FE]/40"
+                  ? "border-[#0066C4] bg-[#EBF5FE]/40"
                   : "border-[#EAE9E6] bg-white hover:bg-[#FAF9F7]"
               }`}
             >
               <Icon
-                className={`h-4 w-4 ${active ? "text-[#0075DE]" : "text-[#615D59]"}`}
+                className={`h-4 w-4 ${active ? "text-[#0066C4]" : "text-[#615D59]"}`}
               />
-              <p className="mt-2.5 text-[14px] font-bold text-[#191918]">
+              <p className="mt-2.5 text-ui font-bold text-[#191918]">
                 {m.label}
               </p>
-              <p className="mt-0.5 text-[12px] text-[#615D59]">{m.desc}</p>
+              <p className="mt-0.5 text-caption text-[#615D59]">{m.desc}</p>
             </button>
           );
         })}
@@ -251,22 +251,22 @@ export default function NewRobotPage() {
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[15px] font-bold text-[#191918]">
+                    <span className="text-base font-bold text-[#191918]">
                       {isIt ? tpl.nameIt : tpl.nameEn}
                     </span>
                     {selected && (
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#0075DE] text-white">
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#0066C4] text-white">
                         <Check className="h-3 w-3" />
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 font-mono text-[11px] text-[#918C86]">
+                  <p className="mt-1 font-mono text-caption text-[var(--ink-subtle)]">
                     {tpl.portalHint}
                   </p>
-                  <p className="mt-2 text-[13px] leading-[1.55] text-[#615D59]">
+                  <p className="mt-2 text-sm leading-[1.55] text-[#615D59]">
                     {isIt ? tpl.descIt : tpl.descEn}
                   </p>
-                  <p className="mt-3 text-[11px] font-semibold text-[#615D59]">
+                  <p className="mt-3 text-caption font-semibold text-[#615D59]">
                     {tpl.steps.length} {isIt ? "passi inclusi" : "steps included"} · ~{tpl.expectedDocs}{" "}
                     {isIt ? "doc" : "docs"}
                   </p>
@@ -280,9 +280,9 @@ export default function NewRobotPage() {
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
             {/* Simulated remote browser */}
             <div className="lg:col-span-7 rounded-xl border border-[#EAE9E6] bg-white overflow-hidden">
-              <div className="flex items-center justify-between border-b border-[#EAE9E6] bg-[#FAF9F7] px-4 py-2.5 text-[11px] font-mono text-[#615D59]">
+              <div className="flex items-center justify-between border-b border-[#EAE9E6] bg-[#FAF9F7] px-4 py-2.5 text-caption font-mono text-[#615D59]">
                 <span>● REC · fornitori.esempio.it/home</span>
-                <span className="text-[#C4554D] font-semibold">
+                <span className="text-[#A83930] font-semibold">
                   {isIt ? "Clicca per registrare" : "Click to record"}
                 </span>
               </div>
@@ -299,7 +299,7 @@ export default function NewRobotPage() {
                         expectedState: "table.documents",
                       })
                     }
-                    className="shrink-0 sm:w-full rounded-[5px] bg-white px-2.5 py-2 text-left text-[12px] font-medium text-[#191918] border border-[#E5E4E0] hover:border-[#0075DE] cursor-pointer whitespace-nowrap"
+                    className="shrink-0 sm:w-full rounded-[5px] bg-white px-2.5 py-2 text-left text-caption font-medium text-[#191918] border border-[#E5E4E0] hover:border-[#0066C4] cursor-pointer whitespace-nowrap"
                   >
                     Note di credito
                   </button>
@@ -314,7 +314,7 @@ export default function NewRobotPage() {
                         expectedState: "table.rebates",
                       })
                     }
-                    className="shrink-0 sm:w-full rounded-[5px] bg-white px-2.5 py-2 text-left text-[12px] font-medium text-[#191918] border border-[#E5E4E0] hover:border-[#0075DE] cursor-pointer whitespace-nowrap"
+                    className="shrink-0 sm:w-full rounded-[5px] bg-white px-2.5 py-2 text-left text-caption font-medium text-[#191918] border border-[#E5E4E0] hover:border-[#0066C4] cursor-pointer whitespace-nowrap"
                   >
                     Premi fine anno
                   </button>
@@ -331,12 +331,12 @@ export default function NewRobotPage() {
                         expectedState: "Righe >= 1",
                       })
                     }
-                    className="w-full rounded-lg border border-dashed border-[#CFCBC4] p-4 text-left hover:border-[#0075DE] hover:bg-[#EBF5FE]/30 transition cursor-pointer"
+                    className="w-full rounded-lg border border-dashed border-[#CFCBC4] p-4 text-left hover:border-[#0066C4] hover:bg-[#EBF5FE]/30 transition cursor-pointer"
                   >
-                    <p className="text-[12px] font-semibold text-[#191918]">
+                    <p className="text-caption font-semibold text-[#191918]">
                       {isIt ? "Tabella documenti (clicca per estrarre)" : "Documents table (click to extract)"}
                     </p>
-                    <p className="mt-1 font-mono text-[11px] text-[#918C86]">
+                    <p className="mt-1 font-mono text-caption text-[var(--ink-subtle)]">
                       NC-2025/0418 · NC-2025/0419 · NC-2025/0420
                     </p>
                   </button>
@@ -353,7 +353,7 @@ export default function NewRobotPage() {
                           expectedState: "PDF >= 1",
                         })
                       }
-                      className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#0075DE] px-3 py-1.5 text-[12px] font-semibold text-white cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#0066C4] px-3 py-1.5 text-caption font-semibold text-white cursor-pointer"
                     >
                       <FileText className="h-3.5 w-3.5" />
                       {isIt ? "Scarica PDF" : "Download PDF"}
@@ -369,7 +369,7 @@ export default function NewRobotPage() {
                           expectedState: "CSV >= 1",
                         })
                       }
-                      className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#E5E4E0] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#191918] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#E5E4E0] bg-white px-3 py-1.5 text-caption font-semibold text-[#191918] cursor-pointer"
                     >
                       {isIt ? "Esporta CSV" : "Export CSV"}
                     </button>
@@ -380,20 +380,20 @@ export default function NewRobotPage() {
 
             {/* Recorded steps list */}
             <div className="lg:col-span-5 rounded-xl bg-[#F6F5F4] p-4 space-y-2">
-              <p className="text-[12px] font-bold text-[#191918] px-1">
+              <p className="text-caption font-bold text-[#191918] px-1">
                 {isIt ? "Passi registrati" : "Recorded steps"} ({recordedSteps.length})
               </p>
               {recordedSteps.map((s, idx) => (
                 <div
                   key={s.id}
-                  className="flex items-start justify-between gap-2 rounded-lg bg-white border border-[#EAE9E6] p-3 text-[12px]"
+                  className="flex items-start justify-between gap-2 rounded-lg bg-white border border-[#EAE9E6] p-3 text-caption"
                 >
                   <div className="min-w-0">
-                    <span className="font-mono text-[10px] font-semibold text-[#0075DE]">
+                    <span className="font-mono text-xs font-semibold text-[#0066C4]">
                       {idx + 1}. {s.action}
                     </span>
                     <p className="font-medium text-[#191918] truncate">{s.intent}</p>
-                    <p className="font-mono text-[10px] text-[#918C86] truncate">
+                    <p className="font-mono text-xs text-[var(--ink-subtle)] truncate">
                       {s.primarySelector}
                     </p>
                   </div>
@@ -403,7 +403,7 @@ export default function NewRobotPage() {
                       onClick={() =>
                         setRecordedSteps((prev) => prev.filter((x) => x.id !== s.id))
                       }
-                      className="p-1 text-[#918C86] hover:text-[#C4554D] cursor-pointer"
+                      className="p-1 text-[var(--ink-subtle)] hover:text-[#A83930] cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -416,22 +416,23 @@ export default function NewRobotPage() {
 
         {mode === "ai" && (
           <div className="rounded-xl bg-[#F6F5F4] p-6 space-y-4">
-            <label className="block text-[13px] font-semibold text-[#191918]">
+            <label htmlFor="robot-description" className="block text-sm font-semibold text-[#191918]">
               {isIt
                 ? "Descrivi in italiano cosa deve fare il robot"
                 : "Describe what the robot should collect"}
             </label>
             <textarea
+              id="robot-description"
               rows={3}
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
-              className="w-full rounded-lg border border-[#E5E4E0] bg-white px-4 py-3 text-[14px] text-[#191918] outline-none focus:border-[#0075DE] resize-none"
+              className="w-full rounded-lg border border-[#E5E4E0] bg-white px-4 py-3 text-ui text-[#191918] outline-none focus:border-[#0066C4] resize-none"
             />
             <button
               type="button"
               onClick={handleGenerateDraft}
               disabled={drafting || !prompt.trim()}
-              className="inline-flex items-center gap-2 rounded-[6px] bg-[#191918] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#0075DE] disabled:opacity-60 transition cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-[6px] bg-[#191918] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0066C4] disabled:opacity-60 transition cursor-pointer"
             >
               <Sparkles className="h-4 w-4" />
               {drafting
@@ -445,7 +446,7 @@ export default function NewRobotPage() {
 
             {draftedSteps.length > 0 && (
               <div className="pt-2 space-y-2">
-                <p className="text-[12px] font-bold text-[#191918]">
+                <p className="text-caption font-bold text-[#191918]">
                   {isIt
                     ? "Bozza proposta (conferma per salvare)"
                     : "Drafted steps (confirm to save)"}
@@ -453,15 +454,15 @@ export default function NewRobotPage() {
                 {draftedSteps.map((s, idx) => (
                   <div
                     key={s.id}
-                    className="rounded-lg border border-[#EAE9E6] bg-white p-3.5 text-[13px]"
+                    className="rounded-lg border border-[#EAE9E6] bg-white p-3.5 text-sm"
                   >
-                    <span className="font-mono text-[11px] font-semibold text-[#0075DE]">
+                    <span className="font-mono text-caption font-semibold text-[#0066C4]">
                       {idx + 1}. {s.action}
                     </span>
                     <span className="ml-2 font-medium text-[#191918]">
                       {s.intent}
                     </span>
-                    <p className="mt-1 font-mono text-[11px] text-[#615D59]">
+                    <p className="mt-1 font-mono text-caption text-[#615D59]">
                       {s.primarySelector}
                     </p>
                   </div>
@@ -477,31 +478,33 @@ export default function NewRobotPage() {
         onSubmit={handleSubmit}
         className="mt-8 border-t border-[#EAE9E6] pt-6 space-y-5"
       >
-        <h2 className="text-[16px] font-bold text-[#191918]">
+        <h2 className="text-base font-bold text-[#191918]">
           {isIt ? "Configurazione finale" : "Final configuration"}
         </h2>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="sm:col-span-2">
-            <label className="block text-[12px] font-semibold text-[#615D59] mb-1.5">
+            <label htmlFor="field-1" className="block text-caption font-semibold text-[#615D59] mb-1.5">
               {isIt ? "Nome robot" : "Robot name"}
             </label>
             <input
+              id="field-1"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-[6px] border border-[#EAE9E6] bg-white px-3 py-2 text-[13px] outline-none focus:border-[#0075DE]"
+              className="w-full rounded-[6px] border border-[#EAE9E6] bg-white px-3 py-2 text-sm outline-none focus:border-[#0066C4]"
             />
           </div>
 
           <div>
-            <label className="block text-[12px] font-semibold text-[#615D59] mb-1.5">
+            <label htmlFor="field-2" className="block text-caption font-semibold text-[#615D59] mb-1.5">
               {isIt ? "Portale collegato" : "Portal connection"}
             </label>
             <select
+              id="field-2"
               value={connectionId}
               onChange={(e) => setConnectionId(e.target.value)}
-              className="w-full rounded-[6px] border border-[#EAE9E6] bg-white px-3 py-2 text-[13px] outline-none focus:border-[#0075DE]"
+              className="w-full rounded-[6px] border border-[#EAE9E6] bg-white px-3 py-2 text-sm outline-none focus:border-[#0066C4]"
             >
               {state.connections.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -512,13 +515,14 @@ export default function NewRobotPage() {
           </div>
 
           <div>
-            <label className="block text-[12px] font-semibold text-[#615D59] mb-1.5">
+            <label htmlFor="field-3" className="block text-caption font-semibold text-[#615D59] mb-1.5">
               {isIt ? "Programmazione" : "Schedule"}
             </label>
             <select
+              id="field-3"
               value={scheduleCron}
               onChange={(e) => setScheduleCron(e.target.value)}
-              className="w-full rounded-[6px] border border-[#EAE9E6] bg-white px-3 py-2 text-[13px] outline-none focus:border-[#0075DE]"
+              className="w-full rounded-[6px] border border-[#EAE9E6] bg-white px-3 py-2 text-sm outline-none focus:border-[#0066C4]"
             >
               {SCHEDULES.map((s) => (
                 <option key={s.cron} value={s.cron}>
@@ -530,13 +534,13 @@ export default function NewRobotPage() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#F1F0EE]">
-          <p className="text-[12px] text-[#615D59]">
+          <p className="text-caption text-[#615D59]">
             {activeSteps.length} {isIt ? "passi pronti al salvataggio" : "steps ready to save"}
           </p>
           <button
             type="submit"
             disabled={activeSteps.length === 0}
-            className="rounded-[6px] bg-[#0075DE] px-5 py-2.5 text-[13px] font-semibold text-white hover:bg-[#0061B8] disabled:opacity-50 transition cursor-pointer"
+            className="rounded-[6px] bg-[#0066C4] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0061B8] disabled:opacity-50 transition cursor-pointer"
           >
             {isIt ? "Crea e attiva robot" : "Create & save robot"}
           </button>

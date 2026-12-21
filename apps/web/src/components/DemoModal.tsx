@@ -111,7 +111,7 @@ export function DemoModal({
 
           <button
             type="submit"
-            className="w-full rounded-lg bg-[#0075DE] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#0061B8] cursor-pointer"
+            className="w-full rounded-lg bg-[#0066C4] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#0061B8] cursor-pointer"
           >
             {t.submit}
           </button>

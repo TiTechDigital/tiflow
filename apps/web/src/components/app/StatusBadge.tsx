@@ -18,12 +18,12 @@ export function RobotStatusBadge({
     healthy: {
       label: isIt ? "Operativo" : "Healthy",
       dot: "bg-[#0F7B6C]",
-      className: "bg-[#E6F4F1] text-[#0F7B6C]",
+      className: "bg-[#E6F4F1] text-[#086759]",
     },
     repairing: {
       label: isIt ? "Riparazione…" : "Repairing…",
-      dot: "bg-[#0075DE] animate-pulse",
-      className: "bg-[#EBF5FE] text-[#0075DE]",
+      dot: "bg-[#0066C4] animate-pulse",
+      className: "bg-[#EBF5FE] text-[#0066C4]",
     },
     paused: {
       label: isIt ? "In pausa" : "Paused",
@@ -33,14 +33,14 @@ export function RobotStatusBadge({
     needs_attention: {
       label: isIt ? "Attenzione" : "Needs attention",
       dot: "bg-[#C4554D]",
-      className: "bg-[#FDF2F0] text-[#C4554D]",
+      className: "bg-[#FDF2F0] text-[#A83930]",
     },
   };
 
   const item = map[status];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[12px] font-semibold whitespace-nowrap ${item.className}`}
+      className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-caption font-semibold whitespace-nowrap ${item.className}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${item.dot}`} />
       {item.label}
@@ -63,7 +63,7 @@ export function ConnectionStatusBadge({
     connected: {
       label: isIt ? "Connesso" : "Connected",
       dot: "bg-[#0F7B6C]",
-      className: "bg-[#E6F4F1] text-[#0F7B6C]",
+      className: "bg-[#E6F4F1] text-[#086759]",
     },
     expired: {
       label: isIt ? "Scaduto" : "Expired",
@@ -79,7 +79,7 @@ export function ConnectionStatusBadge({
   const item = map[status];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[12px] font-semibold whitespace-nowrap ${item.className}`}
+      className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-caption font-semibold whitespace-nowrap ${item.className}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${item.dot}`} />
       {item.label}

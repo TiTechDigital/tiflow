@@ -9,6 +9,7 @@ import {
   Plus,
   Search,
 } from "lucide-react";
+import { FilterOptions } from "@/components/app/FilterOptions";
 import { AppShell } from "@/components/app/AppShell";
 import { RobotStatusBadge } from "@/components/app/StatusBadge";
 import { useApp } from "@/lib/app-store";
@@ -32,6 +33,9 @@ export default function DashboardPage() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<RobotStatus | "all">("all");
 
+  const [client, setClient] = useState("");
+  const clients = Array.from(new Set(state.connections.map(c => c.clientName).filter(Boolean))).sort();
+
   const activeCount = state.robots.filter((r) => r.enabled).length;
   const attentionRobots = state.robots.filter(
     (r) => r.status === "needs_attention"
@@ -39,9 +43,10 @@ export default function DashboardPage() {
 
   const filteredRobots = useMemo(() => {
     return state.robots.filter((r) => {
+      if (client && !state.connections.some(c => c.id === r.portalConnectionId && c.clientName === client)) return false;
       if (filter !== "all" && r.status !== filter) return false;
       if (query.trim()) {
-        const q = query.toLowerCase();
+        const q = query.trim().toLowerCase();
         return (
           r.name.toLowerCase().includes(q) ||
           r.portalName.toLowerCase().includes(q)
@@ -49,7 +54,7 @@ export default function DashboardPage() {
       }
       return true;
     });
-  }, [state.robots, filter, query]);
+  }, [state.robots, state.connections, client, filter, query]);
 
   const filters: { id: RobotStatus | "all"; label: string }[] = [
     { id: "all", label: isIt ? "Tutti" : "All" },
@@ -59,6 +64,16 @@ export default function DashboardPage() {
     { id: "needs_attention", label: isIt ? "Attenzione" : "Attention" },
   ];
 
+  const emptyResults = (
+    <div role="status">
+      <p>{isIt ? "Nessun robot trovato." : "No matching robots."}</p>
+      <button type="button" className="mt-2 font-semibold text-[#0066C4] hover:underline"
+        onClick={() => { setClient(""); setFilter("all"); setQuery(""); }}>
+        {isIt ? "Cancella filtri" : "Clear filters"}
+      </button>
+    </div>
+  );
+
   return (
     <AppShell>
       {/* Header */}
@@ -67,7 +82,7 @@ export default function DashboardPage() {
           <h1 className="text-[24px] sm:text-[28px] font-bold tracking-[-0.025em] text-[#191918]">
             {isIt ? "Robot" : "Robots"}
           </h1>
-          <p className="mt-0.5 text-[13px] sm:text-[14px] text-[#615D59]">
+          <p className="mt-0.5 text-sm sm:text-ui text-[#615D59]">
             {isIt
               ? "Esecuzioni, auto-riparazioni e raccolta documenti."
               : "Runs, self-repairs, and document collection."}
@@ -76,7 +91,7 @@ export default function DashboardPage() {
 
         <Link
           href="/robots/new"
-          className="shrink-0 inline-flex items-center gap-1.5 rounded-[6px] bg-[#0075DE] px-3.5 py-2 text-[13px] font-semibold text-white transition hover:bg-[#0061B8] whitespace-nowrap"
+          className="shrink-0 inline-flex items-center gap-1.5 rounded-[6px] bg-[#0066C4] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[#0061B8] whitespace-nowrap"
         >
           <Plus className="h-4 w-4" />
           <span>{isIt ? "Nuovo" : "New"}</span>
@@ -103,21 +118,21 @@ export default function DashboardPage() {
       {attentionRobots.length > 0 && (
         <div className="mt-5 rounded-xl border border-[#F5D0C9] bg-[#FDF2F0] px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-2.5 min-w-0">
-            <AlertTriangle className="mt-0.5 h-4 w-4 text-[#C4554D] shrink-0" />
-            <div className="text-[13px] min-w-0">
+            <AlertTriangle className="mt-0.5 h-4 w-4 text-[#A83930] shrink-0" />
+            <div className="text-sm min-w-0">
               <p className="font-semibold text-[#9C2F27]">
                 {isIt
                   ? `${attentionRobots.length} robot richiede attenzione`
                   : `${attentionRobots.length} robot needs attention`}
               </p>
-              <p className="text-[#9C2F27]/80 truncate">
+              <p className="text-[#9C2F27] wrap-anywhere">
                 {attentionRobots.map((r) => r.name).join(", ")}
               </p>
             </div>
           </div>
           <Link
             href={`/robots/${attentionRobots[0].id}`}
-            className="self-start sm:self-auto shrink-0 inline-flex items-center gap-1 rounded-[6px] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#9C2F27] border border-[#F2CBC4] hover:bg-[#FAF8F7] transition whitespace-nowrap"
+            className="self-start sm:self-auto shrink-0 inline-flex items-center gap-1 rounded-[6px] bg-white px-3 py-1.5 text-caption font-semibold text-[#9C2F27] border border-[#F2CBC4] hover:bg-[#FAF8F7] transition whitespace-nowrap"
           >
             {isIt ? "Apri" : "Open"}
             <ArrowRight className="h-3.5 w-3.5" />
@@ -125,35 +140,34 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* Search & Filters */}
-      <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5 flex-wrap">
-          {filters.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              aria-pressed={filter === f.id}
-              onClick={() => setFilter(f.id)}
-              className={`shrink-0 rounded-md px-3 py-1.5 text-[12px] font-semibold transition cursor-pointer whitespace-nowrap ${
-                filter === f.id
-                  ? "bg-[#191918] text-white"
-                  : "bg-[#F6F5F4] text-[#615D59] hover:text-[#191918]"
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
+      {clients.length > 0 && (
+        <label className="mt-6 flex flex-wrap items-center gap-3 text-ui font-semibold">
+          {isIt ? "Filtra robot per cliente" : "Filter robots by client"}
+          <select value={client} onChange={event => setClient(event.target.value)}
+            className="rounded-md border border-[#D4D3D0] bg-white px-3 py-2 font-normal">
+            <option value="">{isIt ? "Tutti i clienti" : "All clients"}</option>
+            {clients.map(name => <option key={name} value={name}>{name}</option>)}
+          </select>
+        </label>
+      )}
 
-        <div className="relative w-full sm:w-56 shrink-0">
-          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#918C86]" />
+      {/* Search & Filters */}
+      <div className="mt-6 flex items-center justify-between gap-2 sm:gap-3">
+        <FilterOptions
+          label={isIt ? "Stato robot" : "Robot status"}
+          options={filters}
+          value={filter}
+          onChange={setFilter}
+        />
+        <div className="relative min-w-0 flex-1 lg:max-w-56">
+          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--ink-subtle)]" />
           <input
             type="search"
             aria-label={isIt ? "Cerca" : "Search"}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={isIt ? "Cerca robot o portale…" : "Search robot or portal…"}
-            className="w-full rounded-[6px] border border-[#EAE9E6] bg-white pl-8 pr-3 py-2 text-[13px] text-[#191918] outline-none focus:border-[#0075DE]"
+            className="w-full rounded-[6px] border border-[#EAE9E6] bg-white pl-8 pr-3 py-2 text-sm text-[#191918] outline-none focus:border-[#0066C4]"
           />
         </div>
       </div>
@@ -161,10 +175,8 @@ export default function DashboardPage() {
       {/* MOBILE NATIVE CARDS (xl:hidden sm:grid sm:grid-cols-2 sm:gap-4 sm:space-y-0) — zero horizontal scroll, zero broken wrapping */}
       <div className="mt-4 space-y-3 xl:hidden sm:grid sm:grid-cols-2 sm:gap-4 sm:space-y-0">
         {filteredRobots.length === 0 ? (
-          <div className="rounded-xl border border-[#EAE9E6] bg-white p-8 text-center text-[13px] text-[#918C86]">
-            {isIt
-              ? "Nessun robot trovato con questi filtri."
-              : "No robots match these filters."}
+          <div className="rounded-xl border border-[#EAE9E6] bg-white p-8 text-center text-sm text-[var(--ink-subtle)]">
+            {emptyResults}
           </div>
         ) : (
           filteredRobots.map((robot) => (
@@ -176,19 +188,19 @@ export default function DashboardPage() {
                 <div className="min-w-0">
                   <Link
                     href={`/robots/${robot.id}`}
-                    className="block text-[15px] font-semibold text-[#191918] leading-snug hover:text-[#0075DE]"
+                    className="block text-base font-semibold text-[#191918] leading-snug hover:text-[#0066C4]"
                   >
                     {robot.name}
                   </Link>
-                  <p className="mt-0.5 text-[12px] text-[#615D59] truncate">
+                  <p className="mt-0.5 text-caption text-[#615D59] truncate">
                     {robot.portalName}
                   </p>
                 </div>
                 <RobotStatusBadge status={robot.status} locale={state.locale} />
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[#615D59]">
-                <span className="font-mono text-[11px] text-[#191918] bg-[#F6F5F4] px-1.5 py-0.5 rounded">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-[#615D59]">
+                <span className="font-mono text-caption text-[#191918] bg-[#F6F5F4] px-1.5 py-0.5 rounded">
                   v{robot.activeVersionNumber} · ~{robot.expectedDocs} doc
                 </span>
                 <span className="whitespace-nowrap">
@@ -197,7 +209,7 @@ export default function DashboardPage() {
               </div>
 
               <div className="flex items-center justify-between gap-3 border-t border-[#F1F0EE] pt-3">
-                <span className="text-[11px] text-[#918C86] tabular-nums whitespace-nowrap">
+                <span className="text-caption text-[var(--ink-subtle)] tabular-nums whitespace-nowrap">
                   {formatDate(robot.lastRunAt, state.locale)}
                 </span>
 
@@ -206,7 +218,7 @@ export default function DashboardPage() {
                     type="button"
                     onClick={() => runRobotNow(robot.id)}
                     disabled={robot.status === "repairing"}
-                    className="inline-flex items-center gap-1 rounded-[6px] border border-[#EAE9E6] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#191918] active:bg-[#F6F5F4] disabled:opacity-50"
+                    className="inline-flex items-center gap-1 rounded-[6px] border border-[#EAE9E6] bg-white px-3 py-1.5 text-caption font-semibold text-[#191918] active:bg-[#F6F5F4] disabled:opacity-50"
                   >
                     <Play className="h-3 w-3 fill-current" />
                     {isIt ? "Esegui" : "Run"}
@@ -218,7 +230,7 @@ export default function DashboardPage() {
                     aria-checked={robot.enabled}
                     onClick={() => toggleRobotEnabled(robot.id)}
                     className={`relative inline-flex h-5 w-9 shrink-0 rounded-full transition-colors cursor-pointer ${
-                      robot.enabled ? "bg-[#0075DE]" : "bg-[#D6D3CD]"
+                      robot.enabled ? "bg-[#0066C4]" : "bg-[#D6D3CD]"
                     }`}
                     aria-label={`${isIt ? "Attiva/Disattiva" : "Toggle robot"} ${robot.name}`}
                   >
@@ -237,9 +249,9 @@ export default function DashboardPage() {
 
       {/* DESKTOP TABLE (hidden xl:block) — crisp alignment & whitespace-nowrap */}
       <div className="mt-4 hidden xl:block overflow-x-auto rounded-xl border border-[#EAE9E6] bg-white">
-        <table className="w-full border-collapse text-left text-[13px]">
+        <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-[#EAE9E6] bg-[#FAF9F7] text-[12px] font-semibold text-[#615D59]">
+            <tr className="border-b border-[#EAE9E6] bg-[#FAF9F7] text-caption font-semibold text-[#615D59]">
               <th className="px-3 py-3">{isIt ? "Nome" : "Name"}</th>
               <th className="px-2 py-3">{isIt ? "Portale" : "Portal"}</th>
               <th className="px-2 py-3">
@@ -258,10 +270,8 @@ export default function DashboardPage() {
           <tbody className="divide-y divide-[#F1F0EE]">
             {filteredRobots.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-3 py-10 text-center text-[#918C86]">
-                  {isIt
-                    ? "Nessun robot trovato con questi filtri."
-                    : "No robots match these filters."}
+                <td colSpan={7} className="px-3 py-10 text-center text-[var(--ink-subtle)]">
+                  {emptyResults}
                 </td>
               </tr>
             ) : (
@@ -273,11 +283,11 @@ export default function DashboardPage() {
                   <td className="px-3 py-4">
                     <Link
                       href={`/robots/${robot.id}`}
-                      className="font-semibold text-[#191918] hover:text-[#0075DE] transition-colors wrap-anywhere"
+                      className="font-semibold text-[#191918] hover:text-[#0066C4] transition-colors wrap-anywhere"
                     >
                       {robot.name}
                     </Link>
-                    <p className="font-mono text-[11px] text-[#918C86] whitespace-nowrap">
+                    <p className="font-mono text-caption text-[var(--ink-subtle)] whitespace-nowrap">
                       v{robot.activeVersionNumber} · ~{robot.expectedDocs}{" "}
                       {isIt ? "doc" : "docs"}
                     </p>
@@ -303,7 +313,7 @@ export default function DashboardPage() {
                         type="button"
                         onClick={() => runRobotNow(robot.id)}
                         disabled={robot.status === "repairing"}
-                        className="inline-flex items-center gap-1 rounded-[5px] border border-[#EAE9E6] bg-white px-2.5 py-1 text-[12px] font-medium text-[#191918] hover:bg-[#F6F5F4] disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                        className="inline-flex items-center gap-1 rounded-[5px] border border-[#EAE9E6] bg-white px-2.5 py-1 text-caption font-medium text-[#191918] hover:bg-[#F6F5F4] disabled:opacity-50 cursor-pointer whitespace-nowrap"
                       >
                         <Play className="h-3 w-3 fill-current" />
                         {isIt ? "Esegui" : "Run"}
@@ -315,7 +325,7 @@ export default function DashboardPage() {
                         aria-checked={robot.enabled}
                         onClick={() => toggleRobotEnabled(robot.id)}
                         className={`relative inline-flex h-5 w-9 shrink-0 rounded-full transition-colors cursor-pointer ${
-                          robot.enabled ? "bg-[#0075DE]" : "bg-[#D6D3CD]"
+                          robot.enabled ? "bg-[#0066C4]" : "bg-[#D6D3CD]"
                         }`}
                         aria-label={`${isIt ? "Attiva/Disattiva" : "Toggle robot"} ${robot.name}`}
                       >
