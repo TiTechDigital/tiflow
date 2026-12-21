@@ -5,8 +5,8 @@ import React, { useState } from "react";
 type Tab = "dashboard" | "repair" | "connections";
 
 /**
- * The real app with sample data, switchable by tab. Phones get screenshots of the
- * app's own mobile layout in a phone frame; wider screens get the desktop ones.
+ * The real app with sample data, switchable by tab. Every screen size shows the
+ * desktop screenshot; tapping it opens the full-size image for zooming.
  */
 export function ProductShowcase({ isIt }: { isIt: boolean }) {
   const [tab, setTab] = useState<Tab>("dashboard");
@@ -56,20 +56,26 @@ export function ProductShowcase({ isIt }: { isIt: boolean }) {
         </div>
 
         <figure className="mt-8">
-          <div className="mx-auto max-w-[320px] overflow-hidden rounded-[28px] border-[6px] border-white bg-white notion-frame sm:max-w-none sm:rounded-xl sm:border-0">
-            <picture>
-              <source media="(min-width: 640px)" srcSet={`/product/${tab}-${loc}.webp`} width={2560} height={1600} />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`/product/${tab}-${loc}-mobile.webp`}
-                alt={active.caption}
-                width={780}
-                height={1688}
-                loading="lazy"
-                className="block h-auto w-full"
-              />
-            </picture>
-          </div>
+          <a
+            href={`/product/${tab}-${loc}.webp`}
+            target="_blank"
+            rel="noopener"
+            aria-label={isIt ? "Apri la schermata a grandezza piena" : "Open the screenshot at full size"}
+            className="block overflow-hidden rounded-lg bg-white notion-frame sm:rounded-xl"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`/product/${tab}-${loc}.webp`}
+              alt={active.caption}
+              width={2560}
+              height={1600}
+              loading="lazy"
+              className="block h-auto w-full"
+            />
+          </a>
+          <p className="mt-2 text-center text-caption text-[#615D59] sm:hidden">
+            {isIt ? "Tocca l’immagine per ingrandirla" : "Tap the image to enlarge it"}
+          </p>
           <figcaption className="mx-auto mt-4 max-w-md text-center text-sm leading-[1.55] text-[#615D59] sm:max-w-none">
             {active.caption}
           </figcaption>
