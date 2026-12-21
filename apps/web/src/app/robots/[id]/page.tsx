@@ -1,0 +1,573 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  CheckCircle2,
+  Clock,
+  History,
+  Image as ImageIcon,
+  Pause,
+  Play,
+  Plus,
+  RotateCcw,
+  Sparkles,
+} from "lucide-react";
+import { AppShell } from "@/components/app/AppShell";
+import { RobotStatusBadge } from "@/components/app/StatusBadge";
+import { useApp } from "@/lib/app-store";
+import { StepAction } from "@/lib/app-types";
+
+type TabId = "steps" | "versions" | "runs" | "repairs";
+
+function fmtDate(iso: string, locale: "it" | "en") {
+  return new Date(iso).toLocaleDateString(locale === "it" ? "it-IT" : "en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+export default function RobotDetailPage() {
+  const params = useParams<{ id: string }>();
+  const {
+    state,
+    runRobotNow,
+    toggleRobotEnabled,
+    rollbackRobotVersion,
+    addRobotStep,
+    approveRepairProposal,
+  } = useApp();
+
+  const isIt = state.locale === "it";
+  const robot = state.robots.find((r) => r.id === params.id);
+
+  const [tab, setTab] = useState<TabId>("steps");
+  const [showAddStep, setShowAddStep] = useState(false);
+  const [newAction, setNewAction] = useState<StepAction>("click");
+  const [newSelector, setNewSelector] = useState("");
+  const [newIntent, setNewIntent] = useState("");
+  const [newExpected, setNewExpected] = useState("");
+
+  if (!robot) {
+    return (
+      <AppShell>
+        <div className="py-16 text-center">
+          <p className="text-[16px] font-semibold text-[#191918]">
+            {isIt ? "Robot non trovato" : "Robot not found"}
+          </p>
+          <Link
+            href="/dashboard"
+            className="mt-4 inline-flex items-center gap-1.5 text-[14px] font-medium text-[#0075DE] hover:underline"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            {isIt ? "Torna ai robot" : "Back to robots"}
+          </Link>
+        </div>
+      </AppShell>
+    );
+  }
+
+  const activeVersion =
+    robot.versions.find((v) => v.versionNumber === robot.activeVersionNumber) ??
+    robot.versions[robot.versions.length - 1];
+
+  const handleAddStep = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newSelector.trim() || !newIntent.trim()) return;
+    addRobotStep(robot.id, {
+      action: newAction,
+      primarySelector: newSelector.trim(),
+      fallbackSelectors: [],
+      intent: newIntent.trim(),
+      expectedState: newExpected.trim() || "Elemento visibile",
+    });
+    setNewSelector("");
+    setNewIntent("");
+    setNewExpected("");
+    setShowAddStep(false);
+  };
+
+  const tabs: { id: TabId; label: string; count: number }[] = [
+    { id: "steps", label: isIt ? "Passi" : "Steps", count: activeVersion.steps.length },
+    { id: "versions", label: isIt ? "Versioni" : "Versions", count: robot.versions.length },
+    { id: "runs", label: isIt ? "Esecuzioni" : "Runs", count: robot.runs.length },
+    { id: "repairs", label: isIt ? "Note di riparazione" : "Repair notes", count: robot.repairNotes.length },
+  ];
+
+  return (
+    <AppShell>
+      <Link
+        href="/dashboard"
+        className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#615D59] hover:text-[#191918] mb-5"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        {isIt ? "Tutti i robot" : "All robots"}
+      </Link>
+
+      {/* Header */}
+      <div className="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-[#EAE9E6]">
+        <div>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-[28px] font-bold tracking-[-0.025em] text-[#191918]">
+              {robot.name}
+            </h1>
+            <RobotStatusBadge status={robot.status} locale={state.locale} />
+          </div>
+          <p className="mt-1.5 text-[13px] text-[#615D59]">
+            {robot.portalName} ·{" "}
+            {isIt ? robot.scheduleLabelIt : robot.scheduleLabelEn} ·{" "}
+            <span className="font-mono">v{robot.activeVersionNumber}</span> · ~
+            {robot.expectedDocs} {isIt ? "documenti attesi" : "expected docs"}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => toggleRobotEnabled(robot.id)}
+            className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#E5E4E0] bg-white px-3.5 py-2 text-[13px] font-semibold text-[#191918] hover:bg-[#F6F5F4] transition cursor-pointer"
+          >
+            {robot.enabled ? (
+              <>
+                <Pause className="h-3.5 w-3.5" />
+                {isIt ? "Metti in pausa" : "Pause"}
+              </>
+            ) : (
+              <>
+                <Play className="h-3.5 w-3.5" />
+                {isIt ? "Attiva" : "Enable"}
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => runRobotNow(robot.id)}
+            disabled={robot.status === "repairing"}
+            className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#0075DE] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#0061B8] disabled:opacity-60 transition cursor-pointer"
+          >
+            <Play className="h-3.5 w-3.5 fill-current" />
+            {isIt ? "Esegui ora" : "Run now"}
+          </button>
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="mt-6 flex flex-wrap items-center gap-1 border-b border-[#EAE9E6]">
+        {tabs.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setTab(item.id)}
+            className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-[13px] font-semibold transition cursor-pointer -mb-px ${
+              tab === item.id
+                ? "border-[#0075DE] text-[#191918]"
+                : "border-transparent text-[#615D59] hover:text-[#191918]"
+            }`}
+          >
+            {item.label}
+            <span className="rounded-md bg-[#F6F5F4] px-1.5 py-0.5 text-[11px] font-semibold text-[#615D59] tabular-nums">
+              {item.count}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      {/* Tab Content */}
+      <div className="mt-6">
+        {tab === "steps" && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <p className="text-[13px] text-[#615D59]">
+                {isIt
+                  ? `Passi attivi della versione v${activeVersion.versionNumber}`
+                  : `Active steps in version v${activeVersion.versionNumber}`}
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowAddStep((s) => !s)}
+                className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#F6F5F4] px-3 py-1.5 text-[12px] font-semibold text-[#191918] hover:bg-[#EAE9E6] cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                {isIt ? "Aggiungi passo" : "Add step"}
+              </button>
+            </div>
+
+            {showAddStep && (
+              <form
+                onSubmit={handleAddStep}
+                className="rounded-xl border border-[#EAE9E6] bg-[#F6F5F4] p-5 grid grid-cols-1 gap-3 sm:grid-cols-2"
+              >
+                <div>
+                  <label className="block text-[12px] font-semibold text-[#191918] mb-1">
+                    {isIt ? "Azione" : "Action"}
+                  </label>
+                  <select
+                    value={newAction}
+                    onChange={(e) => setNewAction(e.target.value as StepAction)}
+                    className="w-full rounded-[6px] border border-[#E5E4E0] bg-white px-3 py-2 text-[13px]"
+                  >
+                    {["goto", "click", "fill", "waitFor", "download", "extractTable"].map((a) => (
+                      <option key={a} value={a}>{a}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[12px] font-semibold text-[#191918] mb-1">
+                    {isIt ? "Selettore primario / URL" : "Primary selector / URL"}
+                  </label>
+                  <input
+                    required
+                    value={newSelector}
+                    onChange={(e) => setNewSelector(e.target.value)}
+                    placeholder="button[data-action='export']"
+                    className="w-full rounded-[6px] border border-[#E5E4E0] bg-white px-3 py-2 font-mono text-[12px]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[12px] font-semibold text-[#191918] mb-1">
+                    {isIt ? "Obiettivo (intent)" : "Plain-language intent"}
+                  </label>
+                  <input
+                    required
+                    value={newIntent}
+                    onChange={(e) => setNewIntent(e.target.value)}
+                    placeholder={isIt ? "Es. Scarica report mensile PDF" : "e.g. Download monthly PDF report"}
+                    className="w-full rounded-[6px] border border-[#E5E4E0] bg-white px-3 py-2 text-[13px]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[12px] font-semibold text-[#191918] mb-1">
+                    {isIt ? "Stato atteso dopo il passo" : "Expected state after step"}
+                  </label>
+                  <input
+                    value={newExpected}
+                    onChange={(e) => setNewExpected(e.target.value)}
+                    placeholder={isIt ? "Es. PDF scaricato > 0" : "e.g. Downloaded PDF > 0"}
+                    className="w-full rounded-[6px] border border-[#E5E4E0] bg-white px-3 py-2 text-[13px]"
+                  />
+                </div>
+                <div className="sm:col-span-2 flex justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setShowAddStep(false)}
+                    className="rounded-[6px] px-3 py-1.5 text-[12px] font-semibold text-[#615D59] hover:text-[#191918] cursor-pointer"
+                  >
+                    {isIt ? "Annulla" : "Cancel"}
+                  </button>
+                  <button
+                    type="submit"
+                    className="rounded-[6px] bg-[#0075DE] px-4 py-1.5 text-[12px] font-semibold text-white hover:bg-[#0061B8] cursor-pointer"
+                  >
+                    {isIt ? "Salva nuova versione" : "Save new version"}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            <div className="space-y-3">
+              {activeVersion.steps.map((step, i) => (
+                <div
+                  key={step.id}
+                  className="rounded-xl border border-[#EAE9E6] bg-white p-5 flex flex-col sm:flex-row sm:items-start gap-4"
+                >
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#F6F5F4] font-mono text-[12px] font-bold text-[#191918]">
+                    {i + 1}
+                  </span>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded bg-[#EBF5FE] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#0075DE]">
+                        {step.action}
+                      </span>
+                      <span className="text-[14px] font-semibold text-[#191918]">
+                        {step.intent}
+                      </span>
+                    </div>
+                    <p className="mt-2 font-mono text-[12px] text-[#4B5563] break-all">
+                      {step.primarySelector}
+                    </p>
+                    {step.fallbackSelectors.length > 0 && (
+                      <p className="mt-1 text-[11px] text-[#918C86]">
+                        {isIt ? "Fallback: " : "Fallbacks: "}
+                        <span className="font-mono">
+                          {step.fallbackSelectors.join(" · ")}
+                        </span>
+                      </p>
+                    )}
+                    <p className="mt-2 text-[12px] text-[#615D59]">
+                      {isIt ? "Controllo atteso: " : "Expected check: "}
+                      <strong className="font-medium text-[#191918]">
+                        {step.expectedState}
+                      </strong>
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {tab === "versions" && (
+          <div className="space-y-3">
+            {[...robot.versions]
+              .sort((a, b) => b.versionNumber - a.versionNumber)
+              .map((ver) => {
+                const isActive = ver.versionNumber === robot.activeVersionNumber;
+                return (
+                  <div
+                    key={ver.id}
+                    className={`rounded-xl border p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                      isActive
+                        ? "border-[#0075DE] bg-[#EBF5FE]/35"
+                        : "border-[#EAE9E6] bg-white"
+                    }`}
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <History className="h-4 w-4 text-[#615D59]" />
+                        <span className="font-mono text-[14px] font-bold text-[#191918]">
+                          v{ver.versionNumber}
+                        </span>
+                        <span
+                          className={`rounded px-2 py-0.5 text-[11px] font-semibold ${
+                            ver.createdBy === "self_repair"
+                              ? "bg-[#E6F4F1] text-[#0F7B6C]"
+                              : "bg-[#F6F5F4] text-[#615D59]"
+                          }`}
+                        >
+                          {ver.createdBy === "self_repair"
+                            ? isIt
+                              ? "Auto-riparazione"
+                              : "Self-repair"
+                            : isIt
+                              ? "Utente"
+                              : "User"}
+                        </span>
+                        {isActive && (
+                          <span className="rounded bg-[#0075DE] px-2 py-0.5 text-[10px] font-bold text-white">
+                            {isIt ? "ATTIVA" : "ACTIVE"}
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-1.5 text-[13px] text-[#191918]">
+                        {isIt ? ver.noteIt : ver.noteEn}
+                      </p>
+                      <p className="mt-1 text-[12px] text-[#918C86]">
+                        {fmtDate(ver.createdAt, state.locale)} ·{" "}
+                        {ver.steps.length} {isIt ? "passi" : "steps"}
+                      </p>
+                    </div>
+
+                    {!isActive && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          rollbackRobotVersion(robot.id, ver.versionNumber)
+                        }
+                        className="shrink-0 inline-flex items-center gap-1.5 rounded-[6px] border border-[#E5E4E0] bg-white px-3.5 py-2 text-[12px] font-semibold text-[#191918] hover:bg-[#F6F5F4] cursor-pointer"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" />
+                        {isIt ? "Ripristina" : "Rollback"}
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+          </div>
+        )}
+
+        {tab === "runs" && (
+          <div className="space-y-4">
+            {robot.runs.length === 0 ? (
+              <div className="rounded-xl bg-[#F6F5F4] p-8 text-center text-[14px] text-[#615D59]">
+                {isIt
+                  ? "Nessuna esecuzione ancora registrata. Premi «Esegui ora» per avviare la prima."
+                  : "No runs recorded yet. Click “Run now” to trigger the first one."}
+              </div>
+            ) : (
+              robot.runs.map((run) => (
+                <div
+                  key={run.id}
+                  className="rounded-xl border border-[#EAE9E6] bg-white overflow-hidden"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EAE9E6] bg-[#FAF9F7] px-5 py-3 text-[13px]">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      {run.status === "success" || run.status === "repaired" ? (
+                        <CheckCircle2 className="h-4 w-4 text-[#0F7B6C]" />
+                      ) : (
+                        <AlertTriangle className="h-4 w-4 text-[#C4554D]" />
+                      )}
+                      <span className="font-semibold text-[#191918]">
+                        {fmtDate(run.startedAt, state.locale)}
+                      </span>
+                      <span className="font-mono text-[11px] text-[#918C86]">
+                        v{run.versionNumber}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-4 text-[12px] text-[#615D59] tabular-nums">
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="h-3.5 w-3.5" />
+                        {run.durationSec.toFixed(1)}s
+                      </span>
+                      <span className="font-semibold text-[#191918]">
+                        {run.documentsCollected} {isIt ? "doc" : "docs"}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="p-5 space-y-2.5">
+                    {run.alarms.length > 0 && (
+                      <div className="rounded-lg border border-[#F5D0C9] bg-[#FDF2F0] px-3.5 py-2.5 text-[12px] text-[#9C2F27] space-y-1">
+                        {run.alarms.map((a) => (
+                          <div key={a}>• {a}</div>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="space-y-1.5">
+                      {run.stepLogs.map((sl) => (
+                        <div
+                          key={sl.stepId}
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-[#F6F5F4] px-3 py-2 text-[12px]"
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full shrink-0 ${
+                                sl.status === "ok"
+                                  ? "bg-[#0F7B6C]"
+                                  : sl.status === "repaired"
+                                    ? "bg-[#0075DE]"
+                                    : sl.status === "failed"
+                                      ? "bg-[#C4554D]"
+                                      : "bg-[#918C86]"
+                              }`}
+                            />
+                            <span className="font-mono text-[11px] text-[#615D59]">
+                              {sl.action}
+                            </span>
+                            <span className="font-medium text-[#191918] truncate">
+                              {sl.intent}
+                            </span>
+                          </div>
+                          <span className="font-mono text-[11px] text-[#918C86] tabular-nums">
+                            {sl.durationMs}ms
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+
+                    {run.hasFailureScreenshot && (
+                      <div className="mt-2 inline-flex items-center gap-2 rounded-md border border-[#EAE9E6] bg-[#FAF9F7] px-3 py-1.5 text-[12px] text-[#615D59]">
+                        <ImageIcon className="h-3.5 w-3.5" />
+                        {isIt
+                          ? "Screenshot mascherato salvato (PII oscurate)"
+                          : "Masked failure screenshot saved (PII hidden)"}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+
+        {tab === "repairs" && (
+          <div className="space-y-4">
+            {robot.repairNotes.length === 0 ? (
+              <div className="rounded-xl bg-[#F6F5F4] p-8 text-center text-[14px] text-[#615D59]">
+                {isIt
+                  ? "Nessuna riparazione necessaria finora — questo robot gira senza intoppi."
+                  : "No repairs needed so far — this robot has been running smoothly."}
+              </div>
+            ) : (
+              robot.repairNotes.map((rn) => (
+                <div
+                  key={rn.id}
+                  className="rounded-xl border border-[#EAE9E6] bg-white p-6 space-y-4"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Sparkles className="h-4 w-4 text-[#0075DE]" />
+                      <span className="text-[14px] font-bold text-[#191918]">
+                        v{rn.fromVersion} →{" "}
+                        {rn.toVersion ? `v${rn.toVersion}` : isIt ? "In attesa" : "Pending"}
+                      </span>
+                      <span
+                        className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${
+                          rn.applied
+                            ? "bg-[#E6F4F1] text-[#0F7B6C]"
+                            : "bg-[#FDF2F0] text-[#C4554D]"
+                        }`}
+                      >
+                        {rn.applied
+                          ? isIt
+                            ? "Applicata"
+                            : "Applied"
+                          : isIt
+                            ? "In pausa (confidenza bassa)"
+                            : "Paused (low confidence)"}
+                      </span>
+                    </div>
+                    <span className="text-[12px] text-[#918C86]">
+                      {fmtDate(rn.createdAt, state.locale)}
+                    </span>
+                  </div>
+
+                  <p className="text-[14px] leading-[1.6] text-[#191918]">
+                    {isIt ? rn.summaryIt : rn.summaryEn}
+                  </p>
+
+                  {/* Confidence bar */}
+                  <div>
+                    <div className="flex items-center justify-between text-[12px] mb-1.5 tabular-nums">
+                      <span className="text-[#615D59]">
+                        {isIt ? "Confidenza IA (soglia ≥ 0,80)" : "AI confidence (gate ≥ 0.80)"}
+                      </span>
+                      <span className="font-mono font-semibold text-[#191918]">
+                        {rn.confidence.toFixed(2)}
+                      </span>
+                    </div>
+                    <div className="h-2 w-full rounded-full bg-[#F1F0EE] overflow-hidden relative">
+                      <div
+                        className={`h-full rounded-full ${
+                          rn.confidence >= 0.8 ? "bg-[#0F7B6C]" : "bg-[#C4554D]"
+                        }`}
+                        style={{ width: `${Math.round(rn.confidence * 100)}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Selector diff */}
+                  <div className="rounded-lg bg-[#F6F5F4] p-4 font-mono text-[12px] space-y-1.5 overflow-x-auto">
+                    <div className="text-[#C4554D]">- {rn.oldSelector}</div>
+                    <div className="text-[#0F7B6C]">+ {rn.newSelector}</div>
+                  </div>
+
+                  {!rn.applied && (
+                    <div className="flex justify-end pt-1">
+                      <button
+                        type="button"
+                        onClick={() => approveRepairProposal(robot.id, rn.id)}
+                        className="rounded-[6px] bg-[#0075DE] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#0061B8] cursor-pointer"
+                      >
+                        {isIt
+                          ? "Approva proposta e riprendi robot"
+                          : "Approve proposal & resume robot"}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+        )}
+      </div>
+    </AppShell>
+  );
+}

@@ -91,6 +91,13 @@ export function LandingPage() {
               </button>
             </div>
 
+            <a
+              href="/dashboard"
+              className="hidden sm:inline-flex items-center rounded-[6px] px-3 py-2 text-[13px] font-semibold text-[#615D59] hover:text-[#191918] hover:bg-[#F6F5F4] transition"
+            >
+              {t.nav.login}
+            </a>
+
             <button
               type="button"
               onClick={() => setDemoOpen(true)}

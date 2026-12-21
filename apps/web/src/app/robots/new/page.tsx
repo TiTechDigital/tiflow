@@ -1,0 +1,545 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  ArrowLeft,
+  Check,
+  FileText,
+  LayoutTemplate,
+  MousePointerClick,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
+import { AppShell } from "@/components/app/AppShell";
+import { useApp } from "@/lib/app-store";
+import { GDO_TEMPLATES } from "@/lib/app-seed";
+import { RobotStep } from "@/lib/app-types";
+
+type Mode = "template" | "record" | "ai";
+
+const SCHEDULES = [
+  { cron: "0 7 * * *", it: "Ogni giorno · 07:00", en: "Daily · 07:00" },
+  { cron: "0 * * * *", it: "Ogni ora", en: "Hourly" },
+  { cron: "0 7 * * 1-5", it: "Lun–Ven · 07:00", en: "Mon–Fri · 07:00" },
+  { cron: "0 8 * * 1", it: "Ogni lunedì · 08:00", en: "Mondays · 08:00" },
+];
+
+export default function NewRobotPage() {
+  const router = useRouter();
+  const { state, createRobot } = useApp();
+  const isIt = state.locale === "it";
+
+  const [mode, setMode] = useState<Mode>("template");
+  const [selectedTplId, setSelectedTplId] = useState(GDO_TEMPLATES[0].id);
+
+  const [name, setName] = useState(isIt ? "Note di credito GDO" : "Retail credit notes");
+  const [connectionId, setConnectionId] = useState(state.connections[0]?.id ?? "");
+  const [scheduleCron, setScheduleCron] = useState(SCHEDULES[0].cron);
+  const [expectedDocs, setExpectedDocs] = useState(12);
+
+  // Recorder steps
+  const [recordedSteps, setRecordedSteps] = useState<RobotStep[]>([
+    {
+      id: "rec-0",
+      action: "goto",
+      primarySelector: "https://fornitori.esempio.it/home",
+      fallbackSelectors: [],
+      intent: isIt ? "Apri la home del portale" : "Open portal home",
+      expectedState: "nav.sidebar",
+    },
+  ]);
+
+  // AI prompt draft
+  const [prompt, setPrompt] = useState(
+    isIt
+      ? "Ogni lunedì alle 08:00 entra nel portale, apri Premi fine anno, leggi la tabella ed esporta il CSV."
+      : "Every Monday at 08:00 open the portal, go to Year-end rebates, extract the table, and download the CSV."
+  );
+  const [draftedSteps, setDraftedSteps] = useState<RobotStep[]>([]);
+  const [drafting, setDrafting] = useState(false);
+
+  const selectedTpl =
+    GDO_TEMPLATES.find((tpl) => tpl.id === selectedTplId) ?? GDO_TEMPLATES[0];
+
+  const handleSelectTemplate = (tplId: string) => {
+    setSelectedTplId(tplId);
+    const tpl = GDO_TEMPLATES.find((t) => t.id === tplId);
+    if (tpl) {
+      setName(isIt ? tpl.nameIt : tpl.nameEn);
+      setScheduleCron(tpl.scheduleCron);
+      setExpectedDocs(tpl.expectedDocs);
+    }
+  };
+
+  const recordAction = (step: Omit<RobotStep, "id">) => {
+    setRecordedSteps((prev) => [
+      ...prev,
+      { ...step, id: `rec-${Date.now()}-${prev.length}` },
+    ]);
+  };
+
+  const handleGenerateDraft = () => {
+    setDrafting(true);
+    setTimeout(() => {
+      const lower = prompt.toLowerCase();
+      const wantsCsv = lower.includes("csv") || lower.includes("excel");
+      const wantsTable = lower.includes("tabell") || lower.includes("table");
+      const menuText = lower.includes("prem")
+        ? "Premi fine anno"
+        : lower.includes("addebit") || lower.includes("penal")
+          ? "Addebiti e penali"
+          : "Note di credito";
+
+      const steps: RobotStep[] = [
+        {
+          id: "ai-1",
+          action: "goto",
+          primarySelector: "https://fornitori.esempio.it/home",
+          fallbackSelectors: [],
+          intent: isIt ? "Apri la dashboard del portale" : "Open portal dashboard",
+          expectedState: "nav.main",
+        },
+        {
+          id: "ai-2",
+          action: "click",
+          primarySelector: `nav a:has-text('${menuText}')`,
+          fallbackSelectors: ["a[data-nav='documenti']"],
+          intent: isIt ? `Apri la sezione «${menuText}»` : `Open “${menuText}” section`,
+          expectedState: "main table",
+        },
+      ];
+      if (wantsTable) {
+        steps.push({
+          id: "ai-3",
+          action: "extractTable",
+          primarySelector: "main table",
+          fallbackSelectors: ["table.data-grid"],
+          intent: isIt ? "Estrai i dati dalla tabella principale" : "Extract main table data",
+          expectedState: "Righe >= 1",
+        });
+      }
+      steps.push({
+        id: "ai-4",
+        action: "download",
+        primarySelector: wantsCsv
+          ? "button[data-export='csv']"
+          : "button[data-export='pdf']",
+        fallbackSelectors: [
+          wantsCsv ? "button:has-text('CSV')" : "button:has-text('PDF')",
+        ],
+        intent: isIt
+          ? `Scarica l'esportazione ${wantsCsv ? "CSV" : "PDF"}`
+          : `Download the ${wantsCsv ? "CSV" : "PDF"} export`,
+        expectedState: "File scaricato > 0",
+      });
+
+      setDraftedSteps(steps);
+      setDrafting(false);
+    }, 650);
+  };
+
+  const activeSteps =
+    mode === "template"
+      ? selectedTpl.steps
+      : mode === "record"
+        ? recordedSteps
+        : draftedSteps;
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() || !connectionId || activeSteps.length === 0) return;
+    const sched = SCHEDULES.find((s) => s.cron === scheduleCron) ?? SCHEDULES[0];
+    const created = createRobot({
+      name: name.trim(),
+      portalConnectionId: connectionId,
+      scheduleCron: sched.cron,
+      scheduleLabelIt: sched.it,
+      scheduleLabelEn: sched.en,
+      expectedDocs,
+      steps: activeSteps,
+    });
+    router.push(`/robots/${created.id}`);
+  };
+
+  const modes: { id: Mode; label: string; icon: React.ElementType; desc: string }[] = [
+    {
+      id: "template",
+      label: isIt ? "Template pronto" : "Ready template",
+      icon: LayoutTemplate,
+      desc: isIt ? "Flussi GDO già pronti" : "Pre-built GDO flows",
+    },
+    {
+      id: "record",
+      label: isIt ? "Registra i passi" : "Record steps",
+      icon: MousePointerClick,
+      desc: isIt ? "Clicca nel browser remoto" : "Click through portal",
+    },
+    {
+      id: "ai",
+      label: isIt ? "Descrivi in italiano" : "Describe with AI",
+      icon: Sparkles,
+      desc: isIt ? "L'IA prepara la bozza" : "AI drafts the steps",
+    },
+  ];
+
+  return (
+    <AppShell>
+      <Link
+        href="/dashboard"
+        className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#615D59] hover:text-[#191918] mb-5"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        {isIt ? "Tutti i robot" : "All robots"}
+      </Link>
+
+      <h1 className="text-[28px] font-bold tracking-[-0.025em] text-[#191918]">
+        {isIt ? "Nuovo robot" : "New robot"}
+      </h1>
+      <p className="mt-1 text-[14px] text-[#615D59]">
+        {isIt
+          ? "Scegli come creare i passi: da un template GDO, registrando i clic o descrivendo il lavoro in italiano."
+          : "Choose how to define steps: from a GDO template, by clicking through the portal, or describing the job in plain language."}
+      </p>
+
+      {/* Mode Selector */}
+      <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {modes.map((m) => {
+          const Icon = m.icon;
+          const active = mode === m.id;
+          return (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => setMode(m.id)}
+              className={`rounded-xl border p-4 text-left transition cursor-pointer ${
+                active
+                  ? "border-[#0075DE] bg-[#EBF5FE]/40 ring-1 ring-[#0075DE]"
+                  : "border-[#EAE9E6] bg-white hover:bg-[#FAF9F7]"
+              }`}
+            >
+              <Icon
+                className={`h-4 w-4 ${active ? "text-[#0075DE]" : "text-[#615D59]"}`}
+              />
+              <p className="mt-2.5 text-[14px] font-bold text-[#191918]">
+                {m.label}
+              </p>
+              <p className="mt-0.5 text-[12px] text-[#615D59]">{m.desc}</p>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Mode Content */}
+      <div className="mt-7">
+        {mode === "template" && (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {GDO_TEMPLATES.map((tpl) => {
+              const selected = selectedTplId === tpl.id;
+              return (
+                <button
+                  key={tpl.id}
+                  type="button"
+                  onClick={() => handleSelectTemplate(tpl.id)}
+                  className={`rounded-xl border p-5 text-left transition cursor-pointer ${
+                    selected
+                      ? "border-[#191918] bg-[#F6F5F4]"
+                      : "border-[#EAE9E6] bg-white hover:bg-[#FAF9F7]"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[15px] font-bold text-[#191918]">
+                      {isIt ? tpl.nameIt : tpl.nameEn}
+                    </span>
+                    {selected && (
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#0075DE] text-white">
+                        <Check className="h-3 w-3" />
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1 font-mono text-[11px] text-[#918C86]">
+                    {tpl.portalHint}
+                  </p>
+                  <p className="mt-2 text-[13px] leading-[1.55] text-[#615D59]">
+                    {isIt ? tpl.descIt : tpl.descEn}
+                  </p>
+                  <p className="mt-3 text-[11px] font-semibold text-[#615D59]">
+                    {tpl.steps.length} {isIt ? "passi inclusi" : "steps included"} · ~{tpl.expectedDocs}{" "}
+                    {isIt ? "doc" : "docs"}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {mode === "record" && (
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+            {/* Simulated remote browser */}
+            <div className="lg:col-span-7 rounded-xl border border-[#EAE9E6] bg-white overflow-hidden">
+              <div className="flex items-center justify-between border-b border-[#EAE9E6] bg-[#FAF9F7] px-4 py-2.5 text-[11px] font-mono text-[#615D59]">
+                <span>● REC · fornitori.esempio.it/home</span>
+                <span className="text-[#C4554D] font-semibold">
+                  {isIt ? "Clicca per registrare" : "Click to record"}
+                </span>
+              </div>
+              <div className="flex min-h-[250px]">
+                <div className="w-40 border-r border-[#EAE9E6] bg-[#F6F5F4] p-3 space-y-1.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      recordAction({
+                        action: "click",
+                        primarySelector: "nav a:has-text('Note di credito')",
+                        fallbackSelectors: ["a[data-nav='doc-contabili']"],
+                        intent: isIt ? "Apri Note di credito" : "Open Credit notes",
+                        expectedState: "table.documents",
+                      })
+                    }
+                    className="w-full rounded-[5px] bg-white px-2.5 py-2 text-left text-[12px] font-medium text-[#191918] border border-[#E5E4E0] hover:border-[#0075DE] cursor-pointer"
+                  >
+                    Note di credito
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      recordAction({
+                        action: "click",
+                        primarySelector: "nav a:has-text('Premi')",
+                        fallbackSelectors: [],
+                        intent: isIt ? "Apri Premi fine anno" : "Open Rebates",
+                        expectedState: "table.rebates",
+                      })
+                    }
+                    className="w-full rounded-[5px] bg-white px-2.5 py-2 text-left text-[12px] font-medium text-[#191918] border border-[#E5E4E0] hover:border-[#0075DE] cursor-pointer"
+                  >
+                    Premi fine anno
+                  </button>
+                </div>
+                <div className="flex-1 p-5 flex flex-col justify-between">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      recordAction({
+                        action: "extractTable",
+                        primarySelector: "table.documents",
+                        fallbackSelectors: ["main table"],
+                        intent: isIt ? "Estrai tabella documenti" : "Extract documents table",
+                        expectedState: "Righe >= 1",
+                      })
+                    }
+                    className="w-full rounded-lg border border-dashed border-[#CFCBC4] p-4 text-left hover:border-[#0075DE] hover:bg-[#EBF5FE]/30 transition cursor-pointer"
+                  >
+                    <p className="text-[12px] font-semibold text-[#191918]">
+                      {isIt ? "Tabella documenti (clicca per estrarre)" : "Documents table (click to extract)"}
+                    </p>
+                    <p className="mt-1 font-mono text-[11px] text-[#918C86]">
+                      NC-2025/0418 · NC-2025/0419 · NC-2025/0420
+                    </p>
+                  </button>
+
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        recordAction({
+                          action: "download",
+                          primarySelector: "button[data-export='pdf']",
+                          fallbackSelectors: ["button:has-text('Scarica PDF')"],
+                          intent: isIt ? "Scarica tutti i PDF" : "Download all PDFs",
+                          expectedState: "PDF >= 1",
+                        })
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#0075DE] px-3 py-1.5 text-[12px] font-semibold text-white cursor-pointer"
+                    >
+                      <FileText className="h-3.5 w-3.5" />
+                      {isIt ? "Scarica PDF" : "Download PDF"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        recordAction({
+                          action: "download",
+                          primarySelector: "button[data-export='csv']",
+                          fallbackSelectors: ["button:has-text('CSV')"],
+                          intent: isIt ? "Esporta CSV" : "Export CSV",
+                          expectedState: "CSV >= 1",
+                        })
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#E5E4E0] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#191918] cursor-pointer"
+                    >
+                      {isIt ? "Esporta CSV" : "Export CSV"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Recorded steps list */}
+            <div className="lg:col-span-5 rounded-xl bg-[#F6F5F4] p-4 space-y-2">
+              <p className="text-[12px] font-bold text-[#191918] px-1">
+                {isIt ? "Passi registrati" : "Recorded steps"} ({recordedSteps.length})
+              </p>
+              {recordedSteps.map((s, idx) => (
+                <div
+                  key={s.id}
+                  className="flex items-start justify-between gap-2 rounded-lg bg-white border border-[#EAE9E6] p-3 text-[12px]"
+                >
+                  <div className="min-w-0">
+                    <span className="font-mono text-[10px] font-semibold text-[#0075DE]">
+                      {idx + 1}. {s.action}
+                    </span>
+                    <p className="font-medium text-[#191918] truncate">{s.intent}</p>
+                    <p className="font-mono text-[10px] text-[#918C86] truncate">
+                      {s.primarySelector}
+                    </p>
+                  </div>
+                  {idx > 0 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setRecordedSteps((prev) => prev.filter((x) => x.id !== s.id))
+                      }
+                      className="p-1 text-[#918C86] hover:text-[#C4554D] cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {mode === "ai" && (
+          <div className="rounded-xl bg-[#F6F5F4] p-6 space-y-4">
+            <label className="block text-[13px] font-semibold text-[#191918]">
+              {isIt
+                ? "Descrivi in italiano cosa deve fare il robot"
+                : "Describe what the robot should collect"}
+            </label>
+            <textarea
+              rows={3}
+              value={prompt}
+              onChange={(e) => setPrompt(e.target.value)}
+              className="w-full rounded-lg border border-[#E5E4E0] bg-white px-4 py-3 text-[14px] text-[#191918] outline-none focus:border-[#0075DE] resize-none"
+            />
+            <button
+              type="button"
+              onClick={handleGenerateDraft}
+              disabled={drafting || !prompt.trim()}
+              className="inline-flex items-center gap-2 rounded-[6px] bg-[#191918] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#0075DE] disabled:opacity-60 transition cursor-pointer"
+            >
+              <Sparkles className="h-4 w-4" />
+              {drafting
+                ? isIt
+                  ? "Generazione bozza…"
+                  : "Drafting steps…"
+                : isIt
+                  ? "Genera bozza passi"
+                  : "Generate step draft"}
+            </button>
+
+            {draftedSteps.length > 0 && (
+              <div className="pt-2 space-y-2">
+                <p className="text-[12px] font-bold text-[#191918]">
+                  {isIt
+                    ? "Bozza proposta (conferma per salvare)"
+                    : "Drafted steps (confirm to save)"}
+                </p>
+                {draftedSteps.map((s, idx) => (
+                  <div
+                    key={s.id}
+                    className="rounded-lg border border-[#EAE9E6] bg-white p-3.5 text-[13px]"
+                  >
+                    <span className="font-mono text-[11px] font-semibold text-[#0075DE]">
+                      {idx + 1}. {s.action}
+                    </span>
+                    <span className="ml-2 font-medium text-[#191918]">
+                      {s.intent}
+                    </span>
+                    <p className="mt-1 font-mono text-[11px] text-[#615D59]">
+                      {s.primarySelector}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Shared Configuration & Save Form */}
+      <form
+        onSubmit={handleSubmit}
+        className="mt-8 rounded-xl border border-[#EAE9E6] bg-white p-6 space-y-5"
+      >
+        <h2 className="text-[16px] font-bold text-[#191918]">
+          {isIt ? "Configurazione finale" : "Final configuration"}
+        </h2>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="sm:col-span-2">
+            <label className="block text-[12px] font-semibold text-[#615D59] mb-1.5">
+              {isIt ? "Nome robot" : "Robot name"}
+            </label>
+            <input
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="w-full rounded-[6px] border border-[#EAE9E6] bg-white px-3 py-2 text-[13px] outline-none focus:border-[#0075DE]"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[12px] font-semibold text-[#615D59] mb-1.5">
+              {isIt ? "Portale collegato" : "Portal connection"}
+            </label>
+            <select
+              value={connectionId}
+              onChange={(e) => setConnectionId(e.target.value)}
+              className="w-full rounded-[6px] border border-[#EAE9E6] bg-white px-3 py-2 text-[13px] outline-none focus:border-[#0075DE]"
+            >
+              {state.connections.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name} {!c.mandateAccepted ? (isIt ? "(senza mandato)" : "(no mandate)") : ""}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-[12px] font-semibold text-[#615D59] mb-1.5">
+              {isIt ? "Programmazione" : "Schedule"}
+            </label>
+            <select
+              value={scheduleCron}
+              onChange={(e) => setScheduleCron(e.target.value)}
+              className="w-full rounded-[6px] border border-[#EAE9E6] bg-white px-3 py-2 text-[13px] outline-none focus:border-[#0075DE]"
+            >
+              {SCHEDULES.map((s) => (
+                <option key={s.cron} value={s.cron}>
+                  {isIt ? s.it : s.en}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#F1F0EE]">
+          <p className="text-[12px] text-[#615D59]">
+            {activeSteps.length} {isIt ? "passi pronti al salvataggio" : "steps ready to save"}
+          </p>
+          <button
+            type="submit"
+            disabled={activeSteps.length === 0}
+            className="rounded-[6px] bg-[#0075DE] px-5 py-2.5 text-[13px] font-semibold text-white hover:bg-[#0061B8] disabled:opacity-50 transition cursor-pointer"
+          >
+            {isIt ? "Crea e attiva robot" : "Create & save robot"}
+          </button>
+        </div>
+      </form>
+    </AppShell>
+  );
+}

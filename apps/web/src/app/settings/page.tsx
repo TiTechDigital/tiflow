@@ -1,0 +1,255 @@
+"use client";
+
+import React, { useState } from "react";
+import { FolderSync, Mail, Plus, RotateCcw, Trash2, Webhook } from "lucide-react";
+import { AppShell } from "@/components/app/AppShell";
+import { useApp } from "@/lib/app-store";
+import { DeliveryType, WorkspaceUser } from "@/lib/app-types";
+
+export default function SettingsPage() {
+  const { state, updateSettings, addUser, removeUser, resetDemoData } = useApp();
+  const isIt = state.locale === "it";
+
+  const [companyName, setCompanyName] = useState(state.settings.companyName);
+  const [notificationEmail, setNotificationEmail] = useState(
+    state.settings.notificationEmail
+  );
+  const [deliveryType, setDeliveryType] = useState<DeliveryType>(
+    state.settings.deliveryType
+  );
+  const [folderPath, setFolderPath] = useState(state.settings.deliveryFolderPath);
+  const [deliveryEmail, setDeliveryEmail] = useState(state.settings.deliveryEmail);
+  const [webhookUrl, setWebhookUrl] = useState(state.settings.deliveryWebhookUrl);
+
+  const [inviteName, setInviteName] = useState("");
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState<WorkspaceUser["role"]>("operator");
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateSettings({
+      companyName,
+      notificationEmail,
+      deliveryType,
+      deliveryFolderPath: folderPath,
+      deliveryEmail,
+      deliveryWebhookUrl: webhookUrl,
+    });
+  };
+
+  const handleInvite = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inviteName.trim() || !inviteEmail.trim()) return;
+    addUser({
+      name: inviteName.trim(),
+      email: inviteEmail.trim(),
+      role: inviteRole,
+    });
+    setInviteName("");
+    setInviteEmail("");
+  };
+
+  const deliveryOptions: { id: DeliveryType; label: string; icon: React.ElementType }[] = [
+    { id: "folder", label: isIt ? "Cartella / S3" : "Folder / S3", icon: FolderSync },
+    { id: "email", label: "Email", icon: Mail },
+    { id: "webhook", label: "Webhook", icon: Webhook },
+  ];
+
+  return (
+    <AppShell>
+      <div>
+        <h1 className="text-[28px] font-bold tracking-[-0.025em] text-[#191918]">
+          {isIt ? "Impostazioni" : "Settings"}
+        </h1>
+        <p className="mt-1 text-[14px] text-[#615D59]">
+          {isIt
+            ? "Gestisci utenti, notifiche email e destinazione di consegna dei documenti raccolti."
+            : "Manage team users, notification email, and document delivery destination."}
+        </p>
+      </div>
+
+      {/* General & Delivery Form */}
+      <form
+        onSubmit={handleSave}
+        className="mt-7 rounded-xl border border-[#EAE9E6] bg-white p-6 space-y-6"
+      >
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label className="block text-[12px] font-semibold text-[#615D59] mb-1.5">
+              {isIt ? "Nome azienda / studio" : "Company / firm name"}
+            </label>
+            <input
+              value={companyName}
+              onChange={(e) => setCompanyName(e.target.value)}
+              className="w-full rounded-[6px] border border-[#EAE9E6] px-3 py-2 text-[13px] outline-none focus:border-[#0075DE]"
+            />
+          </div>
+          <div>
+            <label className="block text-[12px] font-semibold text-[#615D59] mb-1.5">
+              {isIt ? "Email per notifiche e allarmi" : "Notification & alert email"}
+            </label>
+            <input
+              type="email"
+              value={notificationEmail}
+              onChange={(e) => setNotificationEmail(e.target.value)}
+              className="w-full rounded-[6px] border border-[#EAE9E6] px-3 py-2 text-[13px] outline-none focus:border-[#0075DE]"
+            />
+          </div>
+        </div>
+
+        <div className="border-t border-[#F1F0EE] pt-5">
+          <label className="block text-[13px] font-bold text-[#191918] mb-3">
+            {isIt ? "Destinazione di consegna" : "Delivery destination"}
+          </label>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 mb-4">
+            {deliveryOptions.map((opt) => {
+              const Icon = opt.icon;
+              const active = deliveryType === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setDeliveryType(opt.id)}
+                  className={`flex items-center gap-2.5 rounded-lg border px-4 py-3 text-[13px] font-semibold transition cursor-pointer ${
+                    active
+                      ? "border-[#0075DE] bg-[#EBF5FE]/50 text-[#0075DE]"
+                      : "border-[#EAE9E6] bg-[#FAF9F7] text-[#615D59] hover:text-[#191918]"
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {deliveryType === "folder" && (
+            <input
+              value={folderPath}
+              onChange={(e) => setFolderPath(e.target.value)}
+              placeholder="s3://tiflow-eu-prod/client/docs"
+              className="w-full rounded-[6px] border border-[#EAE9E6] px-3 py-2 font-mono text-[12px] outline-none focus:border-[#0075DE]"
+            />
+          )}
+          {deliveryType === "email" && (
+            <input
+              type="email"
+              value={deliveryEmail}
+              onChange={(e) => setDeliveryEmail(e.target.value)}
+              placeholder="studio@commercialisti.it"
+              className="w-full rounded-[6px] border border-[#EAE9E6] px-3 py-2 text-[13px] outline-none focus:border-[#0075DE]"
+            />
+          )}
+          {deliveryType === "webhook" && (
+            <input
+              type="url"
+              value={webhookUrl}
+              onChange={(e) => setWebhookUrl(e.target.value)}
+              placeholder="https://gestionale.azienda.it/webhook/tiflow"
+              className="w-full rounded-[6px] border border-[#EAE9E6] px-3 py-2 font-mono text-[12px] outline-none focus:border-[#0075DE]"
+            />
+          )}
+        </div>
+
+        <div className="flex justify-end pt-2 border-t border-[#F1F0EE]">
+          <button
+            type="submit"
+            className="rounded-[6px] bg-[#0075DE] px-5 py-2 text-[13px] font-semibold text-white hover:bg-[#0061B8] cursor-pointer"
+          >
+            {isIt ? "Salva impostazioni" : "Save settings"}
+          </button>
+        </div>
+      </form>
+
+      {/* Team Users */}
+      <div className="mt-6 rounded-xl border border-[#EAE9E6] bg-white p-6 space-y-5">
+        <h2 className="text-[16px] font-bold text-[#191918]">
+          {isIt ? "Utenti workspace" : "Workspace users"}
+        </h2>
+
+        <div className="divide-y divide-[#F1F0EE]">
+          {state.settings.users.map((u) => (
+            <div
+              key={u.id}
+              className="flex flex-wrap items-center justify-between gap-3 py-3 text-[13px]"
+            >
+              <div>
+                <p className="font-semibold text-[#191918]">{u.name}</p>
+                <p className="text-[12px] text-[#615D59]">{u.email}</p>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="rounded bg-[#F6F5F4] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#615D59]">
+                  {u.role}
+                </span>
+                {state.settings.users.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => removeUser(u.id)}
+                    className="p-1 text-[#918C86] hover:text-[#C4554D] cursor-pointer"
+                    aria-label="Remove user"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <form
+          onSubmit={handleInvite}
+          className="grid grid-cols-1 gap-3 pt-4 border-t border-[#F1F0EE] sm:grid-cols-12"
+        >
+          <input
+            required
+            value={inviteName}
+            onChange={(e) => setInviteName(e.target.value)}
+            placeholder={isIt ? "Nome" : "Name"}
+            className="sm:col-span-3 rounded-[6px] border border-[#EAE9E6] px-3 py-2 text-[13px] outline-none focus:border-[#0075DE]"
+          />
+          <input
+            required
+            type="email"
+            value={inviteEmail}
+            onChange={(e) => setInviteEmail(e.target.value)}
+            placeholder="email@azienda.it"
+            className="sm:col-span-5 rounded-[6px] border border-[#EAE9E6] px-3 py-2 text-[13px] outline-none focus:border-[#0075DE]"
+          />
+          <select
+            value={inviteRole}
+            onChange={(e) => setInviteRole(e.target.value as WorkspaceUser["role"])}
+            className="sm:col-span-2 rounded-[6px] border border-[#EAE9E6] px-3 py-2 text-[13px] outline-none focus:border-[#0075DE]"
+          >
+            <option value="admin">admin</option>
+            <option value="operator">operator</option>
+            <option value="viewer">viewer</option>
+          </select>
+          <button
+            type="submit"
+            className="sm:col-span-2 inline-flex items-center justify-center gap-1 rounded-[6px] bg-[#191918] px-3 py-2 text-[13px] font-semibold text-white hover:bg-[#0075DE] transition cursor-pointer"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            {isIt ? "Invita" : "Invite"}
+          </button>
+        </form>
+      </div>
+
+      {/* Reset local preview data */}
+      <div className="mt-6 flex items-center justify-between rounded-xl bg-[#F6F5F4] px-5 py-4 text-[13px]">
+        <span className="text-[#615D59]">
+          {isIt
+            ? "Le modifiche del frontend vengono salvate nel browser (localStorage)."
+            : "Frontend changes are saved locally in your browser (localStorage)."}
+        </span>
+        <button
+          type="button"
+          onClick={resetDemoData}
+          className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#E5E4E0] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#191918] hover:bg-[#FAF9F7] cursor-pointer"
+        >
+          <RotateCcw className="h-3.5 w-3.5" />
+          {isIt ? "Ripristina dati" : "Reset data"}
+        </button>
+      </div>
+    </AppShell>
+  );
+}

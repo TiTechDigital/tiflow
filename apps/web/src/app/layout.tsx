@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AppProvider } from "@/lib/app-store";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -27,7 +28,7 @@ export default function RootLayout({
         />
       </head>
       <body className="font-sans antialiased bg-white text-[#191918] selection:bg-[#0075DE]/15 selection:text-[#0075DE]">
-        {children}
+        <AppProvider>{children}</AppProvider>
       </body>
     </html>
   );

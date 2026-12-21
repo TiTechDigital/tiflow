@@ -1,0 +1,766 @@
+"use client";
+
+import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import {
+  ActivityEvent,
+  AppState,
+  DeliveryType,
+  Locale,
+  PortalConnection,
+  Robot,
+  RobotStep,
+  WorkspaceUser,
+} from "./app-types";
+import { INITIAL_APP_STATE } from "./app-seed";
+
+const STORAGE_KEY = "tiflow-app-state-v1";
+
+interface Toast {
+  id: string;
+  message: string;
+  tone: "info" | "success" | "warn";
+}
+
+interface AppContextValue {
+  state: AppState;
+  toasts: Toast[];
+  dismissToast: (id: string) => void;
+  setLocale: (locale: Locale) => void;
+  toggleRobotEnabled: (robotId: string) => void;
+  runRobotNow: (robotId: string) => void;
+  rollbackRobotVersion: (robotId: string, versionNumber: number) => void;
+  addRobotStep: (robotId: string, step: Omit<RobotStep, "id">) => void;
+  approveRepairProposal: (robotId: string, repairNoteId: string) => void;
+  createRobot: (payload: {
+    name: string;
+    portalConnectionId: string;
+    scheduleCron: string;
+    scheduleLabelIt: string;
+    scheduleLabelEn: string;
+    expectedDocs: number;
+    steps: RobotStep[];
+  }) => Robot;
+  toggleMandate: (connectionId: string) => void;
+  reconnectConnection: (connectionId: string) => void;
+  addConnection: (payload: {
+    name: string;
+    portalUrl: string;
+    mandateAccepted: boolean;
+    credentialsStored: boolean;
+  }) => void;
+  updateSettings: (patch: {
+    companyName?: string;
+    notificationEmail?: string;
+    deliveryType?: DeliveryType;
+    deliveryFolderPath?: string;
+    deliveryEmail?: string;
+    deliveryWebhookUrl?: string;
+  }) => void;
+  addUser: (user: Omit<WorkspaceUser, "id">) => void;
+  removeUser: (userId: string) => void;
+  resetDemoData: () => void;
+}
+
+const AppContext = createContext<AppContextValue | null>(null);
+
+function makeId(prefix: string) {
+  return `${prefix}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+export function AppProvider({ children }: { children: React.ReactNode }) {
+  const [state, setState] = useState<AppState>(INITIAL_APP_STATE);
+  const [hydrated, setHydrated] = useState(false);
+  const [toasts, setToasts] = useState<Toast[]>([]);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as AppState;
+        if (parsed && Array.isArray(parsed.robots)) {
+          setState(parsed);
+        }
+      }
+    } catch {
+      // ignore corrupted storage
+    }
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [state, hydrated]);
+
+  const pushToast = useCallback((message: string, tone: Toast["tone"] = "success") => {
+    const id = makeId("toast");
+    setToasts((prev) => [...prev.slice(-2), { id, message, tone }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 3400);
+  }, []);
+
+  const dismissToast = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  const setLocale = useCallback((locale: Locale) => {
+    setState((prev) => ({ ...prev, locale }));
+  }, []);
+
+  const toggleRobotEnabled = useCallback(
+    (robotId: string) => {
+      setState((prev) => {
+        const robot = prev.robots.find((r) => r.id === robotId);
+        if (!robot) return prev;
+        const conn = prev.connections.find((c) => c.id === robot.portalConnectionId);
+
+        if (!robot.enabled && conn && !conn.mandateAccepted) {
+          pushToast(
+            prev.locale === "it"
+              ? "Mandato scritto mancante: abilitalo in Connessioni prima di attivare il robot."
+              : "Missing written mandate: enable it in Connections before activating this robot.",
+            "warn"
+          );
+          return prev;
+        }
+
+        const nextEnabled = !robot.enabled;
+        const event: ActivityEvent = {
+          id: makeId("act"),
+          type: "pause",
+          actor: "user",
+          robotId: robot.id,
+          robotName: robot.name,
+          titleIt: nextEnabled ? "Robot riattivato" : "Robot messo in pausa",
+          titleEn: nextEnabled ? "Robot resumed" : "Robot paused",
+          detailIt: nextEnabled
+            ? "Riprende la normale programmazione automatica."
+            : "Sospeso manualmente dall'utente.",
+          detailEn: nextEnabled
+            ? "Resumes its normal schedule."
+            : "Paused manually by user.",
+          createdAt: new Date().toISOString(),
+        };
+
+        pushToast(
+          prev.locale === "it"
+            ? nextEnabled
+              ? `${robot.name} attivato`
+              : `${robot.name} in pausa`
+            : nextEnabled
+              ? `${robot.name} enabled`
+              : `${robot.name} paused`,
+          "info"
+        );
+
+        return {
+          ...prev,
+          robots: prev.robots.map((r) =>
+            r.id === robotId
+              ? {
+                  ...r,
+                  enabled: nextEnabled,
+                  status: nextEnabled
+                    ? r.status === "paused"
+                      ? "healthy"
+                      : r.status
+                    : "paused",
+                }
+              : r
+          ),
+          activity: [event, ...prev.activity],
+        };
+      });
+    },
+    [pushToast]
+  );
+
+  const runRobotNow = useCallback(
+    (robotId: string) => {
+      const target = state.robots.find((r) => r.id === robotId);
+      if (!target) return;
+      const conn = state.connections.find((c) => c.id === target.portalConnectionId);
+
+      if (conn && !conn.mandateAccepted) {
+        pushToast(
+          state.locale === "it"
+            ? "Impossibile eseguire: mandato scritto non accettato."
+            : "Cannot run: written mandate is not accepted.",
+          "warn"
+        );
+        return;
+      }
+
+      if (conn && conn.status === "needs_2fa") {
+        pushToast(
+          state.locale === "it"
+            ? "Sessione in attesa di 2FA: completala in Connessioni."
+            : "Session waiting for 2FA: complete it in Connections.",
+          "warn"
+        );
+        return;
+      }
+
+      // Transition into repairing/running state briefly
+      setState((prev) => ({
+        ...prev,
+        robots: prev.robots.map((r) =>
+          r.id === robotId ? { ...r, status: "repairing" } : r
+        ),
+      }));
+
+      pushToast(
+        state.locale === "it"
+          ? `Esecuzione avviata: ${target.name}`
+          : `Run started: ${target.name}`,
+        "info"
+      );
+
+      setTimeout(() => {
+        setState((prev) => {
+          const robot = prev.robots.find((r) => r.id === robotId);
+          if (!robot) return prev;
+          const now = new Date().toISOString();
+          const activeVer =
+            robot.versions.find((v) => v.versionNumber === robot.activeVersionNumber) ??
+            robot.versions[robot.versions.length - 1];
+
+          const newRun = {
+            id: makeId("run"),
+            robotId: robot.id,
+            versionNumber: robot.activeVersionNumber,
+            status: "success" as const,
+            startedAt: now,
+            finishedAt: now,
+            durationSec: 3.4,
+            documentsCollected: robot.expectedDocs,
+            alarms: [],
+            stepLogs: activeVer.steps.map((s) => ({
+              stepId: s.id,
+              action: s.action,
+              intent: s.intent,
+              status: "ok" as const,
+              durationMs: 640,
+              selectorUsed: s.primarySelector,
+            })),
+          };
+
+          const event: ActivityEvent = {
+            id: makeId("act"),
+            type: "run",
+            actor: "robot",
+            robotId: robot.id,
+            robotName: robot.name,
+            titleIt: `Esecuzione completata (${robot.expectedDocs} documenti)`,
+            titleEn: `Run completed (${robot.expectedDocs} documents)`,
+            detailIt: `Versione v${robot.activeVersionNumber} · 0 chiamate IA · Eseguito manualmente`,
+            detailEn: `Version v${robot.activeVersionNumber} · 0 AI calls · Manual trigger`,
+            createdAt: now,
+          };
+
+          pushToast(
+            prev.locale === "it"
+              ? `${robot.name}: ${robot.expectedDocs} documenti raccolti`
+              : `${robot.name}: ${robot.expectedDocs} documents collected`,
+            "success"
+          );
+
+          return {
+            ...prev,
+            runsToday: prev.runsToday + 1,
+            robots: prev.robots.map((r) =>
+              r.id === robotId
+                ? {
+                    ...r,
+                    status: "healthy",
+                    enabled: true,
+                    lastRunAt: now,
+                    runs: [newRun, ...r.runs],
+                  }
+                : r
+            ),
+            activity: [event, ...prev.activity],
+          };
+        });
+      }, 1500);
+    },
+    [state.connections, state.locale, state.robots, pushToast]
+  );
+
+  const rollbackRobotVersion = useCallback(
+    (robotId: string, versionNumber: number) => {
+      setState((prev) => {
+        const robot = prev.robots.find((r) => r.id === robotId);
+        if (!robot) return prev;
+        const event: ActivityEvent = {
+          id: makeId("act"),
+          type: "rollback",
+          actor: "user",
+          robotId: robot.id,
+          robotName: robot.name,
+          titleIt: `Rollback alla versione v${versionNumber}`,
+          titleEn: `Rolled back to version v${versionNumber}`,
+          detailIt: `Versione attiva cambiata da v${robot.activeVersionNumber} a v${versionNumber}.`,
+          detailEn: `Active version switched from v${robot.activeVersionNumber} to v${versionNumber}.`,
+          createdAt: new Date().toISOString(),
+        };
+        pushToast(
+          prev.locale === "it"
+            ? `Versione v${versionNumber} ripristinata`
+            : `Restored version v${versionNumber}`,
+          "success"
+        );
+        return {
+          ...prev,
+          robots: prev.robots.map((r) =>
+            r.id === robotId
+              ? { ...r, activeVersionNumber: versionNumber, status: "healthy" }
+              : r
+          ),
+          activity: [event, ...prev.activity],
+        };
+      });
+    },
+    [pushToast]
+  );
+
+  const addRobotStep = useCallback(
+    (robotId: string, step: Omit<RobotStep, "id">) => {
+      setState((prev) => {
+        const robot = prev.robots.find((r) => r.id === robotId);
+        if (!robot) return prev;
+        const latestVer =
+          robot.versions.find((v) => v.versionNumber === robot.activeVersionNumber) ??
+          robot.versions[robot.versions.length - 1];
+        const nextNum = Math.max(...robot.versions.map((v) => v.versionNumber)) + 1;
+        const newVersion = {
+          id: makeId("ver"),
+          versionNumber: nextNum,
+          createdAt: new Date().toISOString(),
+          createdBy: "user" as const,
+          noteIt: `Aggiunto nuovo passo: ${step.intent}`,
+          noteEn: `Added new step: ${step.intent}`,
+          steps: [...latestVer.steps, { ...step, id: makeId("st") }],
+        };
+        pushToast(
+          prev.locale === "it"
+            ? `Nuova versione v${nextNum} salvata`
+            : `Saved new version v${nextNum}`,
+          "success"
+        );
+        return {
+          ...prev,
+          robots: prev.robots.map((r) =>
+            r.id === robotId
+              ? {
+                  ...r,
+                  activeVersionNumber: nextNum,
+                  versions: [...r.versions, newVersion],
+                }
+              : r
+          ),
+        };
+      });
+    },
+    [pushToast]
+  );
+
+  const approveRepairProposal = useCallback(
+    (robotId: string, repairNoteId: string) => {
+      setState((prev) => {
+        const robot = prev.robots.find((r) => r.id === robotId);
+        if (!robot) return prev;
+        const note = robot.repairNotes.find((n) => n.id === repairNoteId);
+        if (!note) return prev;
+        const nextNum = Math.max(...robot.versions.map((v) => v.versionNumber)) + 1;
+        const baseVer =
+          robot.versions.find((v) => v.versionNumber === robot.activeVersionNumber) ??
+          robot.versions[robot.versions.length - 1];
+        const updatedSteps = baseVer.steps.map((s) =>
+          s.primarySelector === note.oldSelector
+            ? {
+                ...s,
+                primarySelector: note.newSelector,
+                fallbackSelectors: [s.primarySelector, ...s.fallbackSelectors],
+              }
+            : s
+        );
+        const now = new Date().toISOString();
+        const event: ActivityEvent = {
+          id: makeId("act"),
+          type: "repair",
+          actor: "user",
+          robotId: robot.id,
+          robotName: robot.name,
+          titleIt: `Riparazione approvata manualmente (v${nextNum})`,
+          titleEn: `Repair proposal manually approved (v${nextNum})`,
+          detailIt: `Applicato nuovo selettore: ${note.newSelector}`,
+          detailEn: `Applied new selector: ${note.newSelector}`,
+          createdAt: now,
+        };
+        pushToast(
+          prev.locale === "it"
+            ? `Riparazione approvata: salvata v${nextNum}`
+            : `Repair approved: saved v${nextNum}`,
+          "success"
+        );
+        return {
+          ...prev,
+          repairsLast30d: prev.repairsLast30d + 1,
+          robots: prev.robots.map((r) =>
+            r.id === robotId
+              ? {
+                  ...r,
+                  status: "healthy",
+                  enabled: true,
+                  activeVersionNumber: nextNum,
+                  lastRepairAt: now,
+                  versions: [
+                    ...r.versions,
+                    {
+                      id: makeId("ver"),
+                      versionNumber: nextNum,
+                      createdAt: now,
+                      createdBy: "user",
+                      noteIt: `Approvata proposta self-repair: ${note.newSelector}`,
+                      noteEn: `Approved self-repair proposal: ${note.newSelector}`,
+                      steps: updatedSteps,
+                    },
+                  ],
+                  repairNotes: r.repairNotes.map((n) =>
+                    n.id === repairNoteId
+                      ? { ...n, applied: true, resolved: true, toVersion: nextNum }
+                      : n
+                  ),
+                }
+              : r
+          ),
+          activity: [event, ...prev.activity],
+        };
+      });
+    },
+    [pushToast]
+  );
+
+  const createRobot: AppContextValue["createRobot"] = useCallback(
+    (payload) => {
+      const now = new Date().toISOString();
+      const conn = state.connections.find((c) => c.id === payload.portalConnectionId);
+      const robot: Robot = {
+        id: makeId("rob"),
+        name: payload.name,
+        portalConnectionId: payload.portalConnectionId,
+        portalName: conn?.name ?? "Portale",
+        scheduleCron: payload.scheduleCron,
+        scheduleLabelIt: payload.scheduleLabelIt,
+        scheduleLabelEn: payload.scheduleLabelEn,
+        enabled: Boolean(conn?.mandateAccepted),
+        status: conn?.mandateAccepted ? "healthy" : "paused",
+        activeVersionNumber: 1,
+        expectedDocs: payload.expectedDocs,
+        lastRunAt: now,
+        lastRepairAt: null,
+        versions: [
+          {
+            id: makeId("ver"),
+            versionNumber: 1,
+            createdAt: now,
+            createdBy: "user",
+            noteIt: "Versione iniziale creata dall'utente.",
+            noteEn: "Initial version created by user.",
+            steps: payload.steps,
+          },
+        ],
+        runs: [],
+        repairNotes: [],
+      };
+
+      const event: ActivityEvent = {
+        id: makeId("act"),
+        type: "robot",
+        actor: "user",
+        robotId: robot.id,
+        robotName: robot.name,
+        titleIt: "Nuovo robot creato",
+        titleEn: "New robot created",
+        detailIt: `${robot.portalName} · ${payload.steps.length} passi configurati`,
+        detailEn: `${robot.portalName} · ${payload.steps.length} steps configured`,
+        createdAt: now,
+      };
+
+      setState((prev) => ({
+        ...prev,
+        robots: [robot, ...prev.robots],
+        activity: [event, ...prev.activity],
+      }));
+
+      pushToast(
+        state.locale === "it"
+          ? `Robot «${robot.name}» creato`
+          : `Robot “${robot.name}” created`,
+        "success"
+      );
+
+      return robot;
+    },
+    [state.connections, state.locale, pushToast]
+  );
+
+  const toggleMandate = useCallback(
+    (connectionId: string) => {
+      setState((prev) => {
+        const conn = prev.connections.find((c) => c.id === connectionId);
+        if (!conn) return prev;
+        const nextVal = !conn.mandateAccepted;
+        const now = new Date().toISOString();
+        const event: ActivityEvent = {
+          id: makeId("act"),
+          type: "mandate",
+          actor: "user",
+          titleIt: nextVal
+            ? `Mandato scritto attivato: ${conn.name}`
+            : `Mandato scritto revocato: ${conn.name}`,
+          titleEn: nextVal
+            ? `Written mandate accepted: ${conn.name}`
+            : `Written mandate revoked: ${conn.name}`,
+          detailIt: nextVal
+            ? "I robot collegati sono autorizzati a operare sul portale."
+            : "Tutti i robot collegati sono stati sospesi automaticamente.",
+          detailEn: nextVal
+            ? "Linked robots are authorized to access this portal."
+            : "All linked robots were paused automatically.",
+          createdAt: now,
+        };
+        pushToast(
+          prev.locale === "it"
+            ? nextVal
+              ? "Mandato scritto confermato"
+              : "Mandato revocato: robot sospesi"
+            : nextVal
+              ? "Written mandate confirmed"
+              : "Mandate revoked: robots paused",
+          nextVal ? "success" : "warn"
+        );
+        return {
+          ...prev,
+          connections: prev.connections.map((c) =>
+            c.id === connectionId
+              ? {
+                  ...c,
+                  mandateAccepted: nextVal,
+                  mandateAcceptedAt: nextVal ? now.slice(0, 10) : null,
+                }
+              : c
+          ),
+          robots: nextVal
+            ? prev.robots
+            : prev.robots.map((r) =>
+                r.portalConnectionId === connectionId
+                  ? { ...r, enabled: false, status: "paused" }
+                  : r
+              ),
+          activity: [event, ...prev.activity],
+        };
+      });
+    },
+    [pushToast]
+  );
+
+  const reconnectConnection = useCallback(
+    (connectionId: string) => {
+      setState((prev) => {
+        const conn = prev.connections.find((c) => c.id === connectionId);
+        if (!conn) return prev;
+        const now = new Date().toISOString();
+        const event: ActivityEvent = {
+          id: makeId("act"),
+          type: "connection",
+          actor: "user",
+          titleIt: `Sessione ripristinata: ${conn.name}`,
+          titleEn: `Session reconnected: ${conn.name}`,
+          detailIt: "Nuovo stato sessione salvato cifrato (AES-256).",
+          detailEn: "New session state encrypted and saved (AES-256).",
+          createdAt: now,
+        };
+        pushToast(
+          prev.locale === "it"
+            ? `${conn.name} riconnesso`
+            : `${conn.name} reconnected`,
+          "success"
+        );
+        return {
+          ...prev,
+          connections: prev.connections.map((c) =>
+            c.id === connectionId
+              ? {
+                  ...c,
+                  status: "connected",
+                  sessionMasked: "sid=••••••9a4e (cookie cifrato)",
+                  lastVerifiedAt: now,
+                }
+              : c
+          ),
+          activity: [event, ...prev.activity],
+        };
+      });
+    },
+    [pushToast]
+  );
+
+  const addConnection: AppContextValue["addConnection"] = useCallback(
+    (payload) => {
+      const now = new Date().toISOString();
+      const newConn: PortalConnection = {
+        id: makeId("conn"),
+        name: payload.name,
+        portalUrl: payload.portalUrl,
+        status: "connected",
+        mandateAccepted: payload.mandateAccepted,
+        mandateAcceptedAt: payload.mandateAccepted ? now.slice(0, 10) : null,
+        credentialsStored: payload.credentialsStored,
+        sessionMasked: "sid=••••••7b1f (cookie cifrato)",
+        lastVerifiedAt: now,
+      };
+      const event: ActivityEvent = {
+        id: makeId("act"),
+        type: "connection",
+        actor: "user",
+        titleIt: `Nuovo portale collegato: ${newConn.name}`,
+        titleEn: `New portal connected: ${newConn.name}`,
+        detailIt: payload.mandateAccepted
+          ? "Sessione cifrata AES-256 · Mandato attivo"
+          : "In attesa di conferma mandato scritto",
+        detailEn: payload.mandateAccepted
+          ? "AES-256 encrypted session · Mandate active"
+          : "Waiting for written mandate acceptance",
+        createdAt: now,
+      };
+      setState((prev) => ({
+        ...prev,
+        connections: [newConn, ...prev.connections],
+        activity: [event, ...prev.activity],
+      }));
+      pushToast(
+        state.locale === "it"
+          ? `${newConn.name} aggiunto`
+          : `${newConn.name} added`,
+        "success"
+      );
+    },
+    [state.locale, pushToast]
+  );
+
+  const updateSettings: AppContextValue["updateSettings"] = useCallback(
+    (patch) => {
+      setState((prev) => {
+        const event: ActivityEvent = {
+          id: makeId("act"),
+          type: "settings",
+          actor: "user",
+          titleIt: "Impostazioni salvate",
+          titleEn: "Settings saved",
+          detailIt: "Aggiornate preferenze di notifica o consegna documenti.",
+          detailEn: "Updated notification or delivery preferences.",
+          createdAt: new Date().toISOString(),
+        };
+        pushToast(
+          prev.locale === "it" ? "Impostazioni salvate" : "Settings saved",
+          "success"
+        );
+        return {
+          ...prev,
+          settings: { ...prev.settings, ...patch },
+          activity: [event, ...prev.activity],
+        };
+      });
+    },
+    [pushToast]
+  );
+
+  const addUser: AppContextValue["addUser"] = useCallback(
+    (user) => {
+      setState((prev) => {
+        pushToast(
+          prev.locale === "it"
+            ? `Utente ${user.email} aggiunto`
+            : `User ${user.email} added`,
+          "success"
+        );
+        return {
+          ...prev,
+          settings: {
+            ...prev.settings,
+            users: [...prev.settings.users, { ...user, id: makeId("u") }],
+          },
+        };
+      });
+    },
+    [pushToast]
+  );
+
+  const removeUser = useCallback(
+    (userId: string) => {
+      setState((prev) => {
+        pushToast(
+          prev.locale === "it" ? "Utente rimosso" : "User removed",
+          "info"
+        );
+        return {
+          ...prev,
+          settings: {
+            ...prev.settings,
+            users: prev.settings.users.filter((u) => u.id !== userId),
+          },
+        };
+      });
+    },
+    [pushToast]
+  );
+
+  const resetDemoData = useCallback(() => {
+    setState(INITIAL_APP_STATE);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+    pushToast("Dati demo ripristinati", "info");
+  }, [pushToast]);
+
+  return (
+    <AppContext.Provider
+      value={{
+        state,
+        toasts,
+        dismissToast,
+        setLocale,
+        toggleRobotEnabled,
+        runRobotNow,
+        rollbackRobotVersion,
+        addRobotStep,
+        approveRepairProposal,
+        createRobot,
+        toggleMandate,
+        reconnectConnection,
+        addConnection,
+        updateSettings,
+        addUser,
+        removeUser,
+        resetDemoData,
+      }}
+    >
+      {children}
+    </AppContext.Provider>
+  );
+}
+
+export function useApp() {
+  const ctx = useContext(AppContext);
+  if (!ctx) throw new Error("useApp must be used inside AppProvider");
+  return ctx;
+}
