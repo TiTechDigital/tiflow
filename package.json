@@ -3,19 +3,10 @@
   "private": true,
   "version": "0.1.0",
   "workspaces": [
-    "packages/*",
     "apps/*"
   ],
   "scripts": {
     "dev:web": "npm run dev --workspace=apps/web",
-    "build:web": "npm run build --workspace=apps/web",
-    "build:shared": "npm run build --workspace=packages/shared",
-    "build:demo": "npm run build --workspace=apps/demo-portal",
-    "build:worker": "npm run build --workspace=apps/worker",
-    "build:api": "npm run build --workspace=apps/api",
-    "build:backend": "npm run build:shared && npm run build:demo && npm run build:worker && npm run build:api",
-    "test:shared": "npm run test --workspace=packages/shared",
-    "test:worker": "npm run test --workspace=apps/worker",
-    "test": "npm run test:shared && npm run test:worker"
+    "build:web": "npm run build --workspace=apps/web"
   }
 }
