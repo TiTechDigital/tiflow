@@ -15,7 +15,7 @@ import { copy } from "@/lib/landing-copy";
 import { TiflowLogo } from "./TiflowLogo";
 import { HeroIllustration } from "./HeroIllustration";
 import { HeroSimulator } from "./HeroSimulator";
-import { FactStrip, PathDivider, ProductShowcase } from "./LandingParts";
+import { ProductShowcase } from "./LandingParts";
 import { DemoModal } from "./DemoModal";
 
 export function LandingPage() {
@@ -135,7 +135,7 @@ export function LandingPage() {
                   href="/login"
                   className="inline-flex items-center gap-2 rounded-[6px] bg-[#EBF5FE] px-5 py-2.5 text-base font-semibold text-[#0066C4] transition hover:bg-[#DCEBFA]"
                 >
-                  {isIt ? "Prova la demo" : "Try the demo"}
+                  {isIt ? "Esplora l’app" : "Explore the app"}
                   <ArrowRight className="h-4 w-4" />
                 </a>
               </div>
@@ -158,60 +158,7 @@ export function LandingPage() {
 
         </section>
 
-        <FactStrip isIt={isIt} />
         <ProductShowcase isIt={isIt} />
-
-        <section id="funzionamento" className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-16">
-          <div className="rounded-2xl bg-[#F6F5F4] p-7 sm:p-12">
-            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
-              <div className="lg:col-span-6 space-y-6">
-                <h2 className="text-3xl sm:text-4xl font-semibold leading-tight tracking-[-0.02em] text-[#191918]">
-                  {isIt
-                    ? "Documenti pronti ogni mattina, senza scaricarli a mano."
-                    : "Documents ready every morning, without manual downloads."}
-                </h2>
-
-                <div className="space-y-5 pt-2">
-                  {t.how.steps.map((step, i) => (
-                    <div key={step.num} className="flex items-start gap-4">
-                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white text-caption font-bold text-[#191918] shadow-xs">
-                        {i + 1}
-                      </span>
-                      <div>
-                        <h3 className="text-base font-bold text-[#191918]">
-                          {step.title}
-                        </h3>
-                        <p className="mt-1 text-ui leading-[1.55] text-[#615D59]">
-                          {step.desc}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <figure className="lg:col-span-6 bg-white rounded-lg border border-[#EAE9E6] overflow-hidden">
-                <figcaption className="flex justify-between gap-2 bg-[#EBF5FE] p-5 text-sm font-semibold text-[#0059A9]">
-                  <span>{isIt ? "Consegna di esempio" : "Sample delivery"}</span>
-                  <time>07:02</time>
-                </figcaption>
-                <ul className="divide-y divide-[#EAE9E6] px-5">
-                  {["NC-2025-0418.pdf", "NC-2025-0419.pdf", "NC-2025-0420.pdf"].map(file => (
-                    <li key={file} className="flex items-center gap-3 py-4 font-mono text-sm">
-                      <FileText className="size-5 text-[#615D59]" />{file}
-                      <Check className="ml-auto size-4 text-emerald-700" />
-                    </li>
-                  ))}
-                </ul>
-                <p className="border-t border-[#EAE9E6] p-5 text-sm text-[#615D59]">
-                  {isIt ? "Amministrazione / Note di credito / Dicembre" : "Accounting / Credit notes / December"}
-                </p>
-              </figure>
-            </div>
-          </div>
-        </section>
-
-        <PathDivider />
 
         {/* Self-Repair Transparency */}
         <section id="riparazione" className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-16">
@@ -412,11 +359,11 @@ export function LandingPage() {
                 desc: isIt ? "PDF, CSV ed Excel archiviati per insegna e data su storage S3 in UE." : "PDFs, CSVs and Excel archived by retailer and date on EU S3.",
                 body: (
                   <pre className="overflow-x-auto font-mono text-[11.5px] leading-[1.7] text-[#191918]">{`caseificio-piemonte/
-  esselunga/
-    2026-12/
-      NC-2025-0418.pdf
-      NC-2025-0419.pdf
-      NC-2025-0420.pdf`}</pre>
+  coop/
+    premi-2026-Q4/
+      prospetto-premi-Q4.csv
+      contributi-promo-ottobre.pdf
+      contributi-promo-novembre.pdf`}</pre>
                 ),
               },
               {
@@ -425,11 +372,11 @@ export function LandingPage() {
                 body: (
                   <div className="text-[12.5px] leading-[1.6] text-[#191918]">
                     <p className="font-semibold">
-                      {isIt ? "3 documenti consegnati · Note di credito Esselunga" : "3 documents delivered · Esselunga credit notes"}
+                      {isIt ? "4 report consegnati · Sell-out Carrefour" : "4 reports delivered · Carrefour sell-out"}
                     </p>
-                    <p className="text-[#615D59]">{isIt ? "Verificati 3 su 3 alle 07:01" : "3 of 3 verified at 07:01"}</p>
+                    <p className="text-[#615D59]">{isIt ? "Lunedì alle 06:02, verificati 4 su 4" : "Monday at 06:02, 4 of 4 verified"}</p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
-                      {["NC-2025-0418.pdf", "NC-2025-0419.pdf", "NC-2025-0420.pdf"].map((f) => (
+                      {["sellout-W51-nord.xlsx", "sellout-W51-centro.xlsx", "sellout-W51-sud.xlsx", "sellout-W51-isole.xlsx"].map((f) => (
                         <span key={f} className="rounded border border-[#E1DFDC] bg-white px-1.5 py-0.5 font-mono text-[10.5px]">{f}</span>
                       ))}
                     </div>
@@ -441,10 +388,10 @@ export function LandingPage() {
                 desc: isIt ? "Invia i dati in formato JSON al gestionale." : "JSON payloads ready to feed accounting software and ERPs.",
                 body: (
                   <pre className="overflow-x-auto font-mono text-[11.5px] leading-[1.7] text-[#191918]">{`{
-  "robot": "note-di-credito-esselunga",
-  "documents": 3,
-  "verified": true,
-  "total": "4.445,50"
+  "client": "Salumificio Valsesia",
+  "robot": "esselunga-credit-notes",
+  "documents": 22,
+  "verified": true
 }`}</pre>
                 ),
               },
@@ -459,7 +406,6 @@ export function LandingPage() {
         </section>
 
         {/* Security & Trust */}
-        <PathDivider />
         <section id="sicurezza" className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-16">
           <h2 className="text-3xl sm:text-4xl font-semibold leading-tight tracking-[-0.02em] text-[#191918]">
             {isIt ? "Sicurezza e gestione degli accessi" : "Security and access controls"}

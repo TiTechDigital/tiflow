@@ -148,12 +148,6 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
       {/* Notion-style clean top bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EAE9E6] bg-[#FBFBF9] px-4 py-2.5 sm:px-5">
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5" aria-hidden="true">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#E1E0DD]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#E1E0DD]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#E1E0DD]" />
-          </div>
-
           <div className="inline-flex rounded-md bg-[#EFEEEC] p-0.5 text-xs font-medium">
             <button
               type="button"

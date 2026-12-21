@@ -8,7 +8,7 @@ export const copy = {
       security: "Sicurezza",
       pricing: "Prezzi",
       about: "Chi siamo",
-      login: "Demo",
+      login: "Esplora l’app",
       cta: "Richiedi demo",
     },
     hero: {
@@ -292,7 +292,7 @@ export const copy = {
       security: "Security",
       pricing: "Pricing",
       about: "About",
-      login: "Demo",
+      login: "Explore the app",
       cta: "Book demo",
     },
     hero: {

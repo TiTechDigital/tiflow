@@ -67,19 +67,19 @@ export function ProductShowcase({ isIt }: { isIt: boolean }) {
 
   return (
     <div className="bg-[#F6F5F4]">
-      <section className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
+      <section id="funzionamento" className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 className="text-3xl sm:text-4xl font-semibold leading-tight tracking-[-0.02em] text-[#191918]">
-              {isIt ? "Il pannello di controllo" : "The control panel"}
+              {isIt ? "Documenti pronti ogni mattina, senza scaricarli a mano." : "Documents ready every morning, without manual downloads."}
             </h2>
             <p className="mt-3 max-w-xl text-base leading-[1.6] text-[#615D59]">
               {isIt
-                ? "Questa è l’app vera, con dati di esempio: stati, riparazioni e mandati in un solo posto."
-                : "This is the real app with sample data: statuses, repairs and mandates in one place."}
+                ? "Il robot entra nel portale all’orario scelto e controlla i documenti prima della consegna. Qui sotto c’è l’app vera, con dati di esempio."
+                : "The robot signs in at the time you choose and checks the documents before delivery. Below is the real app with sample data."}
             </p>
           </div>
-          <div role="tablist" aria-label={isIt ? "Schermate del prodotto" : "Product screens"} className="inline-flex shrink-0 rounded-lg bg-white p-1 shadow-xs ring-1 ring-[#EAE9E6]">
+          <div role="tablist" aria-label={isIt ? "Schermate del prodotto" : "Product screens"} className="inline-flex shrink-0 rounded-lg bg-[#EAE9E6] p-1">
             {tabs.map((x) => (
               <button
                 key={x.id}
@@ -88,7 +88,7 @@ export function ProductShowcase({ isIt }: { isIt: boolean }) {
                 aria-selected={tab === x.id}
                 onClick={() => setTab(x.id)}
                 className={`rounded-md px-3.5 py-1.5 text-sm font-semibold cursor-pointer transition ${
-                  tab === x.id ? "bg-[#191918] text-white" : "text-[#615D59] hover:text-[#191918]"
+                  tab === x.id ? "bg-white text-[#191918] shadow-xs" : "text-[#615D59] hover:text-[#191918]"
                 }`}
               >
                 {x.label}
