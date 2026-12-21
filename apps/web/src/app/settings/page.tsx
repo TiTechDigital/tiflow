@@ -170,7 +170,7 @@ export default function SettingsPage() {
           </button>
           <button
             type="submit"
-            className="rounded-xl bg-gradient-to-r from-[#315CDB] to-[#244BC2] px-5 py-2 text-[13px] font-semibold text-white shadow-[0_6px_16px_-6px_rgba(49,92,219,0.65)] hover:brightness-105 cursor-pointer"
+            className="rounded-[6px] bg-[#0075DE] px-5 py-2 text-[13px] font-semibold text-white hover:bg-[#0061B8] cursor-pointer"
           >
             {isIt ? "Salva impostazioni" : "Save settings"}
           </button>

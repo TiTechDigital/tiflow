@@ -1,7 +1,7 @@
 import React from "react";
 
 /**
- * Dynamic stacked slanted bars in TiTech Digital Cobalt (#315CDB) + Teal (#066F68).
+ * Dynamic stacked slanted blue bars forming the Tiflow mark.
  */
 export function TiflowLogo({ className = "h-7 w-7" }: { className?: string }) {
   return (
@@ -12,9 +12,9 @@ export function TiflowLogo({ className = "h-7 w-7" }: { className?: string }) {
       className={className}
       aria-hidden="true"
     >
-      <path d="M5 6.5H27L24.5 11.5H5V6.5Z" fill="#315CDB" />
-      <path d="M5 14H22L19.5 19H5V14Z" fill="#315CDB" opacity="0.82" />
-      <path d="M5 21.5H15L12.5 26.5H5V21.5Z" fill="#066F68" />
+      <path d="M5 7H27L24.5 12H5V7Z" fill="#2563EB" />
+      <path d="M5 14.5H22L19.5 19.5H5V14.5Z" fill="#2563EB" />
+      <path d="M5 22H15L12.5 27H5V22Z" fill="#2563EB" />
     </svg>
   );
 }

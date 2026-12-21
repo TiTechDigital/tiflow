@@ -123,7 +123,7 @@ export default function ActivityPage() {
         </div>
       </div>
 
-      <div className="mt-5 divide-y divide-[#F1F5F9] rounded-2xl border border-[#E9EDF0] bg-white shadow-[0_1px_3px_rgba(16,25,35,0.04)]">
+      <div className="mt-5 divide-y divide-[#F1F0EE] rounded-xl border border-[#EAE9E6] bg-white">
         {items.length === 0 ? (
           <div className="p-10 text-center text-[13px] text-[#918C86]">
             {isIt ? "Nessun evento per questo filtro." : "No events for this filter."}
