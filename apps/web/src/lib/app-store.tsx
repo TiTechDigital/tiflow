@@ -85,6 +85,9 @@ function readWorkspace(key: string): AppState | undefined {
     const saved: AppState = JSON.parse(raw);
     if (!Array.isArray(saved?.robots) || !Array.isArray(saved.connections) || !saved.settings) return;
     if (saved.activeAccountId !== "pmi" && saved.activeAccountId !== "studio") return;
+    // Refresh only the built-in examples, keeping user-generated events intact.
+    const seed = saved.activeAccountId === "studio" ? STUDIO_APP_STATE : INITIAL_APP_STATE;
+    saved.activity = saved.activity.map(event => seed.activity.find(e => e.id === event.id) ?? event);
     for (const connection of saved.connections) {
       if (saved.activeAccountId === "studio") {
         connection.clientName ??= STUDIO_APP_STATE.connections.find(c => c.id === connection.id)?.clientName;
@@ -287,8 +290,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             robotName: robot.name,
             titleIt: `Esecuzione completata (${robot.expectedDocs} documenti)`,
             titleEn: `Run completed (${robot.expectedDocs} documents)`,
-            detailIt: `Versione v${robot.activeVersionNumber} · 0 chiamate IA · Eseguito manualmente`,
-            detailEn: `Version v${robot.activeVersionNumber} · 0 AI calls · Manual trigger`,
+            detailIt: `Avvio manuale · v${robot.activeVersionNumber}`,
+            detailEn: `Manual run · v${robot.activeVersionNumber}`,
             createdAt: now,
           };
 
@@ -332,7 +335,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           actor: "user",
           robotId: robot.id,
           robotName: robot.name,
-          titleIt: `Rollback alla versione v${versionNumber}`,
+          titleIt: `Ripristino della versione v${versionNumber}`,
           titleEn: `Rolled back to version v${versionNumber}`,
           detailIt: `Versione attiva cambiata da v${robot.activeVersionNumber} a v${versionNumber}.`,
           detailEn: `Active version switched from v${robot.activeVersionNumber} to v${versionNumber}.`,

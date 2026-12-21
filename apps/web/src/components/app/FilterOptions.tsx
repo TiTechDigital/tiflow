@@ -17,7 +17,7 @@ export function FilterOptions<T extends string>({
           const option = options.find(item => item.id === event.target.value);
           if (option) onChange(option.id);
         }}
-        className="w-[40%] max-w-48 rounded-md border border-[#D4D3D0] bg-white px-2 py-2 lg:hidden"
+        className="h-11 w-[42%] max-w-48 rounded-md border border-[#D4D3D0] bg-white px-2 py-2 lg:hidden"
       >
         {options.map(item => (
           <option key={item.id} value={item.id}>{item.label}</option>
@@ -30,10 +30,10 @@ export function FilterOptions<T extends string>({
             type="button"
             aria-pressed={value === item.id}
             onClick={() => onChange(item.id)}
-            className={`rounded-md px-3 py-2 text-sm font-semibold ${
+            className={`border-b-2 px-2.5 py-2 text-sm font-semibold ${
               value === item.id
-                ? "bg-[#191918] text-white"
-                : "bg-[#F6F5F4] text-[#615D59] hover:bg-[#ECEBE8] hover:text-[#191918]"
+                ? "border-[#0066C4] text-[#0059A9]"
+                : "border-transparent text-[#615D59] hover:border-[#D4D3D0] hover:text-[#191918]"
             }`}
           >
             {item.label}

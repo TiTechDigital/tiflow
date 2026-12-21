@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { Dialog } from "@/components/app/Dialog";
+import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -27,19 +28,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const attentionCount = state.robots.filter(
     (r) => r.status === "needs_attention"
   ).length;
-
-  useEffect(() => {
-    if (!accountSheetOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setAccountSheetOpen(false);
-    };
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [accountSheetOpen]);
 
   const navItems = [
     {
@@ -70,7 +58,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   ];
 
   return (
-    <div className="min-h-screen bg-white text-[#191918] flex">
+    <div className="workspace min-h-screen bg-white text-[#191918] flex">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex w-60 shrink-0 flex-col justify-between border-r border-[#EAE9E6] bg-[#F6F5F4] sticky top-0 h-screen p-4">
         <div>
@@ -156,7 +144,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             href="/"
             className="flex items-center justify-between rounded-[6px] px-2.5 py-1.5 text-caption font-medium text-[#615D59] hover:bg-[#ECEBE8] hover:text-[#191918] transition"
           >
-            <span>{isIt ? "Sito pubblico" : "Public landing"}</span>
+            <span>{isIt ? "Sito pubblico" : "Website"}</span>
             <ExternalLink className="h-3.5 w-3.5 text-[var(--ink-subtle)]" />
           </Link>
 
@@ -185,7 +173,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Clean Mobile Top Header (NO empty hamburger drawer!) */}
-        <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between border-b border-[#EAE9E6] bg-white/95 backdrop-blur-md px-4 h-14">
+        <header className="lg:hidden shrink-0 flex items-center justify-between border-b border-[#EAE9E6] bg-white/95 backdrop-blur-md px-4 h-14">
           <Link href="/dashboard" className="flex items-center gap-2 min-w-0">
             <TiflowLogo className="h-5 w-5 shrink-0" />
             <span className="text-base font-bold tracking-[-0.02em] text-[#191918]">
@@ -212,7 +200,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Native iOS-style Mobile Bottom Tab Bar */}
         <nav
           className="lg:hidden fixed inset-x-0 bottom-0 z-30 border-t border-[#EAE9E6] bg-white/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)]"
-          aria-label="Mobile navigation"
+          aria-label={isIt ? "Navigazione" : "Navigation"}
         >
           <div className="grid grid-cols-4 h-16">
             {navItems.map((item) => {
@@ -244,10 +232,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Compact Mobile Account Action Sheet */}
       {accountSheetOpen && (
-        <div
-          className="fixed inset-0 z-50 lg:hidden flex items-end bg-black/35 backdrop-blur-[1px]"
-          onClick={() => setAccountSheetOpen(false)}
-        >
+        <Dialog label="Account" sheet onDismiss={() => setAccountSheetOpen(false)}>
           <div
             className="w-full rounded-t-2xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl space-y-4"
             onClick={(e) => e.stopPropagation()}
@@ -270,7 +255,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => setAccountSheetOpen(false)}
                 className="rounded-md p-1.5 text-[#615D59] hover:bg-[#F6F5F4]"
-                aria-label="Close"
+                aria-label={isIt ? "Chiudi" : "Close"}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -319,11 +304,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 className="flex items-center justify-center gap-1.5 rounded-lg bg-[#191918] py-2.5 text-sm font-semibold text-white"
               >
                 <LogOut className="h-3.5 w-3.5" />
-                {isIt ? "Cambia account" : "Switch account"}
+                {isIt ? "Cambia ambiente" : "Switch workspace"}
               </Link>
             </div>
           </div>
-        </div>
+        </Dialog>
       )}
 
       {/* Live Toast Notifications */}

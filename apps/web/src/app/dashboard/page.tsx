@@ -58,7 +58,7 @@ export default function DashboardPage() {
 
   const filters: { id: RobotStatus | "all"; label: string }[] = [
     { id: "all", label: isIt ? "Tutti" : "All" },
-    { id: "healthy", label: isIt ? "Operativi" : "Healthy" },
+    { id: "healthy", label: isIt ? "Operativi" : "Active" },
     { id: "repairing", label: isIt ? "Riparazione" : "Repairing" },
     { id: "paused", label: isIt ? "In pausa" : "Paused" },
     { id: "needs_attention", label: isIt ? "Attenzione" : "Attention" },
@@ -77,16 +77,11 @@ export default function DashboardPage() {
   return (
     <AppShell>
       {/* Header */}
-      <div className="flex items-start sm:items-end justify-between gap-3">
+      <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-[24px] sm:text-[28px] font-bold tracking-[-0.025em] text-[#191918]">
+          <h1 className="page-title">
             {isIt ? "Robot" : "Robots"}
           </h1>
-          <p className="mt-0.5 text-sm sm:text-ui text-[#615D59]">
-            {isIt
-              ? "Esecuzioni, auto-riparazioni e raccolta documenti."
-              : "Runs, self-repairs, and document collection."}
-          </p>
         </div>
 
         <Link
@@ -94,8 +89,7 @@ export default function DashboardPage() {
           className="shrink-0 inline-flex items-center gap-1.5 rounded-[6px] bg-[#0066C4] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[#0061B8] whitespace-nowrap"
         >
           <Plus className="h-4 w-4" />
-          <span>{isIt ? "Nuovo" : "New"}</span>
-          <span className="hidden sm:inline">{isIt ? "robot" : "robot"}</span>
+          {isIt ? "Nuovo robot" : "New robot"}
         </Link>
       </div>
 
@@ -108,7 +102,7 @@ export default function DashboardPage() {
           [isIt ? "Ore risparmiate · 30 gg" : "Hours saved · 30 days", `${state.hoursSaved} h`],
         ].map(([label, value]) => (
           <dl key={label} className="flex flex-col justify-between px-2 even:border-l border-[#EAE9E6] sm:not-first:border-l sm:px-4 first:sm:pl-0">
-            <dt className="text-xs font-medium text-[#615D59]">{label}</dt>
+            <dt className="text-caption font-medium text-[#615D59]">{label}</dt>
             <dd className="mt-2 text-2xl font-semibold tracking-tight tabular-nums">{value}</dd>
           </dl>
         ))}
@@ -167,7 +161,7 @@ export default function DashboardPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={isIt ? "Cerca robot o portale…" : "Search robot or portal…"}
-            className="w-full rounded-[6px] border border-[#EAE9E6] bg-white pl-8 pr-3 py-2 text-sm text-[#191918] outline-none focus:border-[#0066C4]"
+            className="h-11 w-full rounded-md border border-[#D4D3D0] bg-white pl-8 pr-3 py-2 text-sm text-[#191918] outline-none focus:border-[#0066C4]"
           />
         </div>
       </div>

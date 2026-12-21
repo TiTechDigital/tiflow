@@ -155,11 +155,6 @@ export function LandingPage() {
             <HeroSimulator locale={locale} />
           </div>
 
-          <p className="mt-6 text-center text-sm text-[var(--ink-subtle)]">
-            {isIt
-              ? "Progettato da TiTech Digital (Novara) per fornitori GDO e studi commercialisti. Hosting UE · Sessioni AES-256 · Esclusi banche e SdI."
-              : "Built by TiTech Digital (Novara, Italy) for retail suppliers and accounting firms. EU hosting · AES-256 sessions · No banks or SdI."}
-          </p>
         </section>
 
         <section id="funzionamento" className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-16">
@@ -223,19 +218,9 @@ export function LandingPage() {
               </h2>
               <p className="mt-4 text-base leading-[1.6] text-[#615D59]">
                 {isIt
-                  ? "Ogni modifica crea una nuova versione del robot. Se la confidenza è alta (≥ 0,80) e il test in sandbox passa, continua e ti avvisa. Se non è sicura, mette in pausa e aspetta te."
-                  : "Every fix creates a new robot version. If confidence is high (≥ 0.80) and the sandbox test passes, it continues and notifies you. Otherwise it pauses safely."}
+                  ? "Per ogni modifica puoi vedere cosa è cambiato e quali controlli sono stati eseguiti. Se la verifica fallisce, il robot si ferma e ti chiede di intervenire."
+                  : "Review what changed and which checks ran for each version. If a check fails, the robot pauses and asks you to review the change."}
               </p>
-              <div className="mt-6 flex flex-wrap gap-2 text-xs font-medium text-[#615D59]">
-                {t.strip.items.slice(0, 4).map((item) => (
-                  <span
-                    key={item}
-                    className="rounded-md bg-[#F6F5F4] px-2.5 py-1 text-[#191918]"
-                  >
-                    {item}
-                  </span>
-                ))}
-              </div>
             </div>
 
             <div className="lg:col-span-7">
@@ -245,24 +230,28 @@ export function LandingPage() {
                     SuperMercati Demo · v1 → v2
                   </span>
                   <span className="rounded-md bg-[#E6F4F1] px-2 py-0.5 text-caption font-semibold text-[#086759]">
-                    {isIt ? "Applicata · conf. 0,94" : "Applied · conf. 0.94"}
+                    {isIt ? "Verificata" : "Verified"}
                   </span>
                 </div>
 
                 <p className="mt-4 text-base leading-[1.6] text-[#191918]">
                   {isIt
-                    ? "Il portale ha rinominato «Note di credito» in «Documenti contabili» e spostato il download nel menu di riga. Nuovo percorso verificato su 3 documenti in sandbox."
-                    : "The portal renamed “Note di credito” to “Documenti contabili” and moved download into the row menu. New path verified on 3 docs in sandbox."}
+                    ? "Il portale ha cambiato il nome della sezione. Ora il pulsante per scaricare i PDF si trova nel menu di ogni riga."
+                    : "The portal renamed the section and moved the PDF download into the menu on each row."}
                 </p>
 
-                <div className="mt-5 rounded-lg bg-white p-4 font-mono text-caption space-y-1.5 border border-[#EAE9E6] overflow-x-auto">
-                  <div className="text-[#A83930]">
-                    - nav a:has-text(&quot;Note di credito&quot;)
-                  </div>
-                  <div className="text-[#086759]">
-                    + nav a[data-nav=&quot;doc-contabili&quot;]
-                  </div>
-                </div>
+                <dl className="mt-5 divide-y divide-[#E1DFDC] border-t border-[#E1DFDC] text-ui">
+                  {[
+                    [isIt ? "Prima" : "Before", isIt ? "Note di credito" : "Credit notes"],
+                    [isIt ? "Adesso" : "Now", isIt ? "Documenti contabili" : "Accounting documents"],
+                    [isIt ? "Verifica" : "Check", isIt ? "3 documenti su 3" : "3 of 3 documents"],
+                  ].map(([label, value]) => (
+                    <div className="flex justify-between gap-4 py-3" key={label}>
+                      <dt className="text-[#615D59]">{label}</dt>
+                      <dd className="text-right font-semibold">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
             </div>
           </div>
@@ -338,7 +327,7 @@ export function LandingPage() {
                 </h3>
                 <p className="mt-2.5 text-ui leading-[1.6] text-[#615D59]">
                   {isIt
-                    ? "Basta accedere ogni settimana a portali diversi per note di credito, premi fine anno, addebiti promozionali e report sell-out."
+                    ? "Raccogli in una sola cartella le note di credito, i premi e gli addebiti di ogni insegna."
                     : "Stop signing into multiple supplier portals every week for credit notes, rebates, deductions, and sell-out reports."}
                 </p>
                 <ul className="mt-5 space-y-2 text-ui text-[#191918]">
@@ -373,15 +362,15 @@ export function LandingPage() {
                 </h3>
                 <p className="mt-2.5 text-ui leading-[1.6] text-[#615D59]">
                   {isIt
-                    ? "Un'unica dashboard multi-cliente con mandati scritti separati, webhook verso il gestionale e zero solleciti manuali a fine mese."
-                    : "One multi-client dashboard with separate written mandates, webhooks into your software, and zero manual chasing at month-end."}
+                    ? "Filtra i robot per cliente e controlla quali documenti sono già arrivati in studio."
+                    : "Filter robots by client and see which documents have reached your firm."}
                 </p>
                 <ul className="mt-5 space-y-2 text-ui text-[#191918]">
                   {(isIt
                     ? [
                         "Dashboard centralizzata per più aziende",
                         "Mandato scritto separato e revocabile per cliente",
-                        "Setup assistito dei primi portali con TiTech",
+                        "Configurazione assistita dei primi portali con TiTech",
                       ]
                     : [
                         "Centralized dashboard across client accounts",
@@ -406,19 +395,17 @@ export function LandingPage() {
             {isIt ? "Destinazioni di consegna" : "Delivery options"}
           </h2>
 
-          <div className="mt-7 grid gap-x-10 md:grid-cols-2">
+          <div className="mt-7 grid gap-x-10 md:grid-cols-3">
             {(isIt
               ? [
                   { icon: FolderSync, title: "Cartella / S3", desc: "PDF, CSV ed Excel archiviati per insegna e data su storage S3 in UE." },
-                  { icon: Mail, title: "Email automatica", desc: "Riepilogo e allegati inviati al team o allo studio dopo ogni run." },
-                  { icon: Webhook, title: "Webhook contabile", desc: "Payload JSON pronto per alimentare gestionali ed ERP." },
-                  { icon: ShieldCheck, title: "Audit log completo", desc: "Ogni step, allarme, screenshot e riparazione tracciati nel tempo." },
+                  { icon: Mail, title: "Email automatica", desc: "Riepilogo e allegati inviati al team o allo studio dopo ogni esecuzione." },
+                  { icon: Webhook, title: "Webhook contabile", desc: "Invia i dati in formato JSON al gestionale." },
                 ]
               : [
                   { icon: FolderSync, title: "Folder / S3", desc: "PDFs, CSVs, and Excel archived by retailer and date on EU S3." },
                   { icon: Mail, title: "Email summary", desc: "Summary and files sent to your team or accountant after every run." },
                   { icon: Webhook, title: "Accounting webhook", desc: "JSON payloads ready to feed accounting software and ERPs." },
-                  { icon: ShieldCheck, title: "Full audit log", desc: "Every step, alarm, screenshot, and repair logged with timestamps." },
                 ]
             ).map((d) => {
               const Icon = d.icon;
@@ -464,14 +451,14 @@ export function LandingPage() {
           <div className="mt-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-[#615D59]">
             <span>
               <strong className="text-[#191918]">
-                {isIt ? "Cosa Tiflow NON fa: " : "What Tiflow does NOT do: "}
+                {isIt ? "Limiti del servizio · " : "Service limits · "}
               </strong>
               {isIt
                 ? "nessuna integrazione bancaria (PSD2), nessuna gestione fatture SdI, nessuna elusione 2FA."
                 : "no bank integrations (PSD2), no SdI e-invoice duplication, no 2FA bypassing."}
             </span>
             <span className="shrink-0 font-mono text-caption text-[#191918]">
-              EU Hosting · GDPR
+              {isIt ? "Hosting in UE" : "EU hosting"}
             </span>
           </div>
         </section>
@@ -491,6 +478,7 @@ export function LandingPage() {
             <div className="inline-flex self-start rounded-[6px] bg-[#F6F5F4] p-1 text-xs font-semibold">
               <button
                 type="button"
+                aria-pressed={billing === "monthly"}
                 onClick={() => setBilling("monthly")}
                 className={`rounded-[4px] px-3.5 py-1.5 cursor-pointer transition ${
                   billing === "monthly"
@@ -502,6 +490,7 @@ export function LandingPage() {
               </button>
               <button
                 type="button"
+                aria-pressed={billing === "annual"}
                 onClick={() => setBilling("annual")}
                 className={`rounded-[4px] px-3.5 py-1.5 cursor-pointer transition ${
                   billing === "annual"
@@ -509,7 +498,7 @@ export function LandingPage() {
                     : "text-[#615D59] hover:text-[#191918]"
                 }`}
               >
-                {t.pricing.annual} (-20%)
+                {t.pricing.annual}
               </button>
             </div>
           </div>
@@ -537,12 +526,17 @@ export function LandingPage() {
 
                     <div className="mt-6 flex items-baseline gap-1 tabular-nums">
                       <span className="text-[38px] font-bold tracking-[-0.02em] text-[#191918]">
-                        €{price}
+                        {price.toLocaleString(isIt ? "it-IT" : "en-GB", { style: "currency", currency: "EUR", maximumFractionDigits: 0 })}
                       </span>
                       <span className="text-ui text-[#615D59]">
                         {t.pricing.perMonth}
                       </span>
                     </div>
+                    <p className="mt-1 text-sm text-[#615D59] tabular-nums">
+                      {billing === "annual"
+                        ? (price * 12).toLocaleString(isIt ? "it-IT" : "en-GB", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }) + (isIt ? " all’anno" : " per year")
+                        : isIt ? "Fatturazione mensile" : "Billed monthly"}
+                    </p>
 
                     <ul className="mt-6 space-y-2.5 text-ui text-[#191918]">
                       {plan.features.map((feat) => (

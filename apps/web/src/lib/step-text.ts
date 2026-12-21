@@ -1,0 +1,40 @@
+// Demo steps can already be stored in the browser in Italian.
+const english = new Map<string, string>([
+  ["Apri area addebiti logistici", "Open logistics deductions"],
+  ["Apri area fornitore Salumificio Valsesia", "Open the Salumificio Valsesia supplier area"],
+  ["Apri area premi Coop", "Open Coop rebates"],
+  ["Apri area premi e bonus", "Open rebates and bonuses"],
+  ["Apri dashboard sell-out", "Open the sales dashboard"],
+  ["Apri elenco addebiti", "Open the deductions list"],
+  ["Apri l'area addebiti e penali", "Open deductions and penalties"],
+  ["Apri l'elenco delle note di credito", "Open the credit notes list"],
+  ["Apri la dashboard del portale fornitori", "Open the supplier dashboard"],
+  ["Apri la home del portale Esselunga", "Open the Esselunga portal"],
+  ["Apri la pagina premi e contributi", "Open rebates and contributions"],
+  ["Apri la sezione report vendite", "Open sales reports"],
+  ["Apri lista note di credito", "Open credit notes"],
+  ["Apri riepiloghi contabili", "Open accounting summaries"],
+  ["Attendi il caricamento delle righe in tabella", "Wait for the table rows to load"],
+  ["Esporta CSV sell-out settimana precedente", "Export last week’s sales as CSV"],
+  ["Esporta il file CSV di riconciliazione", "Export the reconciliation CSV"],
+  ["Esporta prospetto Excel", "Export the Excel statement"],
+  ["Estrai la tabella con imponibile e stato liquidazione", "Extract taxable amounts and settlement status"],
+  ["Estrai tabella riepilogativa premi", "Extract the rebate summary"],
+  ["Filtra le voci ancora contestabili", "Filter items still open to dispute"],
+  ["Filtra penali aperte", "Filter open penalties"],
+  ["Scarica CSV premi Q4", "Download Q4 rebates as CSV"],
+  ["Scarica PDF mensili e invia al webhook studio", "Download monthly PDFs and send them to the firm’s webhook"],
+  ["Scarica PDF riepiloghi", "Download summary PDFs"],
+  ["Scarica il file CSV completo", "Download the full CSV"],
+  ["Scarica il prospetto Excel aggiornato", "Download the updated Excel statement"],
+  ["Scarica report CSV settimanale", "Download the weekly CSV"],
+  ["Scarica tutti i PDF delle note di credito", "Download all credit note PDFs"],
+  ["Scarica tutti i PDF disponibili", "Download all available PDFs"],
+  ["Output check: trovati 0 documenti (attesi ~8)", "No documents found. About 8 expected."],
+  ["Self-repair in pausa: confidenza 0.62 sotto la soglia 0.80", "Repair paused. Confidence 0.62 is below the 0.80 threshold."],
+  ["Page check: selettore 'nav a:has-text(\"Note di credito\")' non trovato", "The credit notes menu was not found."],
+]);
+
+export function stepText(value: string, isIt: boolean) {
+  return isIt ? value : english.get(value) ?? value;
+}
