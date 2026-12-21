@@ -1,7 +1,7 @@
 "use client";
 
 import { Dialog } from "@/components/app/Dialog";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   KeyRound,
   Lock,
@@ -15,8 +15,16 @@ import { ConnectionStatusBadge } from "@/components/app/StatusBadge";
 import { useApp } from "@/lib/app-store";
 
 export default function ConnectionsPage() {
-  const { state, toggleMandate, reconnectConnection, addConnection } = useApp();
+  const { state, hydrated, toggleMandate, reconnectConnection, addConnection } = useApp();
   const isIt = state.locale === "it";
+  useEffect(() => {
+    if (!hydrated || !location.hash) return;
+    const target = document.getElementById(location.hash.slice(1));
+    if (target?.classList.contains("connection-row")) {
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "center" });
+    }
+  }, [hydrated]);
 
   const [reconnectId, setReconnectId] = useState<string | null>(null);
   const [otpCode, setOtpCode] = useState("");
@@ -85,7 +93,9 @@ export default function ConnectionsPage() {
           return (
             <div
               key={conn.id}
-              className="border-t border-[#D4D3D0] bg-white py-5 flex flex-col justify-between gap-4"
+              id={conn.id}
+              tabIndex={-1}
+              className="connection-row border-t border-[#D4D3D0] bg-white py-5 flex flex-col justify-between gap-4"
             >
               <div>
                 <div className="flex items-start justify-between gap-3">

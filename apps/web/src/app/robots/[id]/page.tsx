@@ -20,6 +20,7 @@ import {
   Wrench,
   Trash2,
 } from "lucide-react";
+import { RunAction } from "@/components/app/RunAction";
 import { AppShell } from "@/components/app/AppShell";
 import { RobotStatusBadge } from "@/components/app/StatusBadge";
 import { useApp } from "@/lib/app-store";
@@ -42,7 +43,7 @@ export default function RobotDetailPage() {
   const params = useParams<{ id: string }>();
   const {
     state,
-    runRobotNow,
+    running,
     toggleRobotEnabled,
     rollbackRobotVersion,
     addRobotStep,
@@ -85,6 +86,8 @@ export default function RobotDetailPage() {
     );
   }
 
+  const portal = state.connections.find(c => c.id === robot.portalConnectionId);
+  const ready = portal?.mandateAccepted && portal.status === "connected";
   const activeVersion =
     robot.versions.find((v) => v.versionNumber === robot.activeVersionNumber) ??
     robot.versions[robot.versions.length - 1];
@@ -139,7 +142,7 @@ export default function RobotDetailPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
             onClick={() => toggleRobotEnabled(robot.id)}
@@ -158,16 +161,14 @@ export default function RobotDetailPage() {
             )}
           </button>
 
-          <button
-            type="button"
-            onClick={() => runRobotNow(robot.id)}
-            disabled={robot.status === "repairing"}
-            className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#0066C4] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0061B8] disabled:opacity-60 transition cursor-pointer"
-          >
-            <Play className="h-3.5 w-3.5 fill-current" />
-            {isIt ? "Esegui ora" : "Run now"}
-          </button>
+          <RunAction robot={robot} primary />
         </div>
+      </div>
+
+      <div role="status" className="mt-4 text-ui text-[#0059A9] empty:hidden">
+        {running.includes(robot.id) && (robot.enabled
+          ? isIt ? "Raccolta documenti in corso…" : "Collecting documents…"
+          : isIt ? "Esecuzione manuale in corso. La programmazione resta in pausa." : "Running once. The schedule remains paused.")}
       </div>
 
       {/* Tabs */}
@@ -505,9 +506,13 @@ export default function RobotDetailPage() {
           <div className="space-y-4">
             {robot.runs.length === 0 ? (
               <div className="rounded-xl bg-[#F6F5F4] p-8 text-center text-ui text-[#615D59]">
-                {isIt
-                  ? "Nessuna esecuzione ancora registrata. Premi «Esegui ora» per avviare la prima."
-                  : "No runs recorded yet. Click “Run now” to trigger the first one."}
+                <p className="mb-3 font-semibold text-[#191918]">
+                  {isIt ? "Nessuna esecuzione registrata" : "No runs yet"}
+                </p>
+                {!ready && <p className="mb-2">
+                  {isIt ? "Controlla il mandato e l’accesso al portale per iniziare." : "Check the mandate and portal access to get started."}
+                </p>}
+                <RunAction robot={robot} />
               </div>
             ) : (
               robot.runs.map((run) => (
@@ -670,7 +675,7 @@ export default function RobotDetailPage() {
 
                   {!rn.applied && (
                     <div className="flex justify-end pt-1">
-                      <button
+                      {!ready ? <RunAction robot={robot} /> : <button
                         type="button"
                         onClick={() => approveRepairProposal(robot.id, rn.id)}
                         className="rounded-[6px] bg-[#0066C4] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0061B8] cursor-pointer"
@@ -678,7 +683,7 @@ export default function RobotDetailPage() {
                         {isIt
                           ? "Approva proposta e riprendi robot"
                           : "Approve proposal & resume robot"}
-                      </button>
+                      </button>}
                     </div>
                   )}
                 </div>

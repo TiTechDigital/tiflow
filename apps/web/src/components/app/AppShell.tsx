@@ -1,11 +1,15 @@
 "use client";
 
+import Loading from "@/app/loading";
 import { Dialog } from "@/components/app/Dialog";
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Activity,
+  CheckCircle2,
+  AlertCircle,
+  Info,
   Bot,
   ExternalLink,
   Link2,
@@ -19,7 +23,7 @@ import { useApp } from "@/lib/app-store";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { state, setLocale, toasts, dismissToast } = useApp();
+  const { state, hydrated, storageUnavailable, setLocale, toasts, dismissToast } = useApp();
   const [accountSheetOpen, setAccountSheetOpen] = useState(false);
 
   const isIt = state.locale === "it";
@@ -59,6 +63,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="workspace min-h-screen bg-white text-[#191918] flex">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-white focus:p-3">
+        {isIt ? "Vai al contenuto" : "Skip to content"}
+      </a>
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex w-60 shrink-0 flex-col justify-between border-r border-[#EAE9E6] bg-[#F6F5F4] sticky top-0 h-screen p-4">
         <div>
@@ -193,8 +200,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 mx-auto w-full max-w-6xl px-4 py-5 pb-24 sm:px-8 sm:pt-9 lg:pb-10">
-          {children}
+        <main id="main" tabIndex={-1} className="flex-1 mx-auto w-full max-w-6xl px-4 py-5 pb-24 sm:px-8 sm:pt-9 lg:pb-10">
+          {storageUnavailable && (
+            <p role="alert" className="mb-5 border-l-2 border-amber-600 pl-3 text-sm text-amber-950">
+              {isIt ? "Salvataggio nel browser non disponibile. Le modifiche potrebbero andare perse." : "Browser storage is unavailable. Changes may be lost."}
+            </p>
+          )}
+          {hydrated ? children : <Loading />}
         </main>
 
         {/* Native iOS-style Mobile Bottom Tab Bar */}
@@ -217,7 +229,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <span className="relative">
                     <Icon className="h-5 w-5" strokeWidth={item.active ? 2.2 : 1.8} />
                     {item.badge !== undefined && (
-                      <span className="absolute -top-1 -right-1.5 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-[#C4554D] px-1 text-[9px] font-bold text-white tabular-nums">
+                      <span className="absolute -top-1 -right-1.5 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-[#A83930] px-1 text-[11px] font-bold text-white tabular-nums">
                         {item.badge}
                       </span>
                     )}
@@ -311,26 +323,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </Dialog>
       )}
 
-      {/* Live Toast Notifications */}
-      {toasts.length > 0 && (
-        <div role="status" className="fixed bottom-20 lg:bottom-5 left-4 right-4 lg:left-auto lg:right-5 z-50 flex flex-col gap-2 lg:max-w-sm">
-          {toasts.map((toast) => (
-            <button type="button"
-              key={toast.id}
-              onClick={() => dismissToast(toast.id)}
-              className={`cursor-pointer rounded-lg border px-4 py-3 text-sm font-medium shadow-md transition ${
-                toast.tone === "warn"
-                  ? "border-[#F5D0C9] bg-[#FDF2F0] text-[#9C2F27]"
-                  : toast.tone === "success"
-                    ? "border-[#C2E3DC] bg-[#E6F4F1] text-[#086759]"
-                    : "border-[#E5E4E0] bg-white text-[#191918]"
-              }`}
-            >
-              {toast.message}
-            </button>
-          ))}
-        </div>
-      )}
+      <div role="status" aria-live="polite" className="pointer-events-none fixed bottom-20 left-4 right-4 z-50 flex flex-col gap-2 lg:bottom-5 lg:left-auto lg:right-5 lg:max-w-sm">
+        {toasts.map(toast => {
+          const Icon = toast.tone === "success" ? CheckCircle2 : toast.tone === "warn" ? AlertCircle : Info;
+          return (
+            <div key={toast.id} className="workspace-notice pointer-events-auto flex items-center gap-3 rounded-lg border border-[#E5E4E0] bg-white py-2 pl-4 pr-1 text-ui shadow-md">
+              <Icon aria-hidden className={`size-5 shrink-0 ${toast.tone === "warn" ? "text-[#A83930]" : toast.tone === "success" ? "text-[#086759]" : "text-[#0066C4]"}`} />
+              <span className="flex-1 wrap-anywhere">{toast.message}</span>
+              <button type="button" onClick={() => dismissToast(toast.id)}
+                aria-label={isIt ? "Chiudi notifica" : "Dismiss notification"}
+                className="grid size-10 shrink-0 place-items-center rounded text-[#615D59] hover:bg-[#F6F5F4]">
+                <X className="size-4" />
+              </button>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

@@ -5,11 +5,11 @@ import Link from "next/link";
 import {
   AlertTriangle,
   ArrowRight,
-  Play,
   Plus,
   Search,
 } from "lucide-react";
 import { FilterOptions } from "@/components/app/FilterOptions";
+import { RunAction } from "@/components/app/RunAction";
 import { AppShell } from "@/components/app/AppShell";
 import { RobotStatusBadge } from "@/components/app/StatusBadge";
 import { useApp } from "@/lib/app-store";
@@ -27,7 +27,7 @@ function formatDate(iso: string | null, locale: "it" | "en") {
 }
 
 export default function DashboardPage() {
-  const { state, toggleRobotEnabled, runRobotNow } = useApp();
+  const { state, toggleRobotEnabled } = useApp();
   const isIt = state.locale === "it";
 
   const [query, setQuery] = useState("");
@@ -202,28 +202,20 @@ export default function DashboardPage() {
                 </span>
               </div>
 
-              <div className="flex items-center justify-between gap-3 border-t border-[#F1F0EE] pt-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#F1F0EE] pt-3">
                 <span className="text-caption text-[var(--ink-subtle)] tabular-nums whitespace-nowrap">
                   {formatDate(robot.lastRunAt, state.locale)}
                 </span>
 
                 <div className="flex items-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => runRobotNow(robot.id)}
-                    disabled={robot.status === "repairing"}
-                    className="inline-flex items-center gap-1 rounded-[6px] border border-[#EAE9E6] bg-white px-3 py-1.5 text-caption font-semibold text-[#191918] active:bg-[#F6F5F4] disabled:opacity-50"
-                  >
-                    <Play className="h-3 w-3 fill-current" />
-                    {isIt ? "Esegui" : "Run"}
-                  </button>
+                  <RunAction robot={robot} />
 
                   <button
                     type="button"
                     role="switch"
                     aria-checked={robot.enabled}
                     onClick={() => toggleRobotEnabled(robot.id)}
-                    className={`relative inline-flex h-5 w-9 shrink-0 rounded-full transition-colors cursor-pointer ${
+                    className={`relative inline-flex h-5 w-9 before:absolute before:-inset-y-3 before:inset-x-0 shrink-0 rounded-full transition-colors cursor-pointer ${
                       robot.enabled ? "bg-[#0066C4]" : "bg-[#D6D3CD]"
                     }`}
                     aria-label={`${isIt ? "Attiva/Disattiva" : "Toggle robot"} ${robot.name}`}
@@ -303,22 +295,14 @@ export default function DashboardPage() {
                   </td>
                   <td className="px-3 py-4">
                     <div className="flex items-center justify-end gap-3">
-                      <button
-                        type="button"
-                        onClick={() => runRobotNow(robot.id)}
-                        disabled={robot.status === "repairing"}
-                        className="inline-flex items-center gap-1 rounded-[5px] border border-[#EAE9E6] bg-white px-2.5 py-1 text-caption font-medium text-[#191918] hover:bg-[#F6F5F4] disabled:opacity-50 cursor-pointer whitespace-nowrap"
-                      >
-                        <Play className="h-3 w-3 fill-current" />
-                        {isIt ? "Esegui" : "Run"}
-                      </button>
+                      <RunAction robot={robot} />
 
                       <button
                         type="button"
                         role="switch"
                         aria-checked={robot.enabled}
                         onClick={() => toggleRobotEnabled(robot.id)}
-                        className={`relative inline-flex h-5 w-9 shrink-0 rounded-full transition-colors cursor-pointer ${
+                        className={`relative inline-flex h-5 w-9 before:absolute before:-inset-y-3 before:inset-x-0 shrink-0 rounded-full transition-colors cursor-pointer ${
                           robot.enabled ? "bg-[#0066C4]" : "bg-[#D6D3CD]"
                         }`}
                         aria-label={`${isIt ? "Attiva/Disattiva" : "Toggle robot"} ${robot.name}`}

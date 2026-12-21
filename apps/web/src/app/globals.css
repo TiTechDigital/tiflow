@@ -79,3 +79,21 @@ h1, h2 { text-wrap: balance; }
   .workspace main { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
   .workspace main button:not([role="switch"]) { min-height: 2.5rem; }
 }
+
+.connection-row:is(:target, :focus) {
+  border-color: #0066c4;
+  outline: 2px solid #0066c4;
+  outline-offset: 6px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes notice-in {
+    from { opacity: 0; transform: translateY(4px); }
+  }
+  .workspace-notice { animation: notice-in 150ms ease-out; }
+}
+
+@media (width < 64rem) {
+  .workspace main [role="switch"] { margin-block: 0.75rem; }
+}

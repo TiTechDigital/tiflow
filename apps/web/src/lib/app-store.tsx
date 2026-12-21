@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import {
   ActivityEvent,
   AppState,
@@ -23,6 +23,9 @@ interface Toast {
 
 interface AppContextValue {
   state: AppState;
+  hydrated: boolean;
+  storageUnavailable: boolean;
+  running: string[];
   toasts: Toast[];
   dismissToast: (id: string) => void;
   setLocale: (locale: Locale) => void;
@@ -106,6 +109,23 @@ function readWorkspace(key: string): AppState | undefined {
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<AppState>(INITIAL_APP_STATE);
   const [hydrated, setHydrated] = useState(false);
+  const [storageUnavailable, setStorageUnavailable] = useState(false);
+  const [running, setRunning] = useState<string[]>([]);
+  const pending = useRef(new Map<string, number>());
+  const latest = useRef(state);
+  useEffect(() => { latest.current = state; }, [state]);
+
+  const cancelRuns = useCallback(() => {
+    pending.current.forEach(timer => window.clearTimeout(timer));
+    pending.current.clear();
+    setRunning([]);
+  }, []);
+
+  useEffect(() => {
+    const timers = pending.current;
+    return () => timers.forEach(timer => window.clearTimeout(timer));
+  }, []);
+
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   useEffect(() => {
@@ -119,8 +139,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     try {
       localStorage.setItem(workspaceKey(state.activeAccountId), JSON.stringify(state));
       localStorage.setItem(STORAGE_KEY, state.activeAccountId);
+      setStorageUnavailable(false);
     } catch {
-      // Storage is optional in private browsing.
+      setStorageUnavailable(true);
     }
   }, [state, hydrated]);
 
@@ -215,111 +236,81 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const runRobotNow = useCallback(
     (robotId: string) => {
       const target = state.robots.find((r) => r.id === robotId);
-      if (!target) return;
-      const conn = state.connections.find((c) => c.id === target.portalConnectionId);
+      if (!target || pending.current.has(robotId)) return;
+      const conn = state.connections.find(c => c.id === target.portalConnectionId);
+      if (!conn?.mandateAccepted || conn.status !== "connected") return;
 
-      if (conn && !conn.mandateAccepted) {
-        pushToast(
-          state.locale === "it"
-            ? "Impossibile eseguire: mandato scritto non accettato."
-            : "Cannot run: written mandate is not accepted.",
-          "warn"
-        );
+      // A one-off run uses the version selected at start and never changes the schedule.
+      const version = target.versions.find(v => v.versionNumber === target.activeVersionNumber);
+      if (!version?.steps.length) {
+        pushToast(state.locale === "it" ? "Aggiungi almeno un passaggio." : "Add at least one step.", "warn");
         return;
       }
+      const started = Date.now();
+      setRunning(ids => [...ids, robotId]);
+      const timer = window.setTimeout(() => {
+        pending.current.delete(robotId);
+        setRunning(ids => ids.filter(id => id !== robotId));
+        const current = latest.current;
+        const connection = current.connections.find(c => c.id === conn.id);
+        const robot = current.robots.find(r => r.id === robotId);
+        if (!robot || !connection?.mandateAccepted || connection.status !== "connected") return;
+        const now = new Date();
+        const duration = now.getTime() - started;
+        const finished = now.toISOString();
+        const newRun = {
+          id: makeId("run"),
+          robotId: robot.id,
+          versionNumber: version.versionNumber,
+          status: "success" as const,
+          startedAt: new Date(started).toISOString(),
+          finishedAt: finished,
+          durationSec: duration / 1000,
+          documentsCollected: robot.expectedDocs,
+          alarms: [],
+          stepLogs: version.steps.map((s) => ({
+            stepId: s.id,
+            action: s.action,
+            intent: s.intent,
+            status: "ok" as const,
+            durationMs: Math.round(duration / version.steps.length),
+            selectorUsed: s.primarySelector,
+          })),
+        };
 
-      if (conn && conn.status === "needs_2fa") {
+        const event: ActivityEvent = {
+          id: makeId("act"),
+          type: "run",
+          actor: "robot",
+          robotId: robot.id,
+          robotName: robot.name,
+          titleIt: `Esecuzione completata (${robot.expectedDocs} documenti)`,
+          titleEn: `Run completed (${robot.expectedDocs} documents)`,
+          detailIt: `Avvio manuale · v${version.versionNumber}`,
+          detailEn: `Manual run · v${version.versionNumber}`,
+          createdAt: finished,
+        };
+
         pushToast(
-          state.locale === "it"
-            ? "Sessione in attesa di 2FA: completala in Connessioni."
-            : "Session waiting for 2FA: complete it in Connections.",
-          "warn"
+          current.locale === "it"
+            ? `${robot.name}: ${robot.expectedDocs} documenti raccolti`
+            : `${robot.name}: ${robot.expectedDocs} documents collected`,
+          "success"
         );
-        return;
-      }
 
-      // Transition into repairing/running state briefly
-      setState((prev) => ({
-        ...prev,
-        robots: prev.robots.map((r) =>
-          r.id === robotId ? { ...r, status: "repairing" } : r
-        ),
-      }));
-
-      pushToast(
-        state.locale === "it"
-          ? `Esecuzione avviata: ${target.name}`
-          : `Run started: ${target.name}`,
-        "info"
-      );
-
-      setTimeout(() => {
-        setState((prev) => {
-          const robot = prev.robots.find((r) => r.id === robotId);
-          if (!robot) return prev;
-          const now = new Date().toISOString();
-          const activeVer =
-            robot.versions.find((v) => v.versionNumber === robot.activeVersionNumber) ??
-            robot.versions[robot.versions.length - 1];
-
-          const newRun = {
-            id: makeId("run"),
-            robotId: robot.id,
-            versionNumber: robot.activeVersionNumber,
-            status: "success" as const,
-            startedAt: now,
-            finishedAt: now,
-            durationSec: 3.4,
-            documentsCollected: robot.expectedDocs,
-            alarms: [],
-            stepLogs: activeVer.steps.map((s) => ({
-              stepId: s.id,
-              action: s.action,
-              intent: s.intent,
-              status: "ok" as const,
-              durationMs: 640,
-              selectorUsed: s.primarySelector,
-            })),
-          };
-
-          const event: ActivityEvent = {
-            id: makeId("act"),
-            type: "run",
-            actor: "robot",
-            robotId: robot.id,
-            robotName: robot.name,
-            titleIt: `Esecuzione completata (${robot.expectedDocs} documenti)`,
-            titleEn: `Run completed (${robot.expectedDocs} documents)`,
-            detailIt: `Avvio manuale · v${robot.activeVersionNumber}`,
-            detailEn: `Manual run · v${robot.activeVersionNumber}`,
-            createdAt: now,
-          };
-
-          pushToast(
-            prev.locale === "it"
-              ? `${robot.name}: ${robot.expectedDocs} documenti raccolti`
-              : `${robot.name}: ${robot.expectedDocs} documents collected`,
-            "success"
-          );
-
-          return {
-            ...prev,
-            runsToday: prev.runsToday + 1,
-            robots: prev.robots.map((r) =>
-              r.id === robotId
-                ? {
-                    ...r,
-                    status: "healthy",
-                    enabled: true,
-                    lastRunAt: now,
-                    runs: [newRun, ...r.runs],
-                  }
-                : r
-            ),
-            activity: [event, ...prev.activity],
-          };
-        });
+        setState(prev => ({
+          ...prev,
+          runsToday: prev.runsToday + 1,
+          robots: prev.robots.map(r => r.id === robotId ? {
+            ...r,
+            status: r.enabled ? "healthy" : "paused",
+            lastRunAt: finished,
+            runs: [newRun, ...r.runs],
+          } : r),
+          activity: [event, ...prev.activity],
+        }));
       }, 1500);
+      pending.current.set(robotId, timer);
     },
     [state.connections, state.locale, state.robots, pushToast]
   );
@@ -572,8 +563,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             : "Webhook";
       pushToast(
         state.locale === "it"
-          ? `Test ${label} riuscito → ${trimmed}`
-          : `${label} test passed → ${trimmed}`,
+          ? `Simulazione ${label} completata. Nessun file inviato.`
+          : `${label} simulation complete. No files sent.`,
         "success"
       );
     },
@@ -586,7 +577,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const robot = prev.robots.find((r) => r.id === robotId);
         if (!robot) return prev;
         const note = robot.repairNotes.find((n) => n.id === repairNoteId);
-        if (!note) return prev;
+        const portal = prev.connections.find(c => c.id === robot.portalConnectionId);
+        if (!note || note.applied || !portal?.mandateAccepted || portal.status !== "connected") return prev;
         const nextNum = Math.max(...robot.versions.map((v) => v.versionNumber)) + 1;
         const baseVer =
           robot.versions.find((v) => v.versionNumber === robot.activeVersionNumber) ??
@@ -934,6 +926,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const switchAccount = useCallback(
     (accountId: "pmi" | "studio") => {
+      cancelRuns();
+      setToasts([]);
       const saved = readWorkspace(workspaceKey(accountId));
       const next = saved?.activeAccountId === accountId
         ? saved
@@ -947,19 +941,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         "info"
       );
     },
-    [pushToast, state.locale]
+    [cancelRuns, pushToast, state.locale]
   );
 
   const resetDemoData = useCallback(() => {
+    cancelRuns();
+    setToasts([]);
     const seed = state.activeAccountId === "studio" ? STUDIO_APP_STATE : INITIAL_APP_STATE;
     setState({ ...seed, locale: state.locale });
     pushToast(state.locale === "it" ? "Dati demo ripristinati" : "Demo data reset", "info");
-  }, [pushToast, state.activeAccountId, state.locale]);
+  }, [cancelRuns, pushToast, state.activeAccountId, state.locale]);
 
   return (
     <AppContext.Provider
       value={{
         state,
+        hydrated,
+        storageUnavailable,
+        running,
         toasts,
         dismissToast,
         setLocale,
