@@ -1,7 +1,19 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowRight, ArrowUpRight, Check, Minus, Plus } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Building2,
+  Check,
+  FolderSync,
+  Mail,
+  Minus,
+  Plus,
+  ShieldCheck,
+  Users,
+  Webhook,
+} from "lucide-react";
 import { copy, Locale } from "@/lib/landing-copy";
 import { TiflowLogo } from "./TiflowLogo";
 import { HeroIllustration } from "./HeroIllustration";
@@ -242,6 +254,166 @@ export function LandingPage() {
           </div>
         </section>
 
+        {/* Comparison Table — Notion clean style */}
+        <section className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+          <h2 className="text-[28px] sm:text-[34px] font-bold leading-[1.12] tracking-[-0.03em] text-[#191918]">
+            {t.compare.title}
+          </h2>
+
+          <div className="mt-7 overflow-x-auto rounded-2xl bg-[#F6F5F4] p-2">
+            <table className="w-full min-w-[640px] border-collapse overflow-hidden rounded-xl bg-white text-left text-sm">
+              <thead>
+                <tr className="border-b border-[#EAE9E6] text-xs font-semibold text-[#615D59]">
+                  {t.compare.headers.map((h, i) => (
+                    <th
+                      key={h}
+                      className={`px-5 py-3.5 ${
+                        i === 3 ? "bg-[#EBF5FE]/70 text-[#0075DE]" : ""
+                      }`}
+                    >
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F1F0EE]">
+                {t.compare.rows.map((row) => (
+                  <tr key={row[0]}>
+                    <td className="px-5 py-3.5 font-semibold text-[#191918]">
+                      {row[0]}
+                    </td>
+                    <td className="px-5 py-3.5 text-[#615D59]">{row[1]}</td>
+                    <td className="px-5 py-3.5 text-[#615D59]">{row[2]}</td>
+                    <td className="px-5 py-3.5 font-semibold text-[#191918] bg-[#EBF5FE]/35">
+                      <span className="inline-flex items-center gap-2">
+                        <Check className="h-4 w-4 text-[#0075DE] shrink-0" />
+                        {row[3]}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* Built for Two Buyers */}
+        <section className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <div className="rounded-2xl bg-[#F6F5F4] p-7 sm:p-8 flex flex-col justify-between">
+              <div>
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[#191918] shadow-xs">
+                  <Building2 className="h-4 w-4" />
+                </div>
+                <h3 className="mt-5 text-[22px] font-bold tracking-[-0.02em] text-[#191918]">
+                  {isIt ? "PMI e produttori agroalimentari" : "SMEs & food producers"}
+                </h3>
+                <p className="mt-2.5 text-[14px] leading-[1.6] text-[#615D59]">
+                  {isIt
+                    ? "Basta accedere ogni settimana a portali diversi per note di credito, premi fine anno, addebiti promozionali e report sell-out."
+                    : "Stop signing into multiple supplier portals every week for credit notes, rebates, deductions, and sell-out reports."}
+                </p>
+                <ul className="mt-5 space-y-2 text-[14px] text-[#191918]">
+                  {(isIt
+                    ? [
+                        "Esecuzioni automatiche alle 07:00 o settimanali",
+                        "Consegna ordinata in cartella condivisa o email",
+                        "Allarme immediato se mancano documenti attesi",
+                      ]
+                    : [
+                        "Daily at 07:00 or weekly automated schedules",
+                        "Organized delivery to folder or email",
+                        "Instant alert if expected documents are missing",
+                      ]
+                  ).map((item) => (
+                    <li key={item} className="flex items-start gap-2.5">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0075DE]" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-[#F6F5F4] p-7 sm:p-8 flex flex-col justify-between">
+              <div>
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[#191918] shadow-xs">
+                  <Users className="h-4 w-4" />
+                </div>
+                <h3 className="mt-5 text-[22px] font-bold tracking-[-0.02em] text-[#191918]">
+                  {isIt ? "Studi commercialisti" : "Accounting firms"}
+                </h3>
+                <p className="mt-2.5 text-[14px] leading-[1.6] text-[#615D59]">
+                  {isIt
+                    ? "Un'unica dashboard multi-cliente con mandati scritti separati, webhook verso il gestionale e zero solleciti manuali a fine mese."
+                    : "One multi-client dashboard with separate written mandates, webhooks into your software, and zero manual chasing at month-end."}
+                </p>
+                <ul className="mt-5 space-y-2 text-[14px] text-[#191918]">
+                  {(isIt
+                    ? [
+                        "Dashboard centralizzata per più aziende",
+                        "Mandato scritto separato e revocabile per cliente",
+                        "Setup assistito dei primi portali con TiTech",
+                      ]
+                    : [
+                        "Centralized dashboard across client accounts",
+                        "Separate written mandate per client connection",
+                        "Assisted onboarding for initial portals with TiTech",
+                      ]
+                  ).map((item) => (
+                    <li key={item} className="flex items-start gap-2.5">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0075DE]" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Delivery Destinations */}
+        <section className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+          <h2 className="text-[28px] sm:text-[34px] font-bold leading-[1.12] tracking-[-0.03em] text-[#191918]">
+            {isIt ? "Consegna dove lavori già." : "Deliver where you already work."}
+          </h2>
+
+          <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {(isIt
+              ? [
+                  { icon: FolderSync, title: "Cartella / S3", desc: "PDF, CSV ed Excel archiviati per insegna e data su storage S3 in UE." },
+                  { icon: Mail, title: "Email automatica", desc: "Riepilogo e allegati inviati al team o allo studio dopo ogni run." },
+                  { icon: Webhook, title: "Webhook contabile", desc: "Payload JSON pronto per alimentare gestionali ed ERP." },
+                  { icon: ShieldCheck, title: "Audit log completo", desc: "Ogni step, allarme, screenshot e riparazione tracciati nel tempo." },
+                ]
+              : [
+                  { icon: FolderSync, title: "Folder / S3", desc: "PDFs, CSVs, and Excel archived by retailer and date on EU S3." },
+                  { icon: Mail, title: "Email summary", desc: "Summary and files sent to your team or accountant after every run." },
+                  { icon: Webhook, title: "Accounting webhook", desc: "JSON payloads ready to feed accounting software and ERPs." },
+                  { icon: ShieldCheck, title: "Full audit log", desc: "Every step, alarm, screenshot, and repair logged with timestamps." },
+                ]
+            ).map((d) => {
+              const Icon = d.icon;
+              return (
+                <div
+                  key={d.title}
+                  className="rounded-xl border border-[#EAE9E6] bg-white p-5"
+                >
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F6F5F4] text-[#0075DE]">
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <h3 className="mt-3.5 text-[15px] font-bold text-[#191918]">
+                    {d.title}
+                  </h3>
+                  <p className="mt-1.5 text-[13px] leading-[1.55] text-[#615D59]">
+                    {d.desc}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
         {/* Security & Trust */}
         <section id="sicurezza" className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-16">
           <h2 className="text-[32px] sm:text-[38px] font-bold leading-[1.1] tracking-[-0.03em] text-[#191918]">
@@ -259,6 +431,20 @@ export function LandingPage() {
                 </p>
               </div>
             ))}
+          </div>
+
+          <div className="mt-4 rounded-xl border border-[#EAE9E6] bg-white px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[13px] text-[#615D59]">
+            <span>
+              <strong className="text-[#191918]">
+                {isIt ? "Cosa Tiflow NON fa: " : "What Tiflow does NOT do: "}
+              </strong>
+              {isIt
+                ? "nessuna integrazione bancaria (PSD2), nessuna gestione fatture SdI, nessuna elusione 2FA."
+                : "no bank integrations (PSD2), no SdI e-invoice duplication, no 2FA bypassing."}
+            </span>
+            <span className="shrink-0 font-mono text-[11px] text-[#191918]">
+              EU Hosting · GDPR
+            </span>
           </div>
         </section>
 
@@ -455,19 +641,52 @@ export function LandingPage() {
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-[#EAE9E6] bg-white py-10">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-[13px] text-[#615D59]">
-          <div className="flex items-center gap-2">
-            <TiflowLogo className="h-5 w-5" />
-            <span className="font-semibold text-[#191918]">Tiflow</span>
-            <span>· TiTech Digital, Novara</span>
+      {/* Complete Notion-style 4-column Footer */}
+      <footer className="border-t border-[#EAE9E6] bg-white py-12">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <TiflowLogo className="h-5 w-5" />
+                <span className="text-[15px] font-bold text-[#191918]">Tiflow</span>
+              </div>
+              <p className="mt-3 text-[13px] leading-relaxed text-[#615D59] max-w-xs">
+                {t.footer.tagline}
+              </p>
+            </div>
+
+            <div>
+              <h4 className="text-[13px] font-semibold text-[#191918]">{t.footer.product}</h4>
+              <ul className="mt-3 space-y-2 text-[13px] text-[#615D59]">
+                <li><a href="#simulazione" className="hover:text-[#191918]">Demo v1 → v2</a></li>
+                <li><a href="#funzionamento" className="hover:text-[#191918]">{t.nav.how}</a></li>
+                <li><a href="#sicurezza" className="hover:text-[#191918]">{t.nav.security}</a></li>
+                <li><a href="#prezzi" className="hover:text-[#191918]">{t.nav.pricing}</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="text-[13px] font-semibold text-[#191918]">{t.footer.company}</h4>
+              <ul className="mt-3 space-y-2 text-[13px] text-[#615D59]">
+                <li><a href="https://www.titechdigital.it" target="_blank" rel="noreferrer" className="hover:text-[#191918]">titechdigital.it</a></li>
+                <li><a href="mailto:info@titechdigital.it" className="hover:text-[#191918]">info@titechdigital.it</a></li>
+                <li><a href="tel:+393509205365" className="hover:text-[#191918]">+39 350 9205365</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="text-[13px] font-semibold text-[#191918]">{t.footer.legal}</h4>
+              <ul className="mt-3 space-y-2 text-[13px] text-[#615D59]">
+                <li>{t.footer.links.privacy}</li>
+                <li>{t.footer.links.mandate}</li>
+                <li>{t.footer.links.security}</li>
+              </ul>
+            </div>
           </div>
-          <div className="flex items-center gap-5">
-            <a href="mailto:info@titechdigital.it" className="hover:text-[#191918]">
-              info@titechdigital.it
-            </a>
-            <span>© {new Date().getFullYear()}</span>
+
+          <div className="mt-10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-[#EAE9E6] pt-6 text-[12px] text-[#918C86]">
+            <span>{t.footer.rights}</span>
+            <span>© {new Date().getFullYear()} Tiflow</span>
           </div>
         </div>
       </footer>
