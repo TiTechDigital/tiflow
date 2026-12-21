@@ -30,7 +30,7 @@ export function LandingPage() {
   const isIt = locale === "it";
 
   return (
-    <div className="min-h-screen bg-white text-[#191918]">
+    <div className="min-h-screen bg-white text-[#191918] overflow-x-clip">
       {/* Notion-style clean white sticky nav */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-[#F1F0EE]">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
@@ -93,7 +93,7 @@ export function LandingPage() {
 
             <a
               href="/login"
-              className="hidden sm:inline-flex items-center rounded-[6px] px-3 py-2 text-[13px] font-semibold text-[#615D59] hover:text-[#191918] hover:bg-[#F6F5F4] transition"
+              className="inline-flex items-center rounded-[6px] px-2.5 sm:px-3 py-1.5 sm:py-2 text-[13px] font-semibold text-[#615D59] hover:text-[#191918] hover:bg-[#F6F5F4] transition whitespace-nowrap"
             >
               {t.nav.login}
             </a>
@@ -114,7 +114,7 @@ export function LandingPage() {
         <section className="mx-auto max-w-6xl px-5 pt-12 pb-16 sm:px-8 sm:pt-16 sm:pb-20">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7">
-              <h1 className="text-[42px] sm:text-[56px] lg:text-[62px] font-extrabold leading-[1.04] tracking-[-0.035em] text-[#191918]">
+              <h1 className="text-[34px] sm:text-[52px] lg:text-[62px] font-extrabold leading-[1.06] tracking-[-0.032em] text-[#191918]">
                 {isIt
                   ? "I portali cambiano. I tuoi robot no."
                   : "Portals change. Your robots don't."}

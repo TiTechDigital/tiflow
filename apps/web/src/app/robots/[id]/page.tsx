@@ -170,13 +170,13 @@ export default function RobotDetailPage() {
       </div>
 
       {/* Tabs */}
-      <div className="mt-6 flex flex-wrap items-center gap-1 border-b border-[#EAE9E6]">
+      <div className="mt-6 flex items-center gap-1 overflow-x-auto flex-nowrap border-b border-[#EAE9E6] -mx-4 px-4 sm:mx-0 sm:px-0">
         {tabs.map((item) => (
           <button
             key={item.id}
             type="button"
             onClick={() => setTab(item.id)}
-            className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-[13px] font-semibold transition cursor-pointer -mb-px ${
+            className={`shrink-0 inline-flex items-center gap-2 border-b-2 px-3.5 sm:px-4 py-2.5 text-[13px] font-semibold transition cursor-pointer whitespace-nowrap -mb-px ${
               tab === item.id
                 ? "border-[#0075DE] text-[#191918]"
                 : "border-transparent text-[#615D59] hover:text-[#191918]"

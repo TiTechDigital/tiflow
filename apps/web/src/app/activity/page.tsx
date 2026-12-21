@@ -94,13 +94,13 @@ export default function ActivityPage() {
       </div>
 
       <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex items-center gap-1.5 overflow-x-auto flex-nowrap pb-1 sm:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0">
           {chips.map((c) => (
             <button
               key={c.id}
               type="button"
               onClick={() => setFilter(c.id)}
-              className={`rounded-md px-3 py-1.5 text-[12px] font-semibold transition cursor-pointer ${
+              className={`shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 text-[12px] font-semibold transition cursor-pointer ${
                 filter === c.id
                   ? "bg-[#191918] text-white"
                   : "bg-[#F6F5F4] text-[#615D59] hover:text-[#191918]"

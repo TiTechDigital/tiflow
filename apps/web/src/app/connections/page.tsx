@@ -130,20 +130,20 @@ export default function ConnectionsPage() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#F1F0EE] pt-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-[#F1F0EE] pt-4">
                 <label className="inline-flex items-center gap-2 text-[12px] font-semibold text-[#191918] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={conn.mandateAccepted}
                     onChange={() => toggleMandate(conn.id)}
-                    className="h-4 w-4 accent-[#0075DE] cursor-pointer"
+                    className="h-4 w-4 accent-[#0075DE] cursor-pointer shrink-0"
                   />
                   <ShieldCheck
-                    className={`h-3.5 w-3.5 ${
+                    className={`h-3.5 w-3.5 shrink-0 ${
                       conn.mandateAccepted ? "text-[#0F7B6C]" : "text-[#C4554D]"
                     }`}
                   />
-                  <span>
+                  <span className="whitespace-nowrap">
                     {conn.mandateAccepted
                       ? isIt
                         ? "Mandato scritto attivo"
@@ -154,14 +154,14 @@ export default function ConnectionsPage() {
                   </span>
                 </label>
 
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px] text-[#918C86]">
+                <div className="flex items-center justify-between sm:justify-end gap-2.5">
+                  <span className="text-[11px] text-[#918C86] whitespace-nowrap">
                     {linkedCount} {isIt ? "robot" : "robots"}
                   </span>
                   <button
                     type="button"
                     onClick={() => setReconnectId(conn.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-[6px] px-3 py-1.5 text-[12px] font-semibold transition cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 rounded-[6px] px-3 py-1.5 text-[12px] font-semibold transition cursor-pointer whitespace-nowrap ${
                       conn.status === "connected"
                         ? "border border-[#EAE9E6] bg-white text-[#191918] hover:bg-[#F6F5F4]"
                         : "bg-[#0075DE] text-white hover:bg-[#0061B8]"

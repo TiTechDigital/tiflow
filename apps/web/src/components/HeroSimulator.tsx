@@ -201,16 +201,16 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
       <div className="grid grid-cols-1 lg:grid-cols-12">
         {/* Left: GDO Supplier portal */}
         <div className="lg:col-span-7 border-b lg:border-b-0 lg:border-r border-[#EAE9E6] bg-white">
-          <div className="flex min-h-[244px]">
-            <aside className="w-36 sm:w-44 shrink-0 border-r border-[#EAE9E6] bg-[#F7F6F3] p-3.5 space-y-1">
-              <p className="px-2 pb-2 text-xs font-semibold text-[#191918]">
+          <div className="flex flex-col sm:flex-row sm:min-h-[244px]">
+            <aside className="flex sm:flex-col items-center sm:items-stretch gap-1.5 sm:gap-1 sm:w-44 shrink-0 border-b sm:border-b-0 sm:border-r border-[#EAE9E6] bg-[#F7F6F3] p-2.5 sm:p-3.5 overflow-x-auto">
+              <p className="hidden sm:block px-2 pb-2 text-xs font-semibold text-[#191918]">
                 SuperMercati Demo
               </p>
-              <div className="rounded-[5px] px-2 py-1.5 text-xs text-[#615D59]">
+              <div className="shrink-0 rounded-[5px] px-2.5 py-1.5 text-xs text-[#615D59] whitespace-nowrap">
                 {isIt ? "Ordini" : "Orders"}
               </div>
               <div
-                className={`rounded-[5px] px-2 py-1.5 text-xs font-medium transition-all ${
+                className={`shrink-0 rounded-[5px] px-2.5 py-1.5 text-xs font-medium transition-all whitespace-nowrap ${
                   highlightMenu
                     ? "bg-[#E8F3FC] text-[#0075DE] ring-2 ring-[#0075DE]"
                     : "bg-white text-[#191918] shadow-xs"
@@ -218,12 +218,12 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
               >
                 {portal === "v1" ? "Note di credito" : "Documenti contabili"}
               </div>
-              <div className="rounded-[5px] px-2 py-1.5 text-xs text-[#615D59]">
+              <div className="shrink-0 rounded-[5px] px-2.5 py-1.5 text-xs text-[#615D59] whitespace-nowrap">
                 {isIt ? "Anagrafica" : "Profile"}
               </div>
             </aside>
 
-            <div className="flex-1 p-4 sm:p-5 overflow-hidden">
+            <div className="flex-1 p-4 sm:p-5 overflow-x-auto">
               <div className="flex items-baseline justify-between mb-3.5">
                 <h4 className="text-[15px] font-bold tracking-tight text-[#191918]">
                   {portal === "v1" ? "Note di credito" : "Documenti contabili"}

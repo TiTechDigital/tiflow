@@ -284,8 +284,8 @@ export default function NewRobotPage() {
                   {isIt ? "Clicca per registrare" : "Click to record"}
                 </span>
               </div>
-              <div className="flex min-h-[250px]">
-                <div className="w-40 border-r border-[#EAE9E6] bg-[#F6F5F4] p-3 space-y-1.5">
+              <div className="flex flex-col sm:flex-row sm:min-h-[250px]">
+                <div className="flex sm:flex-col sm:w-40 border-b sm:border-b-0 sm:border-r border-[#EAE9E6] bg-[#F6F5F4] p-2.5 sm:p-3 gap-1.5 overflow-x-auto">
                   <button
                     type="button"
                     onClick={() =>
@@ -297,7 +297,7 @@ export default function NewRobotPage() {
                         expectedState: "table.documents",
                       })
                     }
-                    className="w-full rounded-[5px] bg-white px-2.5 py-2 text-left text-[12px] font-medium text-[#191918] border border-[#E5E4E0] hover:border-[#0075DE] cursor-pointer"
+                    className="shrink-0 sm:w-full rounded-[5px] bg-white px-2.5 py-2 text-left text-[12px] font-medium text-[#191918] border border-[#E5E4E0] hover:border-[#0075DE] cursor-pointer whitespace-nowrap"
                   >
                     Note di credito
                   </button>
@@ -312,7 +312,7 @@ export default function NewRobotPage() {
                         expectedState: "table.rebates",
                       })
                     }
-                    className="w-full rounded-[5px] bg-white px-2.5 py-2 text-left text-[12px] font-medium text-[#191918] border border-[#E5E4E0] hover:border-[#0075DE] cursor-pointer"
+                    className="shrink-0 sm:w-full rounded-[5px] bg-white px-2.5 py-2 text-left text-[12px] font-medium text-[#191918] border border-[#E5E4E0] hover:border-[#0075DE] cursor-pointer whitespace-nowrap"
                   >
                     Premi fine anno
                   </button>
