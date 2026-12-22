@@ -149,8 +149,8 @@ export const STUDIO_PLAN = {
     en: "Talk to us",
   },
   summary: {
-    it: "2 robot, 2 portali e 5 riparazioni al mese per ogni azienda. Un solo pannello per tutti i clienti, utenti dello studio illimitati. Consegna in cartella o per email, file conservati 12 mesi.",
-    en: "2 robots, 2 portals and 5 repairs per month for each company. One dashboard for every client, unlimited firm users. Delivery to a folder or by email, files kept for 12 months.",
+    it: "2 robot, 2 portali e 5 riparazioni al mese per ogni azienda. Un solo pannello per tutti i clienti, utenti dello studio illimitati. Consegna in cartella, per email o via webhook al gestionale, file conservati 12 mesi.",
+    en: "2 robots, 2 portals and 5 repairs per month for each company. One dashboard for every client, unlimited firm users. Delivery to a folder, by email or by webhook to your accounting software, files kept for 12 months.",
   } as PlanText,
 };
 
