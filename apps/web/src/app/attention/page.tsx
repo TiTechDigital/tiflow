@@ -3,15 +3,12 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import {
-  AlertTriangle,
   ArrowRight,
-  CheckCircle2,
-  KeyRound,
-  ShieldCheck,
   X,
 } from "lucide-react";
 import { AppShell } from "@/components/app/AppShell";
 import { Dialog } from "@/components/app/Dialog";
+import { ConnectionStatusBadge, RobotStatusBadge } from "@/components/app/StatusBadge";
 import { useApp } from "@/lib/app-store";
 
 export default function AttentionPage() {
@@ -46,20 +43,19 @@ export default function AttentionPage() {
   return (
     <AppShell>
       <div>
-        <h1 className="text-[24px] sm:text-[28px] font-bold tracking-[-0.025em] text-[#191918]">
+        <h1 className="page-title">
           {isIt ? "Richiede attenzione" : "Needs attention"}
         </h1>
         <p className="mt-0.5 text-sm text-[#615D59]">
           {isIt
-            ? "Coda unica di riparazioni a bassa confidenza, verifiche 2FA e mandati da confermare."
-            : "Single queue for low-confidence repairs, 2FA prompts, and pending mandates."}
+            ? "Le decisioni che aspettano te: riparazioni incerte, accessi e mandati."
+            : "Decisions waiting for you: uncertain repairs, sign-ins and mandates."}
         </p>
       </div>
 
       {totalItems === 0 ? (
         <div className="mt-8 rounded-xl border border-[#EAE9E6] bg-[#F6F5F4] p-10 text-center">
-          <CheckCircle2 className="mx-auto h-7 w-7 text-[#0F7B6C]" />
-          <p className="mt-3 text-base font-bold text-[#191918]">
+          <p className="text-base font-bold text-[#191918]">
             {isIt ? "Tutto in ordine" : "All clear"}
           </p>
           <p className="mt-1 text-sm text-[#615D59]">
@@ -76,26 +72,22 @@ export default function AttentionPage() {
           </Link>
         </div>
       ) : (
-        <div className="mt-6 space-y-4">
+        <div className="mt-6 divide-y divide-[#EAE9E6] border-y border-[#EAE9E6]">
           {/* Low-confidence Repair Proposals */}
           {pendingRepairs.map(({ robot, note }) => (
             <div
               key={note.id}
-              className="rounded-xl border border-[#F5D0C9] bg-white p-5 space-y-4"
+              className="space-y-4 py-6"
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="flex items-start gap-3">
-                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#FDF2F0] text-[#A83930]">
-                    <AlertTriangle className="h-4 w-4" />
-                  </span>
+                <div>
                   <div>
-                    <p className="text-sm font-bold text-[#191918]">
+                    <p className="flex flex-wrap items-center gap-2 text-base font-semibold text-[#191918]">
                       {robot.name}
+                      <RobotStatusBadge status="needs_attention" locale={state.locale} />
                     </p>
-                    <p className="text-caption text-[#615D59]">
-                      {isIt
-                        ? `Riparazione in pausa · confidenza ${note.confidence.toFixed(2)} (soglia ≥ 0,80)`
-                        : `Repair paused · confidence ${note.confidence.toFixed(2)} (gate ≥ 0.80)`}
+                    <p className="mt-1 text-caption text-[#615D59]">
+                      {isIt ? "Riparazione in pausa, serve la tua approvazione." : "Repair paused, waiting for your approval."}
                     </p>
                   </div>
                 </div>
@@ -132,19 +124,15 @@ export default function AttentionPage() {
           {pendingConnections.map((conn) => (
             <div
               key={conn.id}
-              className="rounded-xl border border-[#EAE9E6] bg-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              className="flex flex-col justify-between gap-4 py-6 sm:flex-row sm:items-center"
             >
-              <div className="flex items-start gap-3">
-                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#FEF3C7] text-[#92400E]">
-                  {conn.mandateAccepted ? (
-                    <KeyRound className="h-4 w-4" />
-                  ) : (
-                    <ShieldCheck className="h-4 w-4" />
-                  )}
-                </span>
+              <div>
                 <div>
-                  <p className="text-sm font-bold text-[#191918]">{conn.name}</p>
-                  <p className="text-caption text-[#615D59]">
+                  <p className="flex flex-wrap items-center gap-2 text-base font-semibold text-[#191918]">
+                    {conn.name}
+                    <ConnectionStatusBadge status={conn.status} locale={state.locale} />
+                  </p>
+                  <p className="mt-1 text-caption text-[#615D59]">
                     {!conn.mandateAccepted
                       ? isIt
                         ? "Mandato scritto mancante: nessun robot può avviarsi."

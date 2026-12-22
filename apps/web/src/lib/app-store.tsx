@@ -49,28 +49,54 @@ export const DEFAULT_WEBHOOK_LOGS: WebhookLog[] = [
   },
 ];
 
+export const DEFAULT_STUDIO_WEBHOOK_LOGS: WebhookLog[] = [
+  {
+    id: "wh-201",
+    status: 200,
+    time: "21 dic · 07:02",
+    robot: "Valsesia · Note di credito Esselunga",
+    payload: JSON.stringify(
+      { event: "run.completed", robot: "valsesia-esselunga-nc", docs: 22, version: 2 },
+      null,
+      2
+    ),
+  },
+  {
+    id: "wh-200",
+    status: 504,
+    time: "21 dic · 06:55",
+    robot: "Novarese · Addebiti Conad",
+    payload: JSON.stringify(
+      { event: "run.completed", robot: "novarese-conad-addebiti", docs: 7, error: "Gateway timeout" },
+      null,
+      2
+    ),
+  },
+];
+
+// Names match PortalConnection.clientName in the studio seed. VAT numbers are deliberately invalid.
 export const DEFAULT_STUDIO_CLIENTS: ClientRecord[] = [
   {
     id: "cli-1",
-    name: "Caseificio Piemonte Srl",
-    vat: "IT02148930031",
-    contactEmail: "amm@caseificiopiemonte.it",
-    city: "Novara (NO)",
+    name: "Salumificio Valsesia",
+    vat: "IT01843210020",
+    contactEmail: "contabilita@salumificiovalsesia.it",
+    city: "Borgosesia (VC)",
     notes: "Invio riepiloghi mensili ogni 1° lavorativo.",
   },
   {
     id: "cli-2",
-    name: "Salumificio Valsesia SpA",
-    vat: "IT01843210029",
-    contactEmail: "contabilita@salumificiovalsesia.it",
-    city: "Borgosesia (VC)",
+    name: "Riso del Vercellese",
+    vat: "IT02499120030",
+    contactEmail: "ufficio.fatture@risodelvercellese.it",
+    city: "Vercelli (VC)",
   },
   {
     id: "cli-3",
-    name: "Riso del Ticino Srl",
-    vat: "IT02499120038",
-    contactEmail: "ufficio.fatture@risodelticino.it",
-    city: "Trecate (NO)",
+    name: "Pastificio Novarese",
+    vat: "IT02148930030",
+    contactEmail: "amministrazione@pastificionovarese.it",
+    city: "Novara (NO)",
   },
 ];
 
@@ -83,6 +109,8 @@ interface Toast {
 }
 
 interface AppContextValue {
+  /** False until the saved workspace has been read, so nobody sees another workspace flash by. */
+  ready: boolean;
   state: AppState;
   toasts: Toast[];
   dismissToast: (id: string) => void;
@@ -1042,7 +1070,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const retryWebhookLog = useCallback(
     (logId: string) => {
       setState((prev) => {
-        const logs = prev.webhookLogs ?? DEFAULT_WEBHOOK_LOGS;
+        const logs =
+          prev.webhookLogs ??
+          (prev.activeAccountId === "studio" ? DEFAULT_STUDIO_WEBHOOK_LOGS : DEFAULT_WEBHOOK_LOGS);
         return {
           ...prev,
           webhookLogs: logs.map((l) =>
@@ -1164,6 +1194,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   return (
     <AppContext.Provider
       value={{
+        ready: hydrated,
         state,
         toasts,
         dismissToast,

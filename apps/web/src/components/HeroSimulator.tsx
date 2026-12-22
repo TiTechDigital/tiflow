@@ -8,9 +8,9 @@ type PortalVersion = "v1" | "v2";
 type Phase = "idle" | "login" | "alarm" | "repair" | "verify" | "done";
 
 const ROWS = [
-  { id: "NC-2025/0418", day: 18, amount: 2410 },
-  { id: "NC-2025/0419", day: 19, amount: 890.5 },
-  { id: "NC-2025/0420", day: 20, amount: 1145 },
+  { id: "NC-2026/0418", day: 18, amount: 2410 },
+  { id: "NC-2026/0419", day: 19, amount: 890.5 },
+  { id: "NC-2026/0420", day: 20, amount: 1145 },
 ];
 
 export function HeroSimulator({ locale }: { locale: Locale }) {
@@ -54,7 +54,7 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
   const start = () => setPhase("login");
   const isIt = locale === "it";
 
-  const currency = new Intl.NumberFormat(isIt ? "it-IT" : "en-GB", { style: "currency", currency: "EUR" });
+  const currency = new Intl.NumberFormat(isIt ? "it-IT" : "en-GB", { style: "currency", currency: "EUR", useGrouping: "always" });
   const creditNotes = isIt ? "Note di credito" : "Credit notes";
   const documents = isIt ? "Documenti contabili" : "Accounting documents";
   const [accepted, setAccepted] = useState(false);
@@ -148,12 +148,6 @@ export function HeroSimulator({ locale }: { locale: Locale }) {
       {/* Notion-style clean top bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EAE9E6] bg-[#FBFBF9] px-4 py-2.5 sm:px-5">
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5" aria-hidden="true">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#E1E0DD]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#E1E0DD]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#E1E0DD]" />
-          </div>
-
           <div className="inline-flex rounded-md bg-[#EFEEEC] p-0.5 text-xs font-medium">
             <button
               type="button"

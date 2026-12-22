@@ -683,30 +683,6 @@ export default function RobotDetailPage() {
                     <div className="text-[#086759]">+ {rn.newSelector}</div>
                   </div>
 
-                  {/* Visual Before / After PII-masked DOM snapshot */}
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div className="rounded-lg border border-[#EAE9E6] bg-[#FAF9F7] p-3.5 text-caption">
-                      <div className="flex items-center justify-between text-[#615D59] mb-2">
-                        <span className="font-semibold">{isIt ? "Prima" : "Before"} · v{rn.fromVersion}</span>
-                        <span className="font-mono text-xs">[PII MASKED]</span>
-                      </div>
-                      <div className="rounded border border-dashed border-[#D4D3D0] bg-white p-2.5 font-mono text-xs text-[#A83930] break-all">
-                        {rn.oldSelector}
-                      </div>
-                    </div>
-                    <div className="rounded-lg border border-[#C2E3DC] bg-[#E6F4F1]/45 p-3.5 text-caption">
-                      <div className="flex items-center justify-between text-[#086759] mb-2">
-                        <span className="font-semibold">
-                          {isIt ? "Dopo" : "After"} · {rn.toVersion ? `v${rn.toVersion}` : isIt ? "proposta" : "proposed"}
-                        </span>
-                        <span className="font-mono text-xs">[PII MASKED]</span>
-                      </div>
-                      <div className="rounded border border-[#C2E3DC] bg-white p-2.5 font-mono text-xs text-[#086759] break-all">
-                        {rn.newSelector}
-                      </div>
-                    </div>
-                  </div>
-
                   {!rn.applied && (
                     <div className="flex justify-end pt-1">
                       <button

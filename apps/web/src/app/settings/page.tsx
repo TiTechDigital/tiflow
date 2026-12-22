@@ -2,18 +2,13 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Check, FolderSync, Mail, Plus, RotateCcw, Send, Trash2, Webhook, X } from "lucide-react";
+import { Check, FolderSync, Mail, Plus, RotateCcw, Trash2, Webhook, X } from "lucide-react";
 import { AppShell } from "@/components/app/AppShell";
+import { DEMO_ACCOUNTS } from "@/lib/app-seed";
 import { Dialog } from "@/components/app/Dialog";
-import { DEFAULT_NOTIFY_RULES, DEFAULT_WEBHOOK_LOGS, useApp } from "@/lib/app-store";
+import { DEFAULT_NOTIFY_RULES, DEFAULT_STUDIO_CLIENTS, DEFAULT_STUDIO_WEBHOOK_LOGS, DEFAULT_WEBHOOK_LOGS, useApp } from "@/lib/app-store";
 import { DeliveryType, WorkspaceUser } from "@/lib/app-types";
-import {
-  CORE_PLANS,
-  ONBOARDING_ADDON,
-  PRICING_META,
-  STUDIO_PLAN,
-  formatEuro,
-} from "@/lib/plans";
+import { CORE_PLANS, PRICING_META, STUDIO_PLAN, formatEuro } from "@/lib/plans";
 
 export default function SettingsPage() {
   const { state } = useApp();
@@ -52,7 +47,35 @@ function SettingsForm() {
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<WorkspaceUser["role"]>("operator");
   const notifyRules = state.notifyRules ?? DEFAULT_NOTIFY_RULES;
-  const webhookLogs = state.webhookLogs ?? DEFAULT_WEBHOOK_LOGS;
+  const webhookLogs =
+    state.webhookLogs ??
+    (state.activeAccountId === "studio" ? DEFAULT_STUDIO_WEBHOOK_LOGS : DEFAULT_WEBHOOK_LOGS);
+  const ownEmail = DEMO_ACCOUNTS.find((a) => a.id === state.activeAccountId)?.email;
+
+  const of = isIt ? "di" : "of";
+  const pro = CORE_PLANS.find((p) => p.id === "pro")!;
+  const clientCount = (state.clients ?? DEFAULT_STUDIO_CLIENTS).length;
+  const plan: { name: string; price: string; usage: [string, string][] } =
+    state.activeAccountId === "studio"
+      ? {
+          name: STUDIO_PLAN.name,
+          price: `${formatEuro(STUDIO_PLAN.pricePerClientMonthly, state.locale)}${STUDIO_PLAN.priceUnit[state.locale]}`,
+          usage: [
+            [isIt ? "Clienti" : "Clients", `${clientCount}`],
+            [isIt ? "Robot" : "Robots", `${state.robots.length}`],
+            [isIt ? "Portali" : "Portals", `${state.connections.length}`],
+          ],
+        }
+      : {
+          name: pro.name,
+          price: `${formatEuro(pro.priceMonthly, state.locale)}${PRICING_META.perMonth[state.locale]}`,
+          usage: [
+            [isIt ? "Robot" : "Robots", `${state.robots.length} ${of} ${pro.limits.robots[state.locale]}`],
+            [isIt ? "Portali" : "Portals", `${state.connections.length} ${of} ${pro.limits.portals[state.locale]}`],
+            [isIt ? "Utenti" : "Users", `${state.settings.users.length} ${of} ${pro.limits.users[state.locale]}`],
+          ],
+        };
+
   const [webhookLogModal, setWebhookLogModal] = useState<{
     id: string;
     status: number;
@@ -233,10 +256,14 @@ function SettingsForm() {
                 <span className="text-sm text-[#615D59]">
                   {roles[u.role]}
                 </span>
-                {state.settings.users.length > 1 && (
+                {u.email === ownEmail ? (
+                  <span className="w-6 text-center text-caption text-[var(--ink-subtle)]">{isIt ? "tu" : "you"}</span>
+                ) : (
                   <button
                     type="button"
-                    onClick={() => removeUser(u.id)}
+                    onClick={() => {
+                      if (window.confirm(isIt ? `Rimuovere ${u.name}?` : `Remove ${u.name}?`)) removeUser(u.id);
+                    }}
                     className="p-1 text-[var(--ink-subtle)] hover:text-[#A83930] cursor-pointer"
                     aria-label={isIt ? "Rimuovi utente" : "Remove user"}
                   >
@@ -292,9 +319,9 @@ function SettingsForm() {
       {/* Notification Rules */}
       <div className="mt-6 rounded-xl border border-[#EAE9E6] bg-white p-6 space-y-4">
         <h2 className="text-base font-bold text-[#191918]">
-          {isIt ? "Regole di notifica" : "Notification rules"}
+          {isIt ? "Quando avvisarti" : "When to notify you"}
         </h2>
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 text-sm">
+        <div className="grid grid-cols-1 gap-x-8 gap-y-1.5 text-sm sm:grid-cols-2">
           {[
             { key: "pause" as const, label: isIt ? "Robot in pausa o errore" : "Robot paused or error" },
             { key: "repair" as const, label: isIt ? "Auto-riparazione applicata" : "Auto-repair applied" },
@@ -303,7 +330,7 @@ function SettingsForm() {
           ].map((rule) => (
             <label
               key={rule.key}
-              className="flex items-center gap-2.5 rounded-lg bg-[#F6F5F4] px-3.5 py-2.5 cursor-pointer text-[#191918]"
+              className="flex items-center gap-2.5 py-1 cursor-pointer text-[#191918]"
             >
               <input
                 type="checkbox"
@@ -317,10 +344,11 @@ function SettingsForm() {
         </div>
       </div>
 
-      {/* Webhook Delivery Log */}
+      {/* Webhook delivery log, only when that is where files go */}
+      {deliveryType === "webhook" && (
       <div className="mt-6 rounded-xl border border-[#EAE9E6] bg-white p-6 space-y-4">
         <h2 className="text-base font-bold text-[#191918]">
-          {isIt ? "Log consegne webhook" : "Webhook delivery log"}
+          {isIt ? "Ultime consegne via webhook" : "Latest webhook deliveries"}
         </h2>
         <div className="divide-y divide-[#F1F0EE]">
           {webhookLogs.map((log) => (
@@ -349,19 +377,21 @@ function SettingsForm() {
                 >
                   Payload
                 </button>
+                {log.status !== 200 && (
                 <button
                   type="button"
                   onClick={() => retryWebhookLog(log.id)}
                   className="inline-flex items-center gap-1 rounded-[5px] border border-[#EAE9E6] bg-white px-2.5 py-1 text-caption font-medium text-[#191918] hover:bg-[#F6F5F4] cursor-pointer"
                 >
-                  <Send className="h-3 w-3" />
                   {isIt ? "Reinvia" : "Retry"}
                 </button>
+                )}
               </div>
             </div>
           ))}
         </div>
       </div>
+      )}
 
       {webhookLogModal && (
         <Dialog label={webhookLogModal.id} onDismiss={() => setWebhookLogModal(null)}>
@@ -386,65 +416,25 @@ function SettingsForm() {
         </Dialog>
       )}
 
-      {/* Plans & pricing summary (single source: lib/plans.ts) */}
-      <div className="mt-6 rounded-xl border border-[#EAE9E6] bg-white p-6 space-y-4">
+      {/* Current plan and usage */}
+      <div className="mt-6 rounded-xl border border-[#EAE9E6] bg-white p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div>
-            <h2 className="text-base font-bold text-[#191918]">
-              {PRICING_META.title[state.locale]}
-            </h2>
-            <p className="text-caption text-[#615D59] mt-0.5">
-              {PRICING_META.note[state.locale]}
-            </p>
-          </div>
-          <Link
-            href="/#prezzi"
-            className="text-caption font-semibold text-[#0066C4] hover:underline"
-          >
-            {isIt ? "Confronta tutti i piani →" : "Compare all plans →"}
+          <h2 className="text-base font-bold text-[#191918]">{isIt ? "Il tuo piano" : "Your plan"}</h2>
+          <Link href="/#prezzi" className="text-caption font-semibold text-[#0066C4] hover:underline">
+            {isIt ? "Confronta i piani" : "Compare plans"}
           </Link>
         </div>
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-sm">
-          {CORE_PLANS.map((plan) => (
-            <div
-              key={plan.id}
-              className={`rounded-lg p-4 space-y-1.5 ${
-                plan.highlight
-                  ? "bg-[#F6F5F4] ring-1 ring-[#0066C4]"
-                  : "bg-[#FAF9F7] border border-[#EAE9E6]"
-              }`}
-            >
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="font-bold text-[#191918]">{plan.name}</span>
-                <span className="font-semibold text-[#191918] tabular-nums">
-                  {formatEuro(plan.priceMonthly, state.locale)}
-                  <span className="text-xs font-normal text-[#615D59]">
-                    {PRICING_META.perMonth[state.locale]}
-                  </span>
-                </span>
-              </div>
-              <p className="text-xs text-[#615D59]">{plan.desc[state.locale]}</p>
-              <p className="text-xs text-[#191918] pt-1">
-                {plan.limits.robots[state.locale]} {isIt ? "robot" : "robots"} ·{" "}
-                {plan.limits.portals[state.locale]} {isIt ? "portali" : "portals"} ·{" "}
-                {plan.limits.repairs[state.locale]}
-              </p>
+        <p className="mt-3 text-sm text-[#191918] tabular-nums">
+          <span className="font-semibold">{plan.name}</span>, {plan.price}
+        </p>
+        <dl className="mt-4 grid grid-cols-3 gap-4 border-t border-[#F1F0EE] pt-4 text-sm">
+          {plan.usage.map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-caption text-[#615D59]">{label}</dt>
+              <dd className="mt-0.5 font-semibold text-[#191918] tabular-nums">{value}</dd>
             </div>
           ))}
-        </div>
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs text-[#615D59] pt-1">
-          <p className="rounded-lg bg-[#FAF9F7] border border-[#EAE9E6] px-3.5 py-2.5">
-            <span className="font-bold text-[#191918]">{STUDIO_PLAN.name}:</span>{" "}
-            {formatEuro(STUDIO_PLAN.pricePerClientMonthly, state.locale)}
-            {STUDIO_PLAN.priceUnit[state.locale]}
-          </p>
-          <p className="rounded-lg bg-[#FAF9F7] border border-[#EAE9E6] px-3.5 py-2.5">
-            <span className="font-bold text-[#191918]">{ONBOARDING_ADDON.name}:</span>{" "}
-            {ONBOARDING_ADDON.priceLabel[state.locale]} — {ONBOARDING_ADDON.desc[state.locale]}
-          </p>
-        </div>
+        </dl>
       </div>
 
       {/* Reset local preview data */}

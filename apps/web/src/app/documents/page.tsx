@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { Download, Eye, Search, Send, X } from "lucide-react";
+import { Download, Search, X } from "lucide-react";
 import { AppShell } from "@/components/app/AppShell";
 import { Dialog } from "@/components/app/Dialog";
 import { FilterOptions } from "@/components/app/FilterOptions";
@@ -18,6 +18,7 @@ function formatEur(value: number | null, isIt: boolean) {
   return new Intl.NumberFormat(isIt ? "it-IT" : "en-GB", {
     style: "currency",
     currency: "EUR",
+    useGrouping: "always",
   }).format(value);
 }
 
@@ -72,21 +73,24 @@ export default function DocumentsPage() {
   const statusBadge = (status: CollectedDocument["deliveryStatus"]) => {
     if (status === "delivered") {
       return (
-        <span className="inline-flex items-center rounded-md bg-[#E6F4F1] px-2 py-0.5 text-caption font-semibold text-[#0F7B6C]">
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-[#E6F4F1] px-2 py-0.5 text-caption font-semibold text-[#086759]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#0F7B6C]" />
           {isIt ? "Consegnato" : "Delivered"}
         </span>
       );
     }
     if (status === "pending") {
       return (
-        <span className="inline-flex items-center rounded-md bg-[#FEF3C7] px-2 py-0.5 text-caption font-semibold text-[#92400E]">
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-[#FEF3C7] px-2 py-0.5 text-caption font-semibold text-[#92400E]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#D97706]" />
           {isIt ? "In attesa" : "Pending"}
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center rounded-md bg-[#FDF2F0] px-2 py-0.5 text-caption font-semibold text-[#A83930]">
-        {isIt ? "Fallita" : "Failed"}
+      <span className="inline-flex items-center gap-1.5 rounded-md bg-[#FDF2F0] px-2 py-0.5 text-caption font-semibold text-[#A83930]">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#C4554D]" />
+        {isIt ? "Non consegnato" : "Not delivered"}
       </span>
     );
   };
@@ -120,13 +124,13 @@ export default function DocumentsPage() {
     <AppShell>
       <div className="flex items-start sm:items-end justify-between gap-3">
         <div>
-          <h1 className="text-[24px] sm:text-[28px] font-bold tracking-[-0.025em] text-[#191918]">
+          <h1 className="page-title">
             {isIt ? "Documenti" : "Documents"}
           </h1>
           <p className="mt-0.5 text-sm text-[#615D59]">
             {isIt
-              ? "Archivio dei file raccolti dai portali GDO, pronti da verificare o reinviare."
-              : "Archive of files collected from retail portals, ready to inspect or resend."}
+              ? "Gli ultimi file raccolti dai portali e dove sono stati consegnati."
+              : "The latest files collected from the portals and where they were delivered."}
           </p>
         </div>
 
@@ -210,7 +214,6 @@ export default function DocumentsPage() {
                     onClick={() => setPreviewDoc(doc)}
                     className="inline-flex items-center gap-1 rounded-[6px] border border-[#EAE9E6] px-2.5 py-1 text-caption font-semibold text-[#191918]"
                   >
-                    <Eye className="h-3.5 w-3.5" />
                     {isIt ? "Apri" : "Open"}
                   </button>
                 </div>
@@ -281,17 +284,17 @@ export default function DocumentsPage() {
                           onClick={() => setPreviewDoc(doc)}
                           className="inline-flex items-center gap-1 rounded-[5px] border border-[#EAE9E6] bg-white px-2.5 py-1 text-caption font-medium text-[#191918] hover:bg-[#F6F5F4] cursor-pointer"
                         >
-                          <Eye className="h-3.5 w-3.5" />
-                          {isIt ? "Dettaglio" : "Preview"}
+                          {isIt ? "Apri" : "Open"}
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => handleResend(doc)}
-                          className="inline-flex items-center gap-1 rounded-[5px] border border-[#EAE9E6] bg-white px-2.5 py-1 text-caption font-medium text-[#191918] hover:bg-[#F6F5F4] cursor-pointer"
-                        >
-                          <Send className="h-3 w-3" />
-                          {isIt ? "Reinvia" : "Resend"}
-                        </button>
+                        {effectiveStatus !== "delivered" && (
+                          <button
+                            type="button"
+                            onClick={() => handleResend(doc)}
+                            className="order-first inline-flex items-center rounded-[5px] border border-[#EAE9E6] bg-white px-2.5 py-1 text-caption font-medium text-[#191918] hover:bg-[#F6F5F4] cursor-pointer"
+                          >
+                            {isIt ? "Reinvia" : "Resend"}
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>

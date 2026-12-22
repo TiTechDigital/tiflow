@@ -2,12 +2,17 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Check, Laptop, ShieldCheck } from "lucide-react";
 import { AppShell } from "@/components/app/AppShell";
 import { DEMO_ACCOUNTS } from "@/lib/app-seed";
 import { useApp } from "@/lib/app-store";
 
 export default function ProfilePage() {
+  // The form copies saved values once, so restart it when the workspace is known or changes.
+  const { ready, state } = useApp();
+  return <ProfileForm key={`${ready}-${state.activeAccountId}`} />;
+}
+
+function ProfileForm() {
   const { state, setLocale, updateUserProfile, notify } = useApp();
   const isIt = state.locale === "it";
   const activeAccount =
@@ -39,7 +44,7 @@ export default function ProfilePage() {
     setCurrentPwd("");
     setNewPwd("");
     notify(
-      isIt ? "Password aggiornata (demo locale)" : "Password updated (local demo)",
+      isIt ? "Password aggiornata" : "Password updated",
       "success"
     );
   }
@@ -48,13 +53,13 @@ export default function ProfilePage() {
     <AppShell>
       <div className="space-y-6 max-w-2xl">
         <div>
-          <h1 className="text-2xl font-bold tracking-[-0.02em] text-[#191918]">
+          <h1 className="page-title">
             {isIt ? "Profilo personale" : "Personal profile"}
           </h1>
           <p className="mt-1 text-sm text-[#615D59]">
             {isIt
-              ? "Gestisci i tuoi dati, la lingua di default e le sessioni attive."
-              : "Manage your details, default language, and active sessions."}
+              ? "I tuoi dati, la lingua e la password."
+              : "Your details, language and password."}
           </p>
         </div>
 
@@ -140,9 +145,8 @@ export default function ProfilePage() {
             </div>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0066C4] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0059A9] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#0066C4] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0059A9] cursor-pointer"
             >
-              <Check className="h-4 w-4" />
               {isIt ? "Salva profilo" : "Save profile"}
             </button>
           </div>
@@ -152,12 +156,7 @@ export default function ProfilePage() {
           onSubmit={handlePasswordSave}
           className="rounded-xl border border-[#EAE9E6] bg-white p-5 sm:p-6 space-y-4"
         >
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-[#0066C4]" />
-            <h2 className="text-base font-bold text-[#191918]">
-              {isIt ? "Sicurezza password" : "Password security"}
-            </h2>
-          </div>
+          <h2 className="text-base font-bold text-[#191918]">Password</h2>
           <div className="grid sm:grid-cols-2 gap-4">
             <label className="block space-y-1">
               <span className="text-xs font-semibold text-[#615D59]">
@@ -193,19 +192,16 @@ export default function ProfilePage() {
         </form>
 
         <div className="rounded-xl border border-[#EAE9E6] bg-white p-5 sm:p-6 space-y-3">
-          <div className="flex items-center gap-2">
-            <Laptop className="h-4 w-4 text-[var(--ink-subtle)]" />
-            <h2 className="text-base font-bold text-[#191918]">
-              {isIt ? "Sessione attiva" : "Active session"}
-            </h2>
-          </div>
+          <h2 className="text-base font-bold text-[#191918]">
+            {isIt ? "Ambiente demo" : "Demo workspace"}
+          </h2>
           <div className="flex items-center justify-between gap-3 text-sm">
             <div>
               <p className="font-medium text-[#191918]">
-                {isIt ? "Browser corrente · Demo locale" : "Current browser · Local demo"}
+                {state.settings.companyName}
               </p>
               <p className="text-xs text-[var(--ink-subtle)]">
-                {isIt ? "Stato salvato nel browser (localStorage)" : "State stored in browser (localStorage)"}
+                {isIt ? "Le modifiche restano solo in questo browser" : "Changes stay in this browser only"}
               </p>
             </div>
             <Link

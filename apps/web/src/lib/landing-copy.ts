@@ -185,7 +185,7 @@ export const copy = {
         },
         {
           q: "Le mie password o i dati dei clienti vengono inviati all'IA?",
-          a: "Mai. Prima di qualsiasi chiamata al modello IA, Tiflow maschera i campi password, i campi di input e i dati personali evidenti sia nel DOM semplificato sia negli screenshot.",
+          a: "Le password no. Prima di ogni chiamata al modello IA, Tiflow maschera i campi password, i campi di input e i dati personali evidenti sia nel DOM semplificato sia negli screenshot.",
         },
         {
           q: "Possiamo vedere una demo dal vivo con un portale che cambia?",
@@ -221,7 +221,7 @@ export const copy = {
       legal: "Conformità",
       links: {
         privacy: "Privacy & GDPR (UE)",
-        mandate: "Modello mandato clienti",
+        mandate: "Termini e mandato",
         security: "Crittografia AES-256",
       },
       rights: "TiTech Digital · Corso Risorgimento, 8 · 28100 Novara (NO), Italia",
@@ -411,7 +411,7 @@ export const copy = {
         },
         {
           q: "Are passwords or personal data sent to the AI?",
-          a: "Never. Before any AI call, Tiflow masks input fields, passwords, and obvious personal data in both the simplified DOM and screenshots.",
+          a: "Passwords are not. Before any AI call, Tiflow masks input fields, passwords, and obvious personal data in both the simplified DOM and screenshots.",
         },
         {
           q: "Can we see a live demo where a portal breaks?",
@@ -447,7 +447,7 @@ export const copy = {
       legal: "Compliance",
       links: {
         privacy: "Privacy & GDPR (EU)",
-        mandate: "Client mandate model",
+        mandate: "Terms and mandate",
         security: "AES-256 encryption",
       },
       rights: "TiTech Digital · Corso Risorgimento, 8 · 28100 Novara (NO), Italy",

@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowLeft, FileCheck2 } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { TiflowLogo } from "@/components/TiflowLogo";
 import { useApp } from "@/lib/app-store";
 
@@ -11,7 +11,7 @@ export default function TermsPage() {
   const isIt = state.locale === "it";
 
   return (
-    <div className="min-h-screen bg-[#F6F5F4] text-[#191918]">
+    <div className="min-h-screen bg-white text-[#191918]">
       <header className="border-b border-[#EAE9E6] bg-white">
         <div className="mx-auto max-w-3xl px-5 h-14 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 font-bold tracking-[-0.02em]">
@@ -47,13 +47,9 @@ export default function TermsPage() {
       </header>
 
       <main className="mx-auto max-w-3xl px-5 py-10">
-        <article className="rounded-xl border border-[#EAE9E6] bg-white p-6 sm:p-10 space-y-8">
+        <article className="space-y-8">
           <div className="space-y-2 border-b border-[#F1F0EE] pb-6">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#0066C4]">
-              <FileCheck2 className="h-4 w-4" />
-              <span>{isIt ? "Termini & Mandato operativo" : "Terms & Operating Mandate"}</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em]">
+            <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.02em]">
               {isIt ? "Termini di servizio" : "Terms of Service"}
             </h1>
             <p className="text-sm text-[#615D59]">
@@ -64,10 +60,10 @@ export default function TermsPage() {
           </div>
 
           <section className="space-y-2">
-            <h2 className="text-base font-bold text-[#191918]">
+            <h2 className="text-lg font-semibold text-[#191918]">
               {isIt ? "1. Obbligo di mandato scritto" : "1. Written mandate requirement"}
             </h2>
-            <p className="text-sm text-[#615D59] leading-relaxed">
+            <p className="text-base text-[#615D59] leading-[1.65]">
               {isIt
                 ? "Nessun robot può essere eseguito senza che il cliente abbia confermato il mandato scritto per il singolo portale fornitori. La revoca del mandato sospende immediatamente tutti i robot collegati."
                 : "No robot may run unless the client has confirmed the written mandate for that specific supplier portal. Revoking the mandate immediately pauses all linked robots."}
@@ -75,21 +71,21 @@ export default function TermsPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-base font-bold text-[#191918]">
-              {isIt ? "2. Politica di sicurezza self-repair" : "2. Self-repair safety policy"}
+            <h2 className="text-lg font-semibold text-[#191918]">
+              {isIt ? "2. Riparazioni automatiche" : "2. Automatic repairs"}
             </h2>
-            <p className="text-sm text-[#615D59] leading-relaxed">
+            <p className="text-base text-[#615D59] leading-[1.65]">
               {isIt
-                ? "Le modifiche proposte automaticamente dall'AI vengono applicate solo dopo una prova in sandbox (dry-run) superata e con confidenza pari o superiore a 0,80. In caso contrario il robot viene messo in pausa e richiede approvazione manuale."
+                ? "Le modifiche proposte automaticamente dall'AI vengono applicate solo dopo una prova superata in ambiente separato e con affidabilità pari o superiore a 0,80. In caso contrario il robot viene messo in pausa e richiede approvazione manuale."
                 : "AI-proposed fixes are applied only after passing a dry-run sandbox check with confidence ≥ 0.80. Otherwise the robot is paused and waits for manual review."}
             </p>
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-base font-bold text-[#191918]">
+            <h2 className="text-lg font-semibold text-[#191918]">
               {isIt ? "3. Limitazioni di ambito" : "3. Scope limitations"}
             </h2>
-            <p className="text-sm text-[#615D59] leading-relaxed">
+            <p className="text-base text-[#615D59] leading-[1.65]">
               {isIt
                 ? "Il servizio non include accesso a conti correnti bancari (PSD2), esecuzione pagamenti né invio/ricezione di fatture elettroniche tramite Sistema di Interscambio (SdI)."
                 : "The service excludes access to bank accounts (PSD2), payment initiation, and sending or receiving e-invoices via Italy's SdI system."}
@@ -99,7 +95,7 @@ export default function TermsPage() {
           <div className="border-t border-[#F1F0EE] pt-5 flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--ink-subtle)]">
             <span>TiTech Digital · info@titechdigital.it</span>
             <Link href="/privacy" className="font-semibold text-[#0066C4] hover:underline">
-              {isIt ? "Informativa Privacy →" : "Privacy Policy →"}
+              {isIt ? "Informativa privacy" : "Privacy policy"}
             </Link>
           </div>
         </article>

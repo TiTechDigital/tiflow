@@ -20,10 +20,11 @@ import {
 import { TiflowLogo } from "@/components/TiflowLogo";
 import { DEMO_ACCOUNTS } from "@/lib/app-seed";
 import { useApp } from "@/lib/app-store";
+import Loading from "@/app/loading";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { state, setLocale, toasts, dismissToast } = useApp();
+  const { ready, state, setLocale, toasts, dismissToast } = useApp();
   const [accountSheetOpen, setAccountSheetOpen] = useState(false);
 
   const isIt = state.locale === "it";
@@ -75,13 +76,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       active: pathname === "/connections",
       mobile: true,
     },
-    {
+    // Only firms manage other companies.
+    ...(state.activeAccountId === "studio" ? [{
       href: "/clients",
       label: isIt ? "Clienti" : "Clients",
       icon: Building2,
       active: pathname === "/clients",
       mobile: false,
-    },
+    }] : []),
     {
       href: "/settings",
       label: isIt ? "Impostazioni" : "Settings",
@@ -104,7 +106,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 Tiflow
               </span>
               <span className="block text-xs font-medium text-[var(--ink-subtle)] truncate">
-                {state.settings.companyName}
+                {ready ? state.settings.companyName : "\u00A0"}
               </span>
             </div>
           </Link>
@@ -199,11 +201,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           >
             <div className="flex items-center gap-2.5 min-w-0">
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#191918] text-xs font-bold text-white">
-                {activeAccount.initials}
+                {ready && activeAccount.initials}
               </span>
               <div className="min-w-0 leading-tight">
                 <p className="text-caption font-semibold text-[#191918] truncate">
-                  {activeAccount.name}
+                  {ready ? activeAccount.name : "\u00A0"}
                 </p>
                 <p className="text-xs text-[var(--ink-subtle)] truncate">
                   {isIt ? "Cambia ambiente" : "Switch workspace"}
@@ -233,13 +235,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               className="flex h-8 w-8 items-center justify-center rounded-full bg-[#191918] text-caption font-bold text-white active:scale-95 transition"
               aria-label="Account"
             >
-              {activeAccount.initials}
+              {ready && activeAccount.initials}
             </button>
           </div>
         </header>
 
         <main className="flex-1 mx-auto w-full max-w-6xl px-4 py-5 pb-24 sm:px-8 sm:pt-9 lg:pb-10">
-          {children}
+          {ready ? children : <Loading />}
         </main>
 
         {/* Native iOS-style Mobile Bottom Tab Bar */}
@@ -336,12 +338,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             <div className="grid grid-cols-2 gap-2.5 pt-1">
               <Link
-                href="/clients"
+                href={state.activeAccountId === "studio" ? "/clients" : "/activity"}
                 onClick={() => setAccountSheetOpen(false)}
                 className="flex items-center justify-center gap-1.5 rounded-lg border border-[#EAE9E6] bg-[#FAF9F7] py-2.5 text-sm font-semibold text-[#191918]"
               >
-                <Building2 className="h-3.5 w-3.5" />
-                {isIt ? "Clienti" : "Clients"}
+                {state.activeAccountId === "studio" ? <Building2 className="h-3.5 w-3.5" /> : <Activity className="h-3.5 w-3.5" />}
+                {state.activeAccountId === "studio" ? (isIt ? "Clienti" : "Clients") : (isIt ? "Attività" : "Activity")}
               </Link>
               <Link
                 href="/profile"

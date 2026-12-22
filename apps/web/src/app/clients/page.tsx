@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Building2, Pencil, Plus, Trash2, X } from "lucide-react";
+import { Pencil, Plus, Trash2, X } from "lucide-react";
 import { AppShell } from "@/components/app/AppShell";
 import { Dialog } from "@/components/app/Dialog";
 import { DEFAULT_STUDIO_CLIENTS, useApp } from "@/lib/app-store";
@@ -33,6 +33,10 @@ export default function ClientsPage() {
   const [contactEmail, setContactEmail] = useState("");
   const [city, setCity] = useState("");
   const [notes, setNotes] = useState("");
+
+  function confirmRemove(client: ClientRecord) {
+    if (window.confirm(isIt ? `Eliminare ${client.name}?` : `Delete ${client.name}?`)) removeClient(client.id);
+  }
 
   function openCreate() {
     setEditing(null);
@@ -87,19 +91,19 @@ export default function ClientsPage() {
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-[-0.02em] text-[#191918]">
+            <h1 className="page-title">
               {isIt ? "Clienti" : "Clients"}
             </h1>
             <p className="mt-1 text-sm text-[#615D59]">
               {isIt
-                ? "Anagrafica aziende gestite, portali GDO collegati e robot attivi."
-                : "Managed companies, linked supplier portals, and active robots."}
+                ? "Le aziende che segui, con i portali e i robot di ognuna."
+                : "The companies you manage, with their portals and robots."}
             </p>
           </div>
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0066C4] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0059A9] transition cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 self-start rounded-[6px] bg-[#0066C4] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0059A9] transition cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             {isIt ? "Nuovo cliente" : "New client"}
@@ -132,8 +136,8 @@ export default function ClientsPage() {
                     {clients.length > 1 && (
                       <button
                         type="button"
-                        onClick={() => removeClient(c.id)}
-                        className="rounded-md p-1.5 text-[#A83930] hover:bg-[#FDF2F0]"
+                        onClick={() => confirmRemove(c)}
+                        className="rounded-md p-1.5 text-[var(--ink-subtle)] hover:bg-[#FDF2F0] hover:text-[#A83930]"
                         aria-label={isIt ? "Elimina" : "Delete"}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -147,17 +151,17 @@ export default function ClientsPage() {
                 </div>
                 <div className="flex items-center gap-3 pt-2 border-t border-[#F1F0EE] text-xs font-medium text-[#191918]">
                   <span>
-                    {counts.portals} {isIt ? "portali" : "portals"}
+                    {counts.portals} {isIt ? (counts.portals === 1 ? "portale" : "portali") : counts.portals === 1 ? "portal" : "portals"}
                   </span>
                   <span>·</span>
                   <span>
-                    {counts.robots} {isIt ? "robot" : "robots"}
+                    {counts.robots} {isIt || counts.robots === 1 ? "robot" : "robots"}
                   </span>
                   <Link
                     href="/dashboard"
                     className="ml-auto text-[#0066C4] font-semibold hover:underline"
                   >
-                    {isIt ? "Vedi robot →" : "View robots →"}
+                    {isIt ? "Vedi robot" : "View robots"}
                   </Link>
                 </div>
               </div>
@@ -185,10 +189,7 @@ export default function ClientsPage() {
                 return (
                   <tr key={c.id} className="hover:bg-[#FAF9F7]">
                     <td className="px-4 py-3.5 font-medium text-[#191918]">
-                      <div className="flex items-center gap-2.5">
-                        <Building2 className="h-4 w-4 text-[var(--ink-subtle)] shrink-0" />
-                        <span>{c.name}</span>
-                      </div>
+                      {c.name}
                     </td>
                     <td className="px-4 py-3.5 font-mono text-xs text-[#615D59] whitespace-nowrap">
                       {c.vat}
@@ -213,8 +214,8 @@ export default function ClientsPage() {
                         {clients.length > 1 && (
                           <button
                             type="button"
-                            onClick={() => removeClient(c.id)}
-                            className="rounded-md p-1 text-[#A83930] hover:bg-[#FDF2F0] cursor-pointer"
+                            onClick={() => confirmRemove(c)}
+                            className="rounded-md p-1 text-[var(--ink-subtle)] hover:bg-[#FDF2F0] hover:text-[#A83930] cursor-pointer"
                             aria-label={isIt ? "Elimina" : "Delete"}
                           >
                             <Trash2 className="h-3.5 w-3.5" />

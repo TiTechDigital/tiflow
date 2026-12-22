@@ -108,10 +108,11 @@ export default function DashboardPage() {
         ))}
       </div>
 
-      {/* Compact 3-step onboarding checklist */}
+      {/* Setup checklist, gone once every step is done */}
+      {!(state.connections.some((c) => c.mandateAccepted) && state.robots.length > 0) && (
       <details className="mt-5 rounded-xl border border-[#EAE9E6] bg-[#FAF9F7] px-5 py-3.5 text-sm">
         <summary className="cursor-pointer font-semibold text-[#191918] select-none">
-          {isIt ? "Checklist attivazione workspace" : "Workspace setup checklist"}{" "}
+          {isIt ? "Primi passi" : "Getting started"}{" "}
           <span className="ml-1 font-mono text-caption font-normal text-[#615D59]">
             ({[
               state.connections.length > 0,
@@ -155,6 +156,7 @@ export default function DashboardPage() {
           ))}
         </ol>
       </details>
+      )}
 
       {/* Attention Alert Banner */}
       {attentionRobots.length > 0 && (

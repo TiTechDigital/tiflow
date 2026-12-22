@@ -338,7 +338,7 @@ function RobotForm() {
                       {isIt ? "Tabella documenti (clicca per estrarre)" : "Documents table (click to extract)"}
                     </p>
                     <p className="mt-1 font-mono text-caption text-[var(--ink-subtle)]">
-                      NC-2025/0418 · NC-2025/0419 · NC-2025/0420
+                      NC-2026/0418 · NC-2026/0419 · NC-2026/0420
                     </p>
                   </button>
 

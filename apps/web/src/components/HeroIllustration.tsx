@@ -45,11 +45,11 @@ export function HeroIllustration({ isIt }: { isIt: boolean }) {
       };
 
   const rows = [
-    ["NC-2025/0418", "2.410,00 €"],
-    ["NC-2025/0419", "890,50 €"],
-    ["NC-2025/0420", "1.145,00 €"],
+    ["NC-2026/0418", "2.410,00 €"],
+    ["NC-2026/0419", "890,50 €"],
+    ["NC-2026/0420", "1.145,00 €"],
   ];
-  const files = ["NC-2025-0418.pdf", "NC-2025-0419.pdf", "NC-2025-0420.pdf"];
+  const files = ["NC-2026-0418.pdf", "NC-2026-0419.pdf", "NC-2026-0420.pdf"];
 
   return (
     <div className="w-full max-w-[340px] lg:max-w-[540px] select-none" aria-hidden="true">
