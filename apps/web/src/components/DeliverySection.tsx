@@ -21,7 +21,7 @@ export function DeliverySection({ locale }: { locale: Locale }) {
     {
       id: "folder",
       label: isIt ? "Cartella" : "Folder",
-      note: isIt ? "PDF, CSV ed Excel archiviati per insegna e mese." : "PDF, CSV and Excel filed by retailer and month.",
+      note: isIt ? "PDF, CSV ed Excel archiviati per insegna e mese, su storage S3 in UE." : "PDF, CSV and Excel filed by retailer and month, on EU S3 storage.",
     },
     {
       id: "email",
